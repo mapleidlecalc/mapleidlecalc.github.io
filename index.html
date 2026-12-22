@@ -1,0 +1,1653 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>메이플키우기 스탯 DPS 효율 계산기</title>
+  <!-- Pretendard 웹폰트 -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Pretendard Variable"', 'Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'Roboto', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* 숫자 정렬을 위한 tabular-nums */
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 아코디언 드롭다운 부드러운 펼침/접힘 */
+    .accordion-panel {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.24s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease;
+      opacity: 0;
+    }
+    .accordion-panel.open {
+      max-height: 280px;
+      overflow-y: auto;
+      opacity: 1;
+    }
+
+    /* 계산 과정 아코디언 */
+    .formula-panel {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.28s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease;
+      opacity: 0;
+    }
+    .formula-panel.open {
+      max-height: 1600px;
+      opacity: 1;
+    }
+
+    /* 스크롤바 스타일 */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background-color: rgba(148, 163, 184, 0.45);
+      border-radius: 9999px;
+    }
+    .dark .custom-scroll::-webkit-scrollbar-thumb {
+      background-color: rgba(100, 116, 139, 0.55);
+    }
+
+    /* number input 스피너 숨김 */
+    input::-webkit-outer-spin-button,
+    input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen font-sans antialiased transition-colors duration-200">
+
+  <!-- 상단 헤더 -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-4xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white leading-tight">
+            메이플키우기 스탯 DPS 효율 계산기
+          </h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">
+            공식 전투 공식 기반 정밀 DPS 환산 · 비교 · 교체 시뮬레이터
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- 현재 스탯 초기화 버튼 -->
+        <button
+          id="btn-reset-current"
+          type="button"
+          class="px-3 py-2 text-xs sm:text-sm font-medium rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 dark:hover:bg-rose-950/40 dark:hover:text-rose-400 dark:hover:border-rose-900 transition-colors cursor-pointer"
+        >
+          현재 스탯 초기화
+        </button>
+
+        <!-- 라이트/다크 테마 토글 -->
+        <button
+          id="btn-theme-toggle"
+          type="button"
+          aria-label="테마 전환"
+          class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer flex items-center gap-1.5 text-xs sm:text-sm font-medium"
+        >
+          <span id="theme-icon-sun" class="hidden">
+            <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+          </span>
+          <span id="theme-icon-moon">
+            <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            </svg>
+          </span>
+          <span id="theme-label" class="hidden sm:inline">다크</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너 -->
+  <main class="max-w-4xl mx-auto px-4 py-5 space-y-5 pb-16">
+
+    <!-- 상단 프리셋/입력 안내 배너 -->
+    <section class="rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/60 p-4 text-xs sm:text-sm text-slate-700 dark:text-slate-300 space-y-1.5">
+      <div class="flex items-start gap-2">
+        <svg class="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <p class="leading-relaxed">
+          현재 스탯 입력 시 계산하려는 컨텐츠의 <strong class="font-semibold text-slate-900 dark:text-white">프리셋 창</strong>(예: 챕터 도전 프리셋, 챕터 보스 프리셋, 길드 토벌전 프리셋)에서 수치를 확인해 주세요.
+        </p>
+      </div>
+      <div class="flex items-start gap-2">
+        <svg class="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <p class="leading-relaxed">
+          <strong class="font-semibold text-slate-900 dark:text-white">주스탯</strong>과 <strong class="font-semibold text-slate-900 dark:text-white">공격력</strong>은 프리셋 스탯 창 옆의 <span class="inline-flex items-center justify-center px-1.5 py-0.2 rounded bg-indigo-600 text-white text-xs font-bold mx-0.5">i</span> 버튼을 눌러 <strong class="font-semibold text-slate-900 dark:text-white">+</strong>(고정값)와 <strong class="font-semibold text-slate-900 dark:text-white">%</strong> 수치를 확인해 입력해야 합니다.
+        </p>
+      </div>
+    </section>
+
+    <!-- 3개 네비게이션 탭 -->
+    <nav class="grid grid-cols-3 gap-1.5 p-1.5 rounded-2xl bg-slate-200/75 dark:bg-slate-800/80" role="tablist">
+      <button
+        type="button"
+        role="tab"
+        data-tab="A"
+        class="tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer text-center"
+      >
+        A. 스탯 효율 계산
+      </button>
+      <button
+        type="button"
+        role="tab"
+        data-tab="B"
+        class="tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer text-center"
+      >
+        B. 스탯 비교
+      </button>
+      <button
+        type="button"
+        role="tab"
+        data-tab="C"
+        class="tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer text-center"
+      >
+        C. 스탯 교체
+      </button>
+    </nav>
+
+    <!-- Step 1: 대상 스탯 입력 카드 -->
+    <section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-5 space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 text-xs font-bold">1</span>
+          <h2 id="step1-title" class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+            효율 계산 대상 스탯 입력
+          </h2>
+        </div>
+        <span id="step1-subtitle" class="text-xs text-slate-500 dark:text-slate-400"></span>
+      </div>
+
+      <!-- 탭별 Step 1 콘텐츠가 동적 렌더링됨 -->
+      <div id="step1-container"></div>
+    </section>
+
+    <!-- Step 2: 필수 현재 스탯 입력 카드 -->
+    <section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-5 space-y-4">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 text-xs font-bold">2</span>
+          <h2 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+            현재 스탯 입력
+          </h2>
+        </div>
+        <span class="text-xs text-slate-500 dark:text-slate-400">자동 저장 · 탭 간 연동</span>
+      </div>
+
+      <div id="step2-container"></div>
+    </section>
+
+    <!-- Step 3: 실시간 계산 결과 카드 -->
+    <section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-5 space-y-4">
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 text-xs font-bold">3</span>
+        <h2 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+          계산 결과
+        </h2>
+      </div>
+
+      <div id="step3-container"></div>
+    </section>
+
+  </main>
+
+  <!-- 현재 스탯 초기화 확인 모달 (confirm() 대신 커스텀 모달 사용) -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 backdrop-blur-xs p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl p-5 space-y-4">
+      <div class="space-y-1.5">
+        <h3 class="text-base font-bold text-slate-900 dark:text-white">현재 스탯 초기화</h3>
+        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+          저장된 모든 현재 스탯 수치(공격력, 주스탯, 크리티컬 데미지, 몬스터 방어력, 딜 비중 등)를 초기화할까요?
+        </p>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button
+          id="btn-modal-cancel"
+          type="button"
+          class="px-4 py-2 text-sm font-medium rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+        >
+          취소
+        </button>
+        <button
+          id="btn-modal-confirm"
+          type="button"
+          class="px-4 py-2 text-sm font-semibold rounded-xl bg-rose-600 text-white hover:bg-rose-700 transition-colors cursor-pointer"
+        >
+          초기화
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. 스탯 정의 (정확한 풀네임, 카테고리 묶음 없이 단일 평면 순서, 최종 데미지 % 최하단)
+    ========================================================================= */
+    const STATS = [
+      { id: 'dmg',          name: '데미지 %',              unit: '%', isFlat: false },
+      { id: 'critDmg',      name: '크리티컬 데미지 %',      unit: '%', isFlat: false },
+      { id: 'bossDmg',      name: '보스 몬스터 데미지 %',   unit: '%', isFlat: false },
+      { id: 'normalDmg',    name: '일반 몬스터 데미지 %',   unit: '%', isFlat: false },
+      { id: 'dmgAmp',       name: '데미지 증폭 %',          unit: '%', isFlat: false },
+      { id: 'basicDmg',     name: '기본 공격 데미지 %',     unit: '%', isFlat: false },
+      { id: 'skillDmg',     name: '스킬 데미지 %',          unit: '%', isFlat: false },
+      { id: 'maxDmg',       name: '최대 데미지 배율 %',     unit: '%', isFlat: false },
+      { id: 'minDmg',       name: '최소 데미지 배율 %',     unit: '%', isFlat: false },
+      { id: 'atkFlat',      name: '공격력 +',               unit: '',  isFlat: true  },
+      { id: 'mainStatPct',  name: '주스탯 %',               unit: '%', isFlat: false },
+      { id: 'mainStatFlat', name: '주스탯 +',               unit: '',  isFlat: true  },
+      { id: 'atkSpeed',     name: '공격 속도 %',            unit: '%', isFlat: false },
+      { id: 'defPen',       name: '방어관통력 %',           unit: '%', isFlat: false },
+      { id: 'finalDmg',     name: '최종 데미지 %',          unit: '%', isFlat: false },
+    ];
+
+    const STAT_MAP = Object.fromEntries(STATS.map(s => [s.id, s]));
+
+    // 현재 스탯 입력 필드 메타정보
+    const CURRENT_FIELD_META = {
+      dmg:            { label: '현재 데미지 %',            unit: '%', isFlat: false, placeholder: '예: 150' },
+      critDmg:        { label: '현재 크리티컬 데미지 %',    unit: '%', isFlat: false, placeholder: '예: 200' },
+      bossDmg:        { label: '현재 보스 몬스터 데미지 %', unit: '%', isFlat: false, placeholder: '예: 100' },
+      normalDmg:      { label: '현재 일반 몬스터 데미지 %', unit: '%', isFlat: false, placeholder: '예: 100' },
+      dmgAmp:         { label: '현재 데미지 증폭 %',        unit: '%', isFlat: false, placeholder: '예: 50' },
+      basicDmg:       { label: '현재 기본 공격 데미지 %',   unit: '%', isFlat: false, placeholder: '예: 80' },
+      skillDmg:       { label: '현재 스킬 데미지 %',        unit: '%', isFlat: false, placeholder: '예: 80' },
+      minDmg:         { label: '현재 최소 데미지 배율 %',   unit: '%', isFlat: false, placeholder: '예: 150' },
+      maxDmg:         { label: '현재 최대 데미지 배율 %',   unit: '%', isFlat: false, placeholder: '예: 350' },
+      atkFlat:        { label: '현재 공격력 +',             unit: '',  isFlat: true,  placeholder: '예: 1,000,000' },
+      mainStatFlat:   { label: '현재 주스탯 +',             unit: '',  isFlat: true,  placeholder: '예: 50,000' },
+      mainStatPct:    { label: '현재 주스탯 %',             unit: '%', isFlat: false, placeholder: '예: 200' },
+      atkSpeed:       { label: '현재 공격 속도 %',          unit: '%', isFlat: false, placeholder: '예: 75 (0 ~ 149.99)' },
+      defPen:         { label: '현재 방어관통력 %',         unit: '%', isFlat: false, placeholder: '예: 30 (0 ~ 99.99)' },
+      monsterDefense: { label: '몬스터 방어력',             unit: '',  isFlat: true,  placeholder: '예: 62,100' },
+    };
+
+    const STORAGE_KEY_STATS = 'maple_raise_dps_current_stats_v1';
+    const STORAGE_KEY_THEME = 'maple_raise_dps_theme_v1';
+
+    /* =========================================================================
+       2. 애플리케이션 상태
+    ========================================================================= */
+    let rowIdSeq = 1;
+    function createRow(statId = 'dmg', value = '') {
+      return { uid: 'row_' + (rowIdSeq++), statId, value };
+    }
+
+    function getDefaultCurrentState() {
+      return {
+        stats: {
+          dmg: '',
+          critDmg: '',
+          bossDmg: '',
+          normalDmg: '',
+          dmgAmp: '',
+          basicDmg: '',
+          skillDmg: '',
+          minDmg: '',
+          maxDmg: '',
+          atkFlat: '',
+          mainStatFlat: '',
+          mainStatPct: '',
+          atkSpeed: '',
+          defPen: '',
+          monsterDefense: '',
+        },
+        basicRatio: '50',
+        ratioIsUnknown: false,
+      };
+    }
+
+    function loadCurrentState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_STATS);
+        if (!raw) return getDefaultCurrentState();
+        const parsed = JSON.parse(raw);
+        const def = getDefaultCurrentState();
+        return {
+          stats: { ...def.stats, ...(parsed.stats || {}) },
+          basicRatio: parsed.basicRatio !== undefined ? String(parsed.basicRatio) : '50',
+          ratioIsUnknown: Boolean(parsed.ratioIsUnknown),
+        };
+      } catch (e) {
+        return getDefaultCurrentState();
+      }
+    }
+
+    const appState = {
+      activeTab: 'A', // 'A' | 'B' | 'C'
+      openAccordionUid: null,
+      formulaOpen: false,
+      tabA: {
+        row: createRow('dmg', ''),
+      },
+      tabB: {
+        optionA: [createRow('dmg', '')],
+        optionB: [createRow('critDmg', '')],
+      },
+      tabC: {
+        removed: [createRow('critDmg', '')],
+        added: [createRow('maxDmg', '')],
+      },
+      current: loadCurrentState(),
+    };
+
+    function saveCurrentState() {
+      try {
+        localStorage.setItem(STORAGE_KEY_STATS, JSON.stringify(appState.current));
+      } catch (e) {
+        // localStorage 접근 불가 환경 예외 무시
+      }
+    }
+
+    /* =========================================================================
+       3. 숫자 파싱 & 포맷팅 유틸리티
+    ========================================================================= */
+    function parseNum(str) {
+      if (str === null || str === undefined) return NaN;
+      const cleaned = String(str).replace(/,/g, '').trim();
+      if (cleaned === '' || cleaned === '-' || cleaned === '.') return NaN;
+      const n = Number(cleaned);
+      return Number.isFinite(n) ? n : NaN;
+    }
+
+    // 큰 정수(깡공, 깡주스탯, 방어력) 천 단위 콤마 포맷
+    function formatCommaInput(rawStr) {
+      const cleaned = String(rawStr).replace(/[^0-9.]/g, '');
+      if (!cleaned) return '';
+      const parts = cleaned.split('.');
+      const intPart = parts[0].replace(/^0+(?=\d)/, '');
+      const formattedInt = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      if (parts.length > 1) {
+        return formattedInt + '.' + parts[1];
+      }
+      return formattedInt;
+    }
+
+    // % 입력용 (숫자와 소수점만 허용)
+    function sanitizeDecimalInput(rawStr) {
+      const cleaned = String(rawStr).replace(/[^0-9.]/g, '');
+      const firstDot = cleaned.indexOf('.');
+      if (firstDot === -1) return cleaned;
+      return cleaned.slice(0, firstDot + 1) + cleaned.slice(firstDot + 1).replace(/\./g, '');
+    }
+
+    // 계산 과정 표기용 숫자 포맷
+    function fmtNum(val) {
+      if (!Number.isFinite(val)) return '-';
+      const abs = Math.abs(val);
+      if (abs >= 1000 && Number.isInteger(Math.round(val * 100) / 100)) {
+        return Math.round(val).toLocaleString('ko-KR');
+      }
+      const rounded = Math.round(val * 10000) / 10000;
+      return rounded.toLocaleString('ko-KR', { maximumFractionDigits: 4 });
+    }
+
+    /**
+     * 결과 % 포맷팅 규칙:
+     * - 기본: 소수점 셋째 자리에서 반올림하여 소수점 둘째 자리까지 표기 (예: +12.35%, -2.10%, 0.00%)
+     * - 특수: 0이 아니면서 소수점 둘째 자리 반올림 시 0.00%가 되는 경우(|val| < 0.005),
+     *         유효숫자 1개가 나오도록 소수점 자릿수 자동 확장 (예: 0.00237% -> +0.002%)
+     */
+    function formatPercent(val, showPlus = true) {
+      if (!Number.isFinite(val)) return '-';
+      if (Math.abs(val) < 1e-12) return '0.00%';
+      const sign = val > 0 ? (showPlus ? '+' : '') : '-';
+      const abs = Math.abs(val);
+
+      if (abs >= 0.005) {
+        return sign + abs.toFixed(2) + '%';
+      }
+      // 유효숫자 1개 확보
+      const exp = Math.floor(Math.log10(abs)); // 예: 0.00237 -> -3
+      const decimals = Math.min(8, Math.max(2, -exp));
+      return sign + abs.toFixed(decimals) + '%';
+    }
+
+    /* =========================================================================
+       4. 필수 현재 스탯 도출 로직
+    ========================================================================= */
+    function getActiveRowsForCurrentTab() {
+      if (appState.activeTab === 'A') {
+        return [appState.tabA.row];
+      }
+      if (appState.activeTab === 'B') {
+        return [...appState.tabB.optionA, ...appState.tabB.optionB];
+      }
+      return [...appState.tabC.removed, ...appState.tabC.added];
+    }
+
+    function getRequiredCurrentFields(rows) {
+      const fields = new Set();
+      let needRatio = false;
+      let hasAnyStat = false;
+      let onlyFinalDmg = true;
+
+      for (const r of rows) {
+        if (!r || !r.statId) continue;
+        hasAnyStat = true;
+        if (r.statId !== 'finalDmg') onlyFinalDmg = false;
+
+        switch (r.statId) {
+          case 'dmg': fields.add('dmg'); break;
+          case 'critDmg': fields.add('critDmg'); break;
+          case 'bossDmg': fields.add('bossDmg'); break;
+          case 'normalDmg': fields.add('normalDmg'); break;
+          case 'dmgAmp': fields.add('dmgAmp'); break;
+          case 'basicDmg':
+            fields.add('basicDmg');
+            needRatio = true;
+            break;
+          case 'skillDmg':
+            fields.add('skillDmg');
+            needRatio = true;
+            break;
+          case 'minDmg':
+          case 'maxDmg':
+            fields.add('minDmg');
+            fields.add('maxDmg');
+            break;
+          case 'atkFlat':
+            fields.add('atkFlat');
+            break;
+          case 'mainStatPct':
+          case 'mainStatFlat':
+            fields.add('atkFlat');
+            fields.add('mainStatFlat');
+            fields.add('mainStatPct');
+            break;
+          case 'atkSpeed':
+            fields.add('atkSpeed');
+            break;
+          case 'defPen':
+            fields.add('defPen');
+            fields.add('monsterDefense');
+            break;
+          case 'finalDmg':
+            break;
+        }
+      }
+
+      // 표시 순서 고정
+      const orderedKeys = Object.keys(CURRENT_FIELD_META).filter(k => fields.has(k));
+      return {
+        fields: orderedKeys,
+        needRatio,
+        hasAnyStat,
+        onlyFinalDmg: hasAnyStat && onlyFinalDmg,
+      };
+    }
+
+    /* =========================================================================
+       5. 통합 정밀 DPS 계산 엔진
+       mode: 'default' | 'boss' | 'normal'
+    ========================================================================= */
+    function calculateScenario(removedRows, addedRows, currentState, mode = 'default') {
+      const steps = [];
+      let totalMult = 1;
+
+      // 유효한 숫자 값이 입력된 행만 필터링 (빈 값은 무시, 음수는 에러)
+      const validRemoved = [];
+      const validAdded = [];
+
+      for (const r of removedRows) {
+        const v = parseNum(r.value);
+        if (!Number.isNaN(v)) {
+          if (v < 0) return { status: 'error', message: `${STAT_MAP[r.statId].name} 수치는 0 이상이어야 합니다.` };
+          if (v > 0) validRemoved.push({ statId: r.statId, val: v });
+        }
+      }
+      for (const r of addedRows) {
+        const v = parseNum(r.value);
+        if (!Number.isNaN(v)) {
+          if (v < 0) return { status: 'error', message: `${STAT_MAP[r.statId].name} 수치는 0 이상이어야 합니다.` };
+          if (v > 0) validAdded.push({ statId: r.statId, val: v });
+        }
+      }
+
+      if (validRemoved.length === 0 && validAdded.length === 0) {
+        return { status: 'empty', message: '계산할 스탯 수치를 입력해 주세요.' };
+      }
+
+      const cur = currentState.stats;
+      const missingFields = [];
+
+      function requireCur(key) {
+        const v = parseNum(cur[key]);
+        if (Number.isNaN(v)) {
+          missingFields.push(CURRENT_FIELD_META[key].label);
+          return NaN;
+        }
+        return v;
+      }
+
+      // 그룹별 합산 헬퍼 (일반 합연산 스탯 전용)
+      function netDelta(statId) {
+        let sum = 0;
+        for (const r of validAdded) if (r.statId === statId) sum += r.val;
+        for (const r of validRemoved) if (r.statId === statId) sum -= r.val;
+        return sum;
+      }
+
+      function hasStat(statId) {
+        return validAdded.some(r => r.statId === statId) || validRemoved.some(r => r.statId === statId);
+      }
+
+      // 1) 단순 합연산 % 스탯 (데미지 %, 크리티컬 데미지 %, 데미지 증폭 %)
+      const simpleStats = ['dmg', 'critDmg', 'dmgAmp'];
+      for (const sid of simpleStats) {
+        if (!hasStat(sid)) continue;
+        const delta = netDelta(sid);
+        const c = requireCur(sid);
+        if (Number.isNaN(c)) continue;
+        if (100 + c <= 0) return { status: 'error', message: `${CURRENT_FIELD_META[sid].label} 값이 올바르지 않습니다.` };
+        if (100 + c + delta <= 0) return { status: 'error', message: `${STAT_MAP[sid].name} 제거 후 수치가 -100% 이하가 되어 계산할 수 없습니다.` };
+        const mult = (100 + c + delta) / (100 + c);
+        totalMult *= mult;
+        steps.push(`${STAT_MAP[sid].name}: (100 + ${fmtNum(c)} ${delta >= 0 ? '+' : '-'} ${fmtNum(Math.abs(delta))}) ÷ (100 + ${fmtNum(c)}) = ×${mult.toFixed(5)} (${formatPercent((mult - 1) * 100)})`);
+      }
+
+      // 2) 보스 몬스터 데미지 % / 일반 몬스터 데미지 %
+      if (hasStat('bossDmg') && mode !== 'normal') {
+        const delta = netDelta('bossDmg');
+        const c = requireCur('bossDmg');
+        if (!Number.isNaN(c)) {
+          if (100 + c <= 0 || 100 + c + delta <= 0) {
+            return { status: 'error', message: '보스 몬스터 데미지 % 수치가 올바르지 않습니다.' };
+          }
+          const mult = (100 + c + delta) / (100 + c);
+          totalMult *= mult;
+          steps.push(`보스 몬스터 데미지 %: (100 + ${fmtNum(c)} ${delta >= 0 ? '+' : '-'} ${fmtNum(Math.abs(delta))}) ÷ (100 + ${fmtNum(c)}) = ×${mult.toFixed(5)} (${formatPercent((mult - 1) * 100)})`);
+        }
+      }
+
+      if (hasStat('normalDmg') && mode !== 'boss') {
+        const delta = netDelta('normalDmg');
+        const c = requireCur('normalDmg');
+        if (!Number.isNaN(c)) {
+          if (100 + c <= 0 || 100 + c + delta <= 0) {
+            return { status: 'error', message: '일반 몬스터 데미지 % 수치가 올바르지 않습니다.' };
+          }
+          const mult = (100 + c + delta) / (100 + c);
+          totalMult *= mult;
+          steps.push(`일반 몬스터 데미지 %: (100 + ${fmtNum(c)} ${delta >= 0 ? '+' : '-'} ${fmtNum(Math.abs(delta))}) ÷ (100 + ${fmtNum(c)}) = ×${mult.toFixed(5)} (${formatPercent((mult - 1) * 100)})`);
+        }
+      }
+
+      // 3) 최소 / 최대 데미지 배율 % (연동 전/후 비교)
+      if (hasStat('minDmg') || hasStat('maxDmg')) {
+        const dMin = netDelta('minDmg');
+        const dMax = netDelta('maxDmg');
+        const cMin = requireCur('minDmg');
+        const cMax = requireCur('maxDmg');
+        if (!Number.isNaN(cMin) && !Number.isNaN(cMax)) {
+          const before = cMin + cMax;
+          const after = before + dMin + dMax;
+          if (before <= 0) return { status: 'error', message: '현재 최소 + 최대 데미지 배율 합은 0보다 커야 합니다.' };
+          if (after <= 0) return { status: 'error', message: '변경 후 최소 + 최대 데미지 배율 합이 0 이하입니다.' };
+          const mult = after / before;
+          totalMult *= mult;
+          steps.push(`최소/최대 데미지 배율 %: (${fmtNum(cMin)} + ${fmtNum(cMax)} ${dMin + dMax >= 0 ? '+' : '-'} ${fmtNum(Math.abs(dMin + dMax))}) ÷ (${fmtNum(cMin)} + ${fmtNum(cMax)}) = ×${mult.toFixed(5)} (${formatPercent((mult - 1) * 100)})`);
+        }
+      }
+
+      // 4) 기본 공격 데미지 % / 스킬 데미지 % (연동 전/후 비교)
+      if (hasStat('basicDmg') || hasStat('skillDmg')) {
+        const dBasic = netDelta('basicDmg');
+        const dSkill = netDelta('skillDmg');
+        const cBasic = hasStat('basicDmg') ? requireCur('basicDmg') : 0;
+        const cSkill = hasStat('skillDmg') ? requireCur('skillDmg') : 0;
+        const bRatio = parseNum(currentState.basicRatio);
+
+        if (Number.isNaN(bRatio) || bRatio < 0 || bRatio > 100) {
+          missingFields.push('기본 공격 : 스킬 딜 비중');
+        } else if (!Number.isNaN(cBasic) && !Number.isNaN(cSkill)) {
+          const wb = bRatio / 100;
+          const ws = 1 - wb;
+          let mb = 1;
+          let ms = 1;
+          if (hasStat('basicDmg')) {
+            if (100 + cBasic <= 0 || 100 + cBasic + dBasic <= 0) {
+              return { status: 'error', message: '기본 공격 데미지 % 수치가 올바르지 않습니다.' };
+            }
+            mb = (100 + cBasic + dBasic) / (100 + cBasic);
+          }
+          if (hasStat('skillDmg')) {
+            if (100 + cSkill <= 0 || 100 + cSkill + dSkill <= 0) {
+              return { status: 'error', message: '스킬 데미지 % 수치가 올바르지 않습니다.' };
+            }
+            ms = (100 + cSkill + dSkill) / (100 + cSkill);
+          }
+          const mult = wb * mb + ws * ms;
+          totalMult *= mult;
+          steps.push(`기본 공격/스킬 데미지 % (비중 ${fmtNum(bRatio)}%:${fmtNum(100 - bRatio)}%): (${wb.toFixed(2)} × ${mb.toFixed(5)}) + (${ws.toFixed(2)} × ${ms.toFixed(5)}) = ×${mult.toFixed(5)} (${formatPercent((mult - 1) * 100)})`);
+        }
+      }
+
+      // 5) 공격력 + / 주스탯 + / 주스탯 % (연동 정밀 계산)
+      const hasAtk = hasStat('atkFlat');
+      const hasMainFlat = hasStat('mainStatFlat');
+      const hasMainPct = hasStat('mainStatPct');
+
+      if (hasAtk || hasMainFlat || hasMainPct) {
+        const dA = netDelta('atkFlat');
+        const dS = netDelta('mainStatFlat');
+        const dP = netDelta('mainStatPct');
+
+        if (!hasMainFlat && !hasMainPct) {
+          // 공격력 + 단독 변동
+          const A0 = requireCur('atkFlat');
+          if (!Number.isNaN(A0)) {
+            if (A0 <= 0) return { status: 'error', message: '현재 공격력 +는 0보다 커야 합니다.' };
+            const A1 = A0 + dA;
+            if (A1 <= 0) return { status: 'error', message: '변경 후 공격력 +가 0 이하입니다.' };
+            const mult = A1 / A0;
+            totalMult *= mult;
+            steps.push(`공격력 +: ${fmtNum(A1)} ÷ ${fmtNum(A0)} = ×${mult.toFixed(5)} (${formatPercent((mult - 1) * 100)})`);
+          }
+        } else {
+          // 주스탯 포함 정밀 연동 계산
+          const A0 = requireCur('atkFlat');
+          const S0 = requireCur('mainStatFlat');
+          const P0 = requireCur('mainStatPct');
+          if (!Number.isNaN(A0) && !Number.isNaN(S0) && !Number.isNaN(P0)) {
+            if (A0 <= 0) return { status: 'error', message: '현재 공격력 +는 0보다 커야 합니다.' };
+            if (S0 < 0) return { status: 'error', message: '현재 주스탯 +는 0 이상이어야 합니다.' };
+            const S1 = S0 + dS;
+            const P1 = P0 + dP;
+            if (S1 < 0) return { status: 'error', message: '변경 후 주스탯 +가 0 미만입니다.' };
+
+            const M0 = S0 * (1 + P0 / 100);
+            const F0 = M0 + 10000;
+            const M1 = S1 * (1 + P1 / 100);
+            const F1 = M1 + 10000;
+            const deltaM = M1 - M0;
+            const A1 = A0 + dA + deltaM;
+
+            if (F0 <= 0 || F1 <= 0) return { status: 'error', message: '주스탯 인자 값이 올바르지 않습니다.' };
+            if (A1 <= 0) return { status: 'error', message: '변경 후 공격력이 0 이하입니다.' };
+
+            const multF = F1 / F0;
+            const multA = A1 / A0;
+            const mult = multF * multA;
+            totalMult *= mult;
+            steps.push(`주스탯/공격력 연동: 주스탯 인자(${fmtNum(F1)} ÷ ${fmtNum(F0)} = ×${multF.toFixed(5)}) × 공격력(${fmtNum(A1)} ÷ ${fmtNum(A0)} = ×${multA.toFixed(5)}) = ×${mult.toFixed(5)} (${formatPercent((mult - 1) * 100)})`);
+          }
+        }
+      }
+
+      // 6) 최종 데미지 % (상쇄 없이 각 줄 개별 곱연산/역산)
+      const fdAdded = validAdded.filter(r => r.statId === 'finalDmg');
+      const fdRemoved = validRemoved.filter(r => r.statId === 'finalDmg');
+      if (fdAdded.length > 0 || fdRemoved.length > 0) {
+        let mult = 1;
+        const parts = [];
+        for (const r of fdAdded) {
+          const m = 1 + r.val / 100;
+          mult *= m;
+          parts.push(`×(1 + ${fmtNum(r.val)}%)`);
+        }
+        for (const r of fdRemoved) {
+          const m = 1 + r.val / 100;
+          mult /= m;
+          parts.push(`÷(1 + ${fmtNum(r.val)}%)`);
+        }
+        totalMult *= mult;
+        steps.push(`최종 데미지 %: 1 ${parts.join(' ')} = ×${mult.toFixed(5)} (${formatPercent((mult - 1) * 100)})`);
+      }
+
+      // 7) 방어관통력 % (상한 100%, 상쇄 없이 각 줄 개별 역산/적용)
+      const dpAdded = validAdded.filter(r => r.statId === 'defPen');
+      const dpRemoved = validRemoved.filter(r => r.statId === 'defPen');
+      if (dpAdded.length > 0 || dpRemoved.length > 0) {
+        const P = requireCur('defPen');
+        const D = requireCur('monsterDefense');
+        if (!Number.isNaN(P) && !Number.isNaN(D)) {
+          if (P < 0 || P >= 100) return { status: 'error', message: '현재 방어관통력 %는 0 이상 100 미만이어야 합니다.' };
+          if (D < 0) return { status: 'error', message: '몬스터 방어력은 0 이상이어야 합니다.' };
+
+          for (const r of [...dpAdded, ...dpRemoved]) {
+            if (r.val >= 100) return { status: 'error', message: '방어관통력 % 수치는 100 미만이어야 합니다.' };
+          }
+
+          const R0 = 1 - P / 100;
+          let Rrem = R0;
+          for (const r of dpRemoved) {
+            Rrem /= (1 - r.val / 100);
+          }
+          if (Rrem > 1 + 1e-9) {
+            return { status: 'error', message: '제거하려는 방어관통력이 현재 보유 수치보다 큽니다.' };
+          }
+          let R1 = Rrem;
+          for (const r of dpAdded) {
+            R1 *= (1 - r.val / 100);
+          }
+          const P1 = (1 - R1) * 100;
+          const D0 = D * R0;
+          const D1 = D * R1;
+          const mult = (D0 + 6000) / (D1 + 6000);
+          totalMult *= mult;
+          steps.push(`방어관통력 % (방어력 ${fmtNum(D)}): ${fmtNum(P)}% → ${fmtNum(P1)}%, (${fmtNum(D0)} + 6,000) ÷ (${fmtNum(D1)} + 6,000) = ×${mult.toFixed(5)} (${formatPercent((mult - 1) * 100)})`);
+        }
+      }
+
+      // 8) 공격 속도 % (상한 150%, 상쇄 없이 각 줄 개별 역산/적용)
+      const asAdded = validAdded.filter(r => r.statId === 'atkSpeed');
+      const asRemoved = validRemoved.filter(r => r.statId === 'atkSpeed');
+      if (asAdded.length > 0 || asRemoved.length > 0) {
+        const S = requireCur('atkSpeed');
+        if (!Number.isNaN(S)) {
+          if (S < 0 || S >= 150) return { status: 'error', message: '현재 공격 속도 %는 0 이상 150 미만이어야 합니다.' };
+          for (const r of [...asAdded, ...asRemoved]) {
+            if (r.val >= 150) return { status: 'error', message: '공격 속도 % 수치는 150 미만이어야 합니다.' };
+          }
+
+          const G0 = 150 - S;
+          let Grem = G0;
+          for (const r of asRemoved) {
+            Grem /= (1 - r.val / 150);
+          }
+          if (Grem > 150 + 1e-9) {
+            return { status: 'error', message: '제거하려는 공격 속도가 현재 보유 수치보다 큽니다.' };
+          }
+          let G1 = Grem;
+          for (const r of asAdded) {
+            G1 *= (1 - r.val / 150);
+          }
+          const S1 = 150 - G1;
+          const mult = (100 + S1) / (100 + S);
+          totalMult *= mult;
+          steps.push(`공격 속도 %: ${fmtNum(S)}% → ${fmtNum(S1)}%, (100 + ${fmtNum(S1)}) ÷ (100 + ${fmtNum(S)}) = ×${mult.toFixed(5)} (${formatPercent((mult - 1) * 100)})`);
+        }
+      }
+
+      if (missingFields.length > 0) {
+        const uniqueMissing = [...new Set(missingFields)];
+        return {
+          status: 'missing',
+          missing: uniqueMissing,
+          message: `필수 현재 스탯을 입력해 주세요: ${uniqueMissing.join(', ')}`,
+        };
+      }
+
+      const ratePct = (totalMult - 1) * 100;
+      return {
+        status: 'ok',
+        mult: totalMult,
+        ratePct,
+        steps,
+      };
+    }
+
+    /* =========================================================================
+       6. 컨텍스트 경고 문구 생성
+    ========================================================================= */
+    function getContextualWarnings(rows) {
+      const warnings = [];
+      const activeIds = new Set(
+        rows
+          .filter(r => !Number.isNaN(parseNum(r.value)) && parseNum(r.value) > 0)
+          .map(r => r.statId)
+      );
+
+      if (activeIds.has('atkSpeed')) {
+        warnings.push('공격 속도는 스킬 쿨타임에는 영향이 없고(스킬 DPS 유지), 공격 속도 증가에 따른 부가 효과가 많아 실제 DPS 효율이 부정확할 수 있습니다.');
+      }
+
+      if ((activeIds.has('basicDmg') || activeIds.has('skillDmg')) && appState.current.ratioIsUnknown) {
+        warnings.push('기본 공격 : 스킬 딜 비중을 임의(50% : 50%)로 적용하여 실제 세팅과 차이가 있을 수 있습니다.');
+      }
+
+      const hasBoss = activeIds.has('bossDmg');
+      const hasNormal = activeIds.has('normalDmg');
+      if (hasBoss && hasNormal) {
+        warnings.push('보스 몬스터 데미지와 일반 몬스터 데미지는 동시 적용되지 않아 결과를 분리 표기했습니다. (PVP에는 두 스탯 모두 적용되지 않습니다.)');
+      } else if (hasBoss) {
+        warnings.push('보스 몬스터 대상 결과입니다. (일반 몬스터 및 PVP에는 보스 몬스터 데미지가 적용되지 않습니다.)');
+      } else if (hasNormal) {
+        warnings.push('일반 몬스터 대상 결과입니다. (보스 몬스터 및 PVP에는 일반 몬스터 데미지가 적용되지 않습니다.)');
+      }
+
+      return warnings;
+    }
+
+    function renderWarningsHTML(warnings) {
+      if (!warnings.length) return '';
+      return `
+        <div class="space-y-2 pt-2">
+          ${warnings.map(msg => `
+            <div class="flex items-start gap-2 rounded-xl bg-amber-50 dark:bg-amber-950/35 border border-amber-200/80 dark:border-amber-900/60 px-3.5 py-2.5 text-xs sm:text-sm text-amber-800 dark:text-amber-300">
+              <svg class="w-4 h-4 shrink-0 mt-0.5 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+              </svg>
+              <span class="leading-relaxed">${msg}</span>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderFormulaAccordionHTML(sections) {
+      // sections: [{ title, steps: string[] }]
+      const validSections = sections.filter(s => s.steps && s.steps.length > 0);
+      if (!validSections.length) return '';
+      const isOpen = appState.formulaOpen;
+      return `
+        <div class="pt-2 border-t border-slate-100 dark:border-slate-800">
+          <button
+            type="button"
+            id="btn-toggle-formula"
+            class="w-full flex items-center justify-between py-2 text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors cursor-pointer"
+          >
+            <span>계산 과정 보기</span>
+            <svg class="w-4 h-4 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+          <div id="formula-panel" class="formula-panel ${isOpen ? 'open' : ''}">
+            <div class="mt-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 p-3.5 space-y-3 text-xs text-slate-600 dark:text-slate-300 tabular-nums">
+              ${validSections.map(sec => `
+                <div class="space-y-1.5">
+                  ${sec.title ? `<div class="font-bold text-slate-800 dark:text-slate-100">${sec.title}</div>` : ''}
+                  <ul class="space-y-1 list-disc list-inside">
+                    ${sec.steps.map(st => `<li class="leading-relaxed break-all">${st}</li>`).join('')}
+                  </ul>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       7. 아코디언 스탯 행 UI 렌더링
+    ========================================================================= */
+    function renderStatRowHTML(row, options = {}) {
+      const { canRemove = false, listKey = '' } = options;
+      const stat = STAT_MAP[row.statId] || STATS[0];
+      const isOpen = appState.openAccordionUid === row.uid;
+
+      return `
+        <div class="stat-row-wrapper rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/50 dark:bg-slate-800/40 p-2.5 space-y-2" data-uid="${row.uid}" data-list="${listKey}">
+          <div class="flex items-stretch gap-2">
+            <!-- 아코디언 트리거 버튼 -->
+            <button
+              type="button"
+              class="accordion-trigger flex-1 min-w-0 flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border ${isOpen ? 'border-indigo-500 ring-2 ring-indigo-500/20' : 'border-slate-200 dark:border-slate-700'} text-left text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-100 hover:border-indigo-400 transition-all cursor-pointer"
+              data-uid="${row.uid}"
+            >
+              <span class="truncate">${stat.name}</span>
+              <svg class="w-4 h-4 shrink-0 text-slate-400 transition-transform duration-200 ${isOpen ? 'rotate-180 text-indigo-500' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+
+            <!-- 숫자 입력칸 -->
+            <div class="relative w-32 sm:w-36 shrink-0">
+              <input
+                type="text"
+                inputmode="decimal"
+                class="row-value-input w-full h-full px-3 ${stat.unit ? 'pr-7' : 'pr-3'} py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-right text-sm font-semibold tabular-nums text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                data-uid="${row.uid}"
+                data-list="${listKey}"
+                data-flat="${stat.isFlat ? '1' : '0'}"
+                value="${row.value}"
+                placeholder="0"
+              />
+              ${stat.unit ? `<span class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">${stat.unit}</span>` : ''}
+            </div>
+
+            ${canRemove ? `
+              <button
+                type="button"
+                class="btn-remove-row px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-400 hover:text-rose-600 hover:border-rose-300 dark:hover:text-rose-400 transition-colors cursor-pointer shrink-0"
+                data-uid="${row.uid}"
+                data-list="${listKey}"
+                aria-label="행 삭제"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            ` : ''}
+          </div>
+
+          <!-- 평면 15개 스탯 아코디언 리스트 -->
+          <div class="accordion-panel custom-scroll ${isOpen ? 'open' : ''} rounded-xl bg-white dark:bg-slate-900 border ${isOpen ? 'border-slate-200 dark:border-slate-700' : 'border-transparent'}">
+            <div class="divide-y divide-slate-100 dark:divide-slate-800">
+              ${STATS.map(s => {
+                const selected = s.id === row.statId;
+                return `
+                  <button
+                    type="button"
+                    class="accordion-option w-full px-3.5 py-2.5 text-left text-xs sm:text-sm flex items-center justify-between transition-colors cursor-pointer ${
+                      selected
+                        ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-semibold'
+                        : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/80'
+                    }"
+                    data-uid="${row.uid}"
+                    data-list="${listKey}"
+                    data-stat="${s.id}"
+                  >
+                    <span>${s.name}</span>
+                    ${selected ? `
+                      <svg class="w-4 h-4 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                      </svg>
+                    ` : ''}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       8. Step 1 렌더링 (탭 A / B / C)
+    ========================================================================= */
+    function renderStep1() {
+      const titleEl = document.getElementById('step1-title');
+      const subEl = document.getElementById('step1-subtitle');
+      const container = document.getElementById('step1-container');
+
+      if (appState.activeTab === 'A') {
+        titleEl.textContent = '효율 계산 대상 스탯 입력';
+        subEl.textContent = '새로 추가되는 스탯 수치';
+        container.innerHTML = renderStatRowHTML(appState.tabA.row, { canRemove: false, listKey: 'A' });
+      } else if (appState.activeTab === 'B') {
+        titleEl.textContent = '비교할 스탯 입력';
+        subEl.textContent = '현재 스탯 대비 신규 획득 기준';
+        container.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- 옵션 A -->
+            <div class="rounded-2xl border border-indigo-200/70 dark:border-indigo-900/60 bg-indigo-50/25 dark:bg-indigo-950/15 p-3.5 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs sm:text-sm font-bold text-indigo-700 dark:text-indigo-300">옵션 A</span>
+                <button
+                  type="button"
+                  class="btn-add-row text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+                  data-list="B_A"
+                >
+                  + 스탯 추가
+                </button>
+              </div>
+              <div class="space-y-2">
+                ${appState.tabB.optionA.map(r => renderStatRowHTML(r, { canRemove: appState.tabB.optionA.length > 1, listKey: 'B_A' })).join('')}
+              </div>
+            </div>
+
+            <!-- 옵션 B -->
+            <div class="rounded-2xl border border-emerald-200/70 dark:border-emerald-900/60 bg-emerald-50/25 dark:bg-emerald-950/15 p-3.5 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs sm:text-sm font-bold text-emerald-700 dark:text-emerald-300">옵션 B</span>
+                <button
+                  type="button"
+                  class="btn-add-row text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
+                  data-list="B_B"
+                >
+                  + 스탯 추가
+                </button>
+              </div>
+              <div class="space-y-2">
+                ${appState.tabB.optionB.map(r => renderStatRowHTML(r, { canRemove: appState.tabB.optionB.length > 1, listKey: 'B_B' })).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        titleEl.textContent = '교체 스탯 입력 (제거 / 추가)';
+        subEl.textContent = '한쪽이 비어 있어도 계산 가능';
+        container.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- 빠질 스탯 -->
+            <div class="rounded-2xl border border-rose-200/70 dark:border-rose-900/60 bg-rose-50/25 dark:bg-rose-950/15 p-3.5 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs sm:text-sm font-bold text-rose-700 dark:text-rose-300">빠질 스탯 (제거)</span>
+                <button
+                  type="button"
+                  class="btn-add-row text-xs font-semibold text-rose-600 dark:text-rose-400 hover:underline cursor-pointer"
+                  data-list="C_REM"
+                >
+                  + 스탯 추가
+                </button>
+              </div>
+              <div class="space-y-2">
+                ${appState.tabC.removed.length === 0
+                  ? `<div class="py-5 text-center text-xs text-slate-400 dark:text-slate-500 rounded-xl border border-dashed border-slate-200 dark:border-slate-700">없음 (단순 추가 계산)</div>`
+                  : appState.tabC.removed.map(r => renderStatRowHTML(r, { canRemove: true, listKey: 'C_REM' })).join('')
+                }
+              </div>
+            </div>
+
+            <!-- 추가될 스탯 -->
+            <div class="rounded-2xl border border-emerald-200/70 dark:border-emerald-900/60 bg-emerald-50/25 dark:bg-emerald-950/15 p-3.5 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs sm:text-sm font-bold text-emerald-700 dark:text-emerald-300">추가될 스탯 (신규)</span>
+                <button
+                  type="button"
+                  class="btn-add-row text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
+                  data-list="C_ADD"
+                >
+                  + 스탯 추가
+                </button>
+              </div>
+              <div class="space-y-2">
+                ${appState.tabC.added.length === 0
+                  ? `<div class="py-5 text-center text-xs text-slate-400 dark:text-slate-500 rounded-xl border border-dashed border-slate-200 dark:border-slate-700">없음 (단순 제거 계산)</div>`
+                  : appState.tabC.added.map(r => renderStatRowHTML(r, { canRemove: true, listKey: 'C_ADD' })).join('')
+                }
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    /* =========================================================================
+       9. Step 2 렌더링 (필수 현재 스탯 동적 표시)
+    ========================================================================= */
+    let lastRenderedStep2Key = '';
+
+    function renderStep2(force = false) {
+      const activeRows = getActiveRowsForCurrentTab();
+      const req = getRequiredCurrentFields(activeRows);
+      const signature = JSON.stringify(req) + '|' + appState.current.ratioIsUnknown;
+
+      if (!force && signature === lastRenderedStep2Key) return;
+      lastRenderedStep2Key = signature;
+
+      const container = document.getElementById('step2-container');
+
+      if (!req.hasAnyStat) {
+        container.innerHTML = `<p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">위에서 계산할 스탯을 추가해 주세요.</p>`;
+        return;
+      }
+
+      if (req.onlyFinalDmg) {
+        container.innerHTML = `
+          <div class="rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 px-4 py-3 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+            최종 데미지 %는 별도의 현재 스탯 입력 없이 즉시 계산됩니다.
+          </div>
+        `;
+        return;
+      }
+
+      const bVal = appState.current.basicRatio;
+      const bNum = parseNum(bVal);
+      const sVal = !Number.isNaN(bNum) ? String(Math.round((100 - bNum) * 100) / 100) : '';
+
+      let html = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">`;
+
+      for (const key of req.fields) {
+        const meta = CURRENT_FIELD_META[key];
+        const val = appState.current.stats[key] ?? '';
+        html += `
+          <div class="space-y-1.5">
+            <label for="cur_${key}" class="block text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200">
+              ${meta.label}
+            </label>
+            <div class="relative">
+              <input
+                id="cur_${key}"
+                type="text"
+                inputmode="decimal"
+                class="current-stat-input w-full px-3.5 ${meta.unit ? 'pr-8' : 'pr-3.5'} py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-right text-sm font-semibold tabular-nums text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:bg-white dark:focus:bg-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all"
+                data-key="${key}"
+                data-flat="${meta.isFlat ? '1' : '0'}"
+                value="${val}"
+                placeholder="${meta.placeholder}"
+              />
+              ${meta.unit ? `<span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">${meta.unit}</span>` : ''}
+            </div>
+            ${key === 'monsterDefense' ? `
+              <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                몬스터 방어력을 모르는 경우
+                <a href="https://mapleidleindex.com/" target="_blank" rel="noopener noreferrer" class="text-indigo-600 dark:text-indigo-400 underline font-medium hover:text-indigo-500">https://mapleidleindex.com/</a>
+                를 참고하세요.
+              </p>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      html += `</div>`;
+
+      // 기본 공격 : 스킬 딜 비중 UI
+      if (req.needRatio) {
+        const isUnknown = appState.current.ratioIsUnknown;
+        html += `
+          <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200">기본 공격 : 스킬 딜 비중</span>
+              <button
+                type="button"
+                id="btn-ratio-unknown"
+                class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
+                  isUnknown
+                    ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+                    : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-indigo-400'
+                }"
+              >
+                잘 모름 (50% : 50% 적용)
+              </button>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="space-y-1">
+                <label for="input-basic-ratio" class="block text-xs text-slate-500 dark:text-slate-400">기본 공격 비중 (%)</label>
+                <div class="relative">
+                  <input
+                    id="input-basic-ratio"
+                    type="text"
+                    inputmode="decimal"
+                    class="w-full px-3 pr-7 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-right text-sm font-semibold tabular-nums text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                    value="${bVal}"
+                  />
+                  <span class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">%</span>
+                </div>
+              </div>
+              <div class="space-y-1">
+                <label for="input-skill-ratio" class="block text-xs text-slate-500 dark:text-slate-400">스킬 비중 (%)</label>
+                <div class="relative">
+                  <input
+                    id="input-skill-ratio"
+                    type="text"
+                    inputmode="decimal"
+                    class="w-full px-3 pr-7 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-right text-sm font-semibold tabular-nums text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                    value="${sVal}"
+                  />
+                  <span class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = html;
+    }
+
+    /* =========================================================================
+       10. Step 3 렌더링 (실시간 결과 카드)
+    ========================================================================= */
+    function getRateColorClass(ratePct) {
+      if (ratePct > 1e-12) return 'text-emerald-600 dark:text-emerald-400';
+      if (ratePct < -1e-12) return 'text-rose-600 dark:text-rose-400';
+      return 'text-slate-700 dark:text-slate-200';
+    }
+
+    function renderStatusBox(res) {
+      if (res.status === 'error') {
+        return `
+          <div class="rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 p-4 text-xs sm:text-sm text-rose-700 dark:text-rose-300 font-medium">
+            ${res.message}
+          </div>
+        `;
+      }
+      return `
+        <div class="rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 p-4 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+          ${res.message}
+        </div>
+      `;
+    }
+
+    function renderComparisonBlock(title, resA, resB) {
+      if (resA.status !== 'ok') return renderStatusBox(resA);
+      if (resB.status !== 'ok') return renderStatusBox(resB);
+
+      const diffRel = ((resA.mult / resB.mult) - 1) * 100;
+      const absDiff = Math.abs(diffRel);
+      let winnerBanner = '';
+
+      if (absDiff < 1e-9) {
+        winnerBanner = `
+          <div class="rounded-xl bg-slate-100 dark:bg-slate-800 px-4 py-3 text-center text-sm font-bold text-slate-700 dark:text-slate-200">
+            두 옵션의 최종 DPS 효율이 동일합니다.
+          </div>
+        `;
+      } else if (resA.mult > resB.mult) {
+        const adv = ((resA.mult / resB.mult) - 1) * 100;
+        winnerBanner = `
+          <div class="rounded-xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800 px-4 py-3 text-center text-sm sm:text-base font-bold text-indigo-700 dark:text-indigo-300 tabular-nums">
+            옵션 A가 옵션 B 대비 최종 딜 <span class="text-emerald-600 dark:text-emerald-400">${formatPercent(adv)}</span> 높음
+          </div>
+        `;
+      } else {
+        const adv = ((resB.mult / resA.mult) - 1) * 100;
+        winnerBanner = `
+          <div class="rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 px-4 py-3 text-center text-sm sm:text-base font-bold text-emerald-700 dark:text-emerald-300 tabular-nums">
+            옵션 B가 옵션 A 대비 최종 딜 <span class="text-emerald-600 dark:text-emerald-400">${formatPercent(adv)}</span> 높음
+          </div>
+        `;
+      }
+
+      return `
+        <div class="space-y-3">
+          ${title ? `<div class="text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200">${title}</div>` : ''}
+          <div class="grid grid-cols-2 gap-3">
+            <div class="rounded-xl border ${resA.mult > resB.mult ? 'border-indigo-400 dark:border-indigo-500 bg-indigo-50/30 dark:bg-indigo-950/20' : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40'} p-3.5 text-center space-y-1">
+              <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">옵션 A</div>
+              <div class="text-xl sm:text-2xl font-extrabold tabular-nums ${getRateColorClass(resA.ratePct)}">${formatPercent(resA.ratePct)}</div>
+            </div>
+            <div class="rounded-xl border ${resB.mult > resA.mult ? 'border-emerald-400 dark:border-emerald-500 bg-emerald-50/30 dark:bg-emerald-950/20' : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40'} p-3.5 text-center space-y-1">
+              <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">옵션 B</div>
+              <div class="text-xl sm:text-2xl font-extrabold tabular-nums ${getRateColorClass(resB.ratePct)}">${formatPercent(resB.ratePct)}</div>
+            </div>
+          </div>
+          ${winnerBanner}
+        </div>
+      `;
+    }
+
+    function renderStep3() {
+      const container = document.getElementById('step3-container');
+      const activeRows = getActiveRowsForCurrentTab();
+      const warnings = getContextualWarnings(activeRows);
+
+      const hasPositiveBoss = activeRows.some(r => r.statId === 'bossDmg' && parseNum(r.value) > 0);
+      const hasPositiveNormal = activeRows.some(r => r.statId === 'normalDmg' && parseNum(r.value) > 0);
+      const splitBossNormal = hasPositiveBoss && hasPositiveNormal;
+
+      // 탭 A: 스탯 효율 계산
+      if (appState.activeTab === 'A') {
+        const res = calculateScenario([], [appState.tabA.row], appState.current, 'default');
+        if (res.status !== 'ok') {
+          container.innerHTML = renderStatusBox(res) + renderWarningsHTML(warnings);
+          return;
+        }
+        container.innerHTML = `
+          <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 p-5 text-center space-y-1">
+            <div class="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400">최종 DPS 상승률</div>
+            <div class="text-3xl sm:text-4xl font-extrabold tracking-tight tabular-nums ${getRateColorClass(res.ratePct)}">
+              ${formatPercent(res.ratePct)}
+            </div>
+          </div>
+          ${renderWarningsHTML(warnings)}
+          ${renderFormulaAccordionHTML([{ title: '', steps: res.steps }])}
+        `;
+        return;
+      }
+
+      // 탭 B: 스탯 비교
+      if (appState.activeTab === 'B') {
+        if (splitBossNormal) {
+          const bossA = calculateScenario([], appState.tabB.optionA, appState.current, 'boss');
+          const bossB = calculateScenario([], appState.tabB.optionB, appState.current, 'boss');
+          const normA = calculateScenario([], appState.tabB.optionA, appState.current, 'normal');
+          const normB = calculateScenario([], appState.tabB.optionB, appState.current, 'normal');
+
+          const formulaSections = [];
+          if (bossA.status === 'ok') formulaSections.push({ title: '보스 기준 - 옵션 A', steps: bossA.steps });
+          if (bossB.status === 'ok') formulaSections.push({ title: '보스 기준 - 옵션 B', steps: bossB.steps });
+          if (normA.status === 'ok') formulaSections.push({ title: '일반 몬스터 기준 - 옵션 A', steps: normA.steps });
+          if (normB.status === 'ok') formulaSections.push({ title: '일반 몬스터 기준 - 옵션 B', steps: normB.steps });
+
+          container.innerHTML = `
+            <div class="space-y-5">
+              ${renderComparisonBlock('보스 몬스터 기준 비교', bossA, bossB)}
+              <div class="border-t border-slate-200 dark:border-slate-800 pt-5">
+                ${renderComparisonBlock('일반 몬스터 기준 비교', normA, normB)}
+              </div>
+            </div>
+            ${renderWarningsHTML(warnings)}
+            ${renderFormulaAccordionHTML(formulaSections)}
+          `;
+        } else {
+          const resA = calculateScenario([], appState.tabB.optionA, appState.current, 'default');
+          const resB = calculateScenario([], appState.tabB.optionB, appState.current, 'default');
+          const formulaSections = [];
+          if (resA.status === 'ok') formulaSections.push({ title: '옵션 A 계산 과정', steps: resA.steps });
+          if (resB.status === 'ok') formulaSections.push({ title: '옵션 B 계산 과정', steps: resB.steps });
+
+          container.innerHTML = `
+            ${renderComparisonBlock('', resA, resB)}
+            ${renderWarningsHTML(warnings)}
+            ${renderFormulaAccordionHTML(formulaSections)}
+          `;
+        }
+        return;
+      }
+
+      // 탭 C: 스탯 교체 (세부 기여도 없이 최종 변동 결과만 출력)
+      if (splitBossNormal) {
+        const resBoss = calculateScenario(appState.tabC.removed, appState.tabC.added, appState.current, 'boss');
+        const resNorm = calculateScenario(appState.tabC.removed, appState.tabC.added, appState.current, 'normal');
+
+        if (resBoss.status !== 'ok' && resNorm.status !== 'ok') {
+          container.innerHTML = renderStatusBox(resBoss) + renderWarningsHTML(warnings);
+          return;
+        }
+
+        const formulaSections = [];
+        if (resBoss.status === 'ok') formulaSections.push({ title: '보스 몬스터 기준 계산 과정', steps: resBoss.steps });
+        if (resNorm.status === 'ok') formulaSections.push({ title: '일반 몬스터 기준 계산 과정', steps: resNorm.steps });
+
+        container.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 p-4 text-center space-y-1">
+              <div class="text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400">보스 몬스터 기준 결과</div>
+              ${resBoss.status === 'ok'
+                ? `<div class="text-2xl sm:text-3xl font-extrabold tabular-nums ${getRateColorClass(resBoss.ratePct)}">${formatPercent(resBoss.ratePct)}</div>`
+                : `<div class="text-xs text-rose-500">${resBoss.message}</div>`
+              }
+            </div>
+            <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 p-4 text-center space-y-1">
+              <div class="text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400">일반 몬스터 기준 결과</div>
+              ${resNorm.status === 'ok'
+                ? `<div class="text-2xl sm:text-3xl font-extrabold tabular-nums ${getRateColorClass(resNorm.ratePct)}">${formatPercent(resNorm.ratePct)}</div>`
+                : `<div class="text-xs text-rose-500">${resNorm.message}</div>`
+              }
+            </div>
+          </div>
+          ${renderWarningsHTML(warnings)}
+          ${renderFormulaAccordionHTML(formulaSections)}
+        `;
+      } else {
+        const res = calculateScenario(appState.tabC.removed, appState.tabC.added, appState.current, 'default');
+        if (res.status !== 'ok') {
+          container.innerHTML = renderStatusBox(res) + renderWarningsHTML(warnings);
+          return;
+        }
+        container.innerHTML = `
+          <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 p-5 text-center space-y-1">
+            <div class="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400">교체 후 최종 DPS 변동</div>
+            <div class="text-3xl sm:text-4xl font-extrabold tracking-tight tabular-nums ${getRateColorClass(res.ratePct)}">
+              ${formatPercent(res.ratePct)}
+            </div>
+          </div>
+          ${renderWarningsHTML(warnings)}
+          ${renderFormulaAccordionHTML([{ title: '', steps: res.steps }])}
+        `;
+      }
+    }
+
+    /* =========================================================================
+       11. 탭 스타일 및 전체 렌더링 헬퍼
+    ========================================================================= */
+    function updateTabButtons() {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === appState.activeTab;
+        if (isActive) {
+          btn.className = 'tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer text-center bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs';
+        } else {
+          btn.className = 'tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer text-center text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200';
+        }
+      });
+    }
+
+    function getRowListByKey(listKey) {
+      if (listKey === 'A') return [appState.tabA.row];
+      if (listKey === 'B_A') return appState.tabB.optionA;
+      if (listKey === 'B_B') return appState.tabB.optionB;
+      if (listKey === 'C_REM') return appState.tabC.removed;
+      if (listKey === 'C_ADD') return appState.tabC.added;
+      return [];
+    }
+
+    function renderAll(forceStep2 = false) {
+      updateTabButtons();
+      renderStep1();
+      renderStep2(forceStep2);
+      renderStep3();
+    }
+
+    /* =========================================================================
+       12. 이벤트 위임 (포커스 유지하며 실시간 계산)
+    ========================================================================= */
+    // 탭 전환
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        appState.activeTab = btn.dataset.tab;
+        appState.openAccordionUid = null;
+        renderAll(true);
+      });
+    });
+
+    // Step 1 이벤트 (아코디언 토글, 스탯 선택, 행 추가/삭제)
+    document.getElementById('step1-container').addEventListener('click', e => {
+      const trigger = e.target.closest('.accordion-trigger');
+      if (trigger) {
+        const uid = trigger.dataset.uid;
+        appState.openAccordionUid = appState.openAccordionUid === uid ? null : uid;
+        renderStep1();
+        return;
+      }
+
+      const option = e.target.closest('.accordion-option');
+      if (option) {
+        const { uid, list, stat } = option.dataset;
+        const rows = getRowListByKey(list);
+        const target = rows.find(r => r.uid === uid);
+        if (target) {
+          const prevFlat = STAT_MAP[target.statId].isFlat;
+          const nextFlat = STAT_MAP[stat].isFlat;
+          target.statId = stat;
+          if (prevFlat !== nextFlat && target.value) {
+            target.value = nextFlat ? formatCommaInput(target.value) : sanitizeDecimalInput(target.value);
+          }
+        }
+        appState.openAccordionUid = null;
+        renderStep1();
+        renderStep2();
+        renderStep3();
+        return;
+      }
+
+      const addBtn = e.target.closest('.btn-add-row');
+      if (addBtn) {
+        const listKey = addBtn.dataset.list;
+        const rows = getRowListByKey(listKey);
+        rows.push(createRow('dmg', ''));
+        appState.openAccordionUid = null;
+        renderStep1();
+        renderStep2();
+        renderStep3();
+        return;
+      }
+
+      const removeBtn = e.target.closest('.btn-remove-row');
+      if (removeBtn) {
+        const { uid, list } = removeBtn.dataset;
+        const rows = getRowListByKey(list);
+        const idx = rows.findIndex(r => r.uid === uid);
+        if (idx !== -1) rows.splice(idx, 1);
+        if (appState.openAccordionUid === uid) appState.openAccordionUid = null;
+        renderStep1();
+        renderStep2();
+        renderStep3();
+        return;
+      }
+    });
+
+    // Step 1 숫자 입력 (DOM 재렌더링 없이 실시간 결과만 갱신)
+    document.getElementById('step1-container').addEventListener('input', e => {
+      const input = e.target.closest('.row-value-input');
+      if (!input) return;
+      const { uid, list, flat } = input.dataset;
+      const formatted = flat === '1' ? formatCommaInput(input.value) : sanitizeDecimalInput(input.value);
+      if (input.value !== formatted) {
+        input.value = formatted;
+      }
+      const rows = getRowListByKey(list);
+      const target = rows.find(r => r.uid === uid);
+      if (target) target.value = formatted;
+      renderStep3();
+    });
+
+    // Step 2 현재 스탯 입력 및 딜 비중 입력
+    document.getElementById('step2-container').addEventListener('input', e => {
+      const curInput = e.target.closest('.current-stat-input');
+      if (curInput) {
+        const { key, flat } = curInput.dataset;
+        const formatted = flat === '1' ? formatCommaInput(curInput.value) : sanitizeDecimalInput(curInput.value);
+        if (curInput.value !== formatted) {
+          curInput.value = formatted;
+        }
+        appState.current.stats[key] = formatted;
+        saveCurrentState();
+        renderStep3();
+        return;
+      }
+
+      if (e.target.id === 'input-basic-ratio') {
+        let formatted = sanitizeDecimalInput(e.target.value);
+        const num = parseNum(formatted);
+        if (!Number.isNaN(num) && num > 100) formatted = '100';
+        e.target.value = formatted;
+
+        appState.current.basicRatio = formatted;
+        appState.current.ratioIsUnknown = false;
+        saveCurrentState();
+
+        const skillEl = document.getElementById('input-skill-ratio');
+        const n = parseNum(formatted);
+        if (skillEl) skillEl.value = !Number.isNaN(n) ? String(Math.round((100 - n) * 100) / 100) : '';
+        updateUnknownBtnStyle();
+        renderStep3();
+        return;
+      }
+
+      if (e.target.id === 'input-skill-ratio') {
+        let formatted = sanitizeDecimalInput(e.target.value);
+        const num = parseNum(formatted);
+        if (!Number.isNaN(num) && num > 100) formatted = '100';
+        e.target.value = formatted;
+
+        const n = parseNum(formatted);
+        const basicStr = !Number.isNaN(n) ? String(Math.round((100 - n) * 100) / 100) : '';
+        appState.current.basicRatio = basicStr;
+        appState.current.ratioIsUnknown = false;
+        saveCurrentState();
+
+        const basicEl = document.getElementById('input-basic-ratio');
+        if (basicEl) basicEl.value = basicStr;
+        updateUnknownBtnStyle();
+        renderStep3();
+      }
+    });
+
+    function updateUnknownBtnStyle() {
+      const btn = document.getElementById('btn-ratio-unknown');
+      if (!btn) return;
+      if (appState.current.ratioIsUnknown) {
+        btn.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer bg-indigo-600 text-white border-indigo-600 shadow-xs';
+      } else {
+        btn.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-indigo-400';
+      }
+    }
+
+    // Step 2 '잘 모름 (50% : 50%)' 버튼 클릭
+    document.getElementById('step2-container').addEventListener('click', e => {
+      if (e.target.closest('#btn-ratio-unknown')) {
+        appState.current.basicRatio = '50';
+        appState.current.ratioIsUnknown = true;
+        saveCurrentState();
+        const basicEl = document.getElementById('input-basic-ratio');
+        const skillEl = document.getElementById('input-skill-ratio');
+        if (basicEl) basicEl.value = '50';
+        if (skillEl) skillEl.value = '50';
+        updateUnknownBtnStyle();
+        renderStep3();
+      }
+    });
+
+    // Step 3 계산 과정 토글
+    document.getElementById('step3-container').addEventListener('click', e => {
+      if (e.target.closest('#btn-toggle-formula')) {
+        appState.formulaOpen = !appState.formulaOpen;
+        renderStep3();
+      }
+    });
+
+    /* =========================================================================
+       13. 테마 토글 & 초기화 모달
+    ========================================================================= */
+    function applyTheme(theme) {
+      const isDark = theme === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      document.getElementById('theme-icon-sun').classList.toggle('hidden', !isDark);
+      document.getElementById('theme-icon-moon').classList.toggle('hidden', isDark);
+      document.getElementById('theme-label').textContent = isDark ? '라이트' : '다크';
+      try {
+        localStorage.setItem(STORAGE_KEY_THEME, theme);
+      } catch (e) {}
+    }
+
+    document.getElementById('btn-theme-toggle').addEventListener('click', () => {
+      const isDark = document.documentElement.classList.contains('dark');
+      applyTheme(isDark ? 'light' : 'dark');
+    });
+
+    // 초기화 모달 제어
+    const resetModal = document.getElementById('reset-modal');
+    function openResetModal() {
+      resetModal.classList.remove('hidden');
+      resetModal.classList.add('flex');
+    }
+    function closeResetModal() {
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+    }
+
+    document.getElementById('btn-reset-current').addEventListener('click', openResetModal);
+    document.getElementById('btn-modal-cancel').addEventListener('click', closeResetModal);
+    resetModal.addEventListener('click', e => {
+      if (e.target === resetModal) closeResetModal();
+    });
+    document.getElementById('btn-modal-confirm').addEventListener('click', () => {
+      appState.current = getDefaultCurrentState();
+      saveCurrentState();
+      closeResetModal();
+      renderStep2(true);
+      renderStep3();
+    });
+
+    /* =========================================================================
+       14. 초기 실행
+    ========================================================================= */
+    (function init() {
+      let savedTheme = 'light'; // 기본 라이트 모드
+      try {
+        const t = localStorage.getItem(STORAGE_KEY_THEME);
+        if (t === 'dark' || t === 'light') savedTheme = t;
+      } catch (e) {}
+      applyTheme(savedTheme);
+      renderAll(true);
+    })();
+  </script>
+</body>
+</html>
