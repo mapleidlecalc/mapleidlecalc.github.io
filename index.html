@@ -999,6 +999,55 @@
       color: var(--text-muted);
     }
 
+    .ref-ratio-box {
+      margin-top: 12px;
+      border-radius: 12px;
+      padding: 12px 15px;
+      background-color: var(--accent-soft);
+      border: 1.5px solid var(--accent-border);
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: var(--accent-text);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ref-ratio-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .ref-ratio-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .ref-ratio-item {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .ref-ratio-item::before {
+      content: "•";
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    .ref-ratio-val {
+      color: var(--text-primary);
+      font-weight: 800;
+    }
+
+    .ref-breakeven-val {
+      color: var(--accent);
+      font-weight: 800;
+    }
+
     .formula-wrap {
       margin-top: 14px;
       padding-top: 12px;
@@ -1942,6 +1991,187 @@
     }
 
     /* =========================================================================
+       5-3. 역할 분리형 (정밀): 1:1 스탯 환산비 (B·C) & 손익분기점 역산 (C)
+    ========================================================================= */
+    function isBossNormalPair(statIdA, statIdB) {
+      return (statIdA === 'bossDmg' && statIdB === 'normalDmg') ||
+             (statIdA === 'normalDmg' && statIdB === 'bossDmg');
+    }
+
+    function calcOneToOneRatio(statIdA, statIdB, currentState) {
+      if (!statIdA || !statIdB || statIdA === statIdB) return null;
+      if (isBossNormalPair(statIdA, statIdB)) return null;
+
+      const resA = calcOnePctNeeded(statIdA, currentState);
+      const resB = calcOnePctNeeded(statIdB, currentState);
+      if (!resA || !resA.ok || !resB || !resB.ok) return null;
+
+      const isFlatA = STAT_MAP[statIdA].isFlat;
+      const isFlatB = STAT_MAP[statIdB].isFlat;
+
+      let leftRes = resA;
+      let rightRes = resB;
+      if (isFlatA && !isFlatB) {
+        leftRes = resB;
+        rightRes = resA;
+      }
+
+      const ratio = rightRes.value / leftRes.value;
+      if (!Number.isFinite(ratio) || ratio <= 0) return null;
+
+      return {
+        leftLabel: leftRes.label,
+        leftUnit: leftRes.unit,
+        rightLabel: rightRes.label,
+        rightUnit: rightRes.unit,
+        ratio,
+      };
+    }
+
+    function calcBreakEven(remRow, addStatId, currentState) {
+      if (!remRow || !remRow.statId || !addStatId) return null;
+      if (remRow.statId === addStatId || isBossNormalPair(remRow.statId, addStatId)) return null;
+
+      const remVal = parseNum(remRow.value);
+      if (Number.isNaN(remVal) || remVal <= 0) return null;
+
+      const res0 = calculateScenario([remRow], [], currentState, 'default');
+      if (res0.status !== 'ok') return null;
+
+      const remLabel = REF_DISPLAY_NAMES[remRow.statId] || STAT_MAP[remRow.statId].name;
+      const remUnit = STAT_MAP[remRow.statId].unit;
+      const addLabel = REF_DISPLAY_NAMES[addStatId] || STAT_MAP[addStatId].name;
+      const addUnit = STAT_MAP[addStatId].unit;
+
+      if (res0.mult >= 1 - 1e-12) {
+        return { ok: true, value: 0, remLabel, remVal, remUnit, addLabel, addUnit };
+      }
+
+      const probe = calculateScenario([remRow], [{ statId: addStatId, value: '0.0001' }], currentState, 'default');
+      if (probe.status !== 'ok') return null;
+
+      function evalMult(x) {
+        return calculateScenario([remRow], [{ statId: addStatId, value: String(x) }], currentState, 'default');
+      }
+
+      let lo = 0;
+      let hi = 1;
+
+      if (addStatId === 'defPen') {
+        const maxRes = evalMult(99.999999);
+        if (maxRes.status !== 'ok' || maxRes.mult < 1) {
+          return { ok: false, reason: '방어관통력 상한(100%) 도달로 상쇄 불가', remLabel, remVal, remUnit, addLabel, addUnit };
+        }
+        hi = 99.999999;
+      } else if (addStatId === 'atkSpeed') {
+        const maxRes = evalMult(149.999999);
+        if (maxRes.status !== 'ok' || maxRes.mult < 1) {
+          return { ok: false, reason: '공격 속도 상한(150%) 도달로 상쇄 불가', remLabel, remVal, remUnit, addLabel, addUnit };
+        }
+        hi = 149.999999;
+      } else {
+        while (hi < 1e15) {
+          const check = evalMult(hi);
+          if (check.status !== 'ok') return null;
+          if (check.mult >= 1) break;
+          hi *= 2;
+        }
+        const finalCheck = evalMult(hi);
+        if (finalCheck.status !== 'ok' || finalCheck.mult < 1) {
+          return { ok: false, reason: '현재 조건에서 상쇄 불가', remLabel, remVal, remUnit, addLabel, addUnit };
+        }
+      }
+
+      for (let i = 0; i < 70; i++) {
+        const mid = (lo + hi) / 2;
+        const midRes = evalMult(mid);
+        if (midRes.status !== 'ok') return null;
+        if (midRes.mult >= 1) {
+          hi = mid;
+        } else {
+          lo = mid;
+        }
+      }
+
+      return { ok: true, value: hi, remLabel, remVal, remUnit, addLabel, addUnit };
+    }
+
+    function renderRatioRefBoxHTML() {
+      if (appState.activeTab === 'B') {
+        if (appState.tabB.optionA.length !== 1 || appState.tabB.optionB.length !== 1) return '';
+        const statIdA = appState.tabB.optionA[0].statId;
+        const statIdB = appState.tabB.optionB[0].statId;
+        if (!statIdA || !statIdB || !STAT_MAP[statIdA] || !STAT_MAP[statIdB]) return '';
+
+        const ratioInfo = calcOneToOneRatio(statIdA, statIdB, appState.current);
+        if (!ratioInfo) return '';
+
+        return `
+          <div class="ref-ratio-box">
+            <div class="ref-ratio-title">참고: 현재 스탯 기준 1:1 환산비</div>
+            <ul class="ref-ratio-list">
+              <li class="ref-ratio-item">
+                <span>
+                  ${ratioInfo.leftLabel} <strong class="ref-ratio-val tabular-nums">1${ratioInfo.leftUnit}</strong>
+                  ≈ ${ratioInfo.rightLabel} <strong class="ref-ratio-val tabular-nums">${formatRefValue(ratioInfo.ratio)}${ratioInfo.rightUnit}</strong>
+                </span>
+              </li>
+            </ul>
+          </div>
+        `;
+      }
+
+      if (appState.activeTab === 'C') {
+        if (appState.tabC.removed.length !== 1 || appState.tabC.added.length !== 1) return '';
+        const remRow = appState.tabC.removed[0];
+        const addRow = appState.tabC.added[0];
+        if (!remRow.statId || !addRow.statId || !STAT_MAP[remRow.statId] || !STAT_MAP[addRow.statId]) return '';
+        if (remRow.statId === addRow.statId || isBossNormalPair(remRow.statId, addRow.statId)) return '';
+
+        const ratioInfo = calcOneToOneRatio(remRow.statId, addRow.statId, appState.current);
+        const breakEven = calcBreakEven(remRow, addRow.statId, appState.current);
+
+        if (!ratioInfo && !breakEven) return '';
+
+        const lines = [];
+        if (ratioInfo) {
+          lines.push(`
+            <li class="ref-ratio-item">
+              <span>
+                현재 스탯 기준(소량): ${ratioInfo.leftLabel} <strong class="ref-ratio-val tabular-nums">1${ratioInfo.leftUnit}</strong>
+                ≈ ${ratioInfo.rightLabel} <strong class="ref-ratio-val tabular-nums">${formatRefValue(ratioInfo.ratio)}${ratioInfo.rightUnit}</strong>
+              </span>
+            </li>
+          `);
+        }
+        if (breakEven) {
+          lines.push(`
+            <li class="ref-ratio-item">
+              <span>
+                빠지는 ${breakEven.remLabel} <strong class="ref-ratio-val tabular-nums">${formatRefValue(breakEven.remVal)}${breakEven.remUnit}</strong> 상쇄 기준 →
+                ${breakEven.ok
+                  ? `${breakEven.addLabel} 최소 <strong class="ref-breakeven-val tabular-nums">${formatRefValue(breakEven.value)}${breakEven.addUnit}</strong> 필요`
+                  : `${breakEven.addLabel}: <span class="ref-one-pct-unavail">${breakEven.reason}</span>`
+                }
+              </span>
+            </li>
+          `);
+        }
+
+        return `
+          <div class="ref-ratio-box">
+            <div class="ref-ratio-title">참고: 1:1 환산비 및 교체 손익분기점</div>
+            <ul class="ref-ratio-list">
+              ${lines.join('')}
+            </ul>
+          </div>
+        `;
+      }
+
+      return '';
+    }
+
+    /* =========================================================================
        6. 컨텍스트 경고 & 계산 과정 아코디언
     ========================================================================= */
     function getContextualWarnings(rows) {
@@ -2321,6 +2551,7 @@
       const container = document.getElementById('step3-container');
       const activeRows = getActiveRowsForCurrentTab();
       const warnings = getContextualWarnings(activeRows);
+      const ratioRefHTML = renderRatioRefBoxHTML();
       const onePctRefHTML = renderOnePctRefBoxHTML(activeRows);
 
       const hasPositiveBoss = activeRows.some(r => r.statId === 'bossDmg' && parseNum(r.value) > 0);
@@ -2366,6 +2597,7 @@
               ${renderComparisonBlock('일반 몬스터 기준 비교', normA, normB)}
             </div>
             ${renderWarningsHTML(warnings)}
+            ${ratioRefHTML}
             ${onePctRefHTML}
             ${renderFormulaAccordionHTML(formulaSections)}
           `;
@@ -2379,6 +2611,7 @@
           container.innerHTML = `
             ${renderComparisonBlock('', resA, resB)}
             ${renderWarningsHTML(warnings)}
+            ${ratioRefHTML}
             ${onePctRefHTML}
             ${renderFormulaAccordionHTML(formulaSections)}
           `;
@@ -2392,7 +2625,7 @@
         const resNorm = calculateScenario(appState.tabC.removed, appState.tabC.added, appState.current, 'normal');
 
         if (resBoss.status !== 'ok' && resNorm.status !== 'ok') {
-          container.innerHTML = renderStatusBox(resBoss) + onePctRefHTML + renderWarningsHTML(warnings);
+          container.innerHTML = renderStatusBox(resBoss) + ratioRefHTML + onePctRefHTML + renderWarningsHTML(warnings);
           return;
         }
 
@@ -2418,13 +2651,14 @@
             </div>
           </div>
           ${renderWarningsHTML(warnings)}
+          ${ratioRefHTML}
           ${onePctRefHTML}
           ${renderFormulaAccordionHTML(formulaSections)}
         `;
       } else {
         const res = calculateScenario(appState.tabC.removed, appState.tabC.added, appState.current, 'default');
         if (res.status !== 'ok') {
-          container.innerHTML = renderStatusBox(res) + onePctRefHTML + renderWarningsHTML(warnings);
+          container.innerHTML = renderStatusBox(res) + ratioRefHTML + onePctRefHTML + renderWarningsHTML(warnings);
           return;
         }
         container.innerHTML = `
@@ -2433,6 +2667,7 @@
             <div class="hero-value tabular-nums ${getRateColorClass(res.ratePct)}">${formatPercent(res.ratePct)}</div>
           </div>
           ${renderWarningsHTML(warnings)}
+          ${ratioRefHTML}
           ${onePctRefHTML}
           ${renderFormulaAccordionHTML([{ title: '', steps: res.steps }])}
         `;
