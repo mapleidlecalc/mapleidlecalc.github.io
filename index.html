@@ -1119,26 +1119,26 @@
     }
 
     .conv-summary-banner {
-      border-radius: 14px;
-      padding: 13px 16px;
-      background-color: var(--gain-bg);
-      border: 1.5px solid var(--gain-border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      background-color: var(--bg-sub);
+      border: 1px solid var(--border-subtle);
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px;
     }
 
     .conv-summary-label {
-      font-size: 14.5px;
-      font-weight: 700;
-      color: var(--text-primary);
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
     }
 
     .conv-summary-value {
-      font-size: 20px;
-      font-weight: 800;
+      font-size: 14.5px;
+      font-weight: 700;
       color: var(--gain-text);
     }
 
@@ -1146,31 +1146,62 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
-      margin-top: 12px;
     }
 
     .conv-item {
-      border-radius: 14px;
-      padding: 14px 16px;
-      background-color: var(--bg-sub);
-      border: 1.5px solid var(--border-main);
+      border-radius: 16px;
+      padding: 18px 16px;
+      background-color: var(--accent-soft);
+      border: 1.5px solid var(--accent-border);
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: center;
+      text-align: center;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px 10px;
+    }
+
+    .conv-item.is-muted {
+      background-color: var(--bg-sub);
+      border-color: var(--border-main);
+      justify-content: space-between;
+      text-align: left;
+      padding: 14px 16px;
+    }
+
+    .conv-eq-src {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .conv-eq-sign {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .conv-eq-tgt {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: -0.02em;
+    }
+
+    @media (min-width: 640px) {
+      .conv-eq-src {
+        font-size: 17px;
+      }
+
+      .conv-eq-tgt {
+        font-size: 25px;
+      }
     }
 
     .conv-item-name {
       font-size: 15px;
       font-weight: 700;
       color: var(--text-primary);
-    }
-
-    .conv-item-val {
-      font-size: 18px;
-      font-weight: 800;
-      color: var(--accent);
     }
 
     .conv-item-note {
@@ -2328,6 +2359,45 @@
     /* =========================================================================
        5-4. D 탭 전용: 동일 최종 DPS 상승률(targetMult) 달성 필요 스탯 역산
     ========================================================================= */
+    const CONV_DISPLAY_NAMES = {
+      dmg:          '데미지',
+      critDmg:      '크리티컬 데미지',
+      bossDmg:      '보스 몬스터 데미지',
+      normalDmg:    '일반 몬스터 데미지',
+      dmgAmp:       '데미지 증폭',
+      basicDmg:     '기본 공격 데미지',
+      skillDmg:     '스킬 데미지',
+      maxDmg:       '최대 데미지 배율',
+      minDmg:       '최소 데미지 배율',
+      atkFlat:      '공격력+',
+      mainStatPct:  '주스탯',
+      mainStatFlat: '주스탯+',
+      atkSpeed:     '공격 속도',
+      defPen:       '방어관통력',
+      finalDmg:     '최종 데미지',
+    };
+
+    function formatStatWithValue(statId, val) {
+      const stat = STAT_MAP[statId];
+      if (!stat) return '';
+      const name = CONV_DISPLAY_NAMES[statId] || stat.name;
+      return `${name} ${formatRefValue(val)}${stat.unit}`;
+    }
+
+    function formatSourceSummary(sourceRows, mode = 'default') {
+      const parts = [];
+      for (const r of sourceRows) {
+        if (!r || !r.statId || !STAT_MAP[r.statId]) continue;
+        if (mode === 'boss' && r.statId === 'normalDmg') continue;
+        if (mode === 'normal' && r.statId === 'bossDmg') continue;
+        const v = parseNum(r.value);
+        if (!Number.isNaN(v) && v > 0) {
+          parts.push(formatStatWithValue(r.statId, v));
+        }
+      }
+      return parts.join(' + ');
+    }
+
     function calcEquivalentNeeded(statId, targetMult, currentState) {
       const stat = STAT_MAP[statId];
       if (!stat) return null;
@@ -2537,16 +2607,20 @@
       return null;
     }
 
-    function renderConversionBlock(title, srcRes, targetRows) {
+    function renderConversionBlock(title, srcRes, sourceRows, targetRows, mode = 'default') {
       if (srcRes.status !== 'ok') {
-        return `
-          <div class="split-section">
-            ${title ? `<div class="split-title">${title}</div>` : ''}
-            ${renderStatusBox(srcRes)}
-          </div>
-        `;
+        return {
+          html: `
+            <div class="split-section">
+              ${title ? `<div class="split-title">${title}</div>` : ''}
+              ${renderStatusBox(srcRes)}
+            </div>
+          `,
+          convSteps: [],
+        };
       }
 
+      const sourceSummary = formatSourceSummary(sourceRows, mode) || '기준 스탯';
       const selectedTargets = targetRows.filter(r => r && r.statId && STAT_MAP[r.statId]);
       const seen = new Set();
       const uniqueTargets = [];
@@ -2561,31 +2635,33 @@
       const convSteps = [];
 
       if (uniqueTargets.length === 0) {
-        targetsHTML = `<div class="status-box" style="margin-top: 12px;">오른쪽에서 환산할 대상 스탯을 선택해 주세요.</div>`;
+        targetsHTML = `<div class="status-box">오른쪽에서 환산할 대상 스탯을 선택해 주세요.</div>`;
       } else {
         const itemsHTML = uniqueTargets.map(statId => {
           const res = calcEquivalentNeeded(statId, srcRes.mult, appState.current);
           if (!res) return '';
           if (res.status === 'ok') {
             if (res.step) convSteps.push(res.step);
+            const targetExpr = formatStatWithValue(statId, res.value);
             return `
               <div class="conv-item">
-                <span class="conv-item-name">${res.label}</span>
-                <span class="conv-item-val tabular-nums">+${formatRefValue(res.value)}${res.unit}</span>
+                <span class="conv-eq-src tabular-nums">${sourceSummary}</span>
+                <span class="conv-eq-sign" aria-hidden="true">=</span>
+                <span class="conv-eq-tgt tabular-nums">${targetExpr}</span>
               </div>
             `;
           }
           if (res.status === 'missing') {
             return `
-              <div class="conv-item">
-                <span class="conv-item-name">${res.label}</span>
+              <div class="conv-item is-muted">
+                <span class="conv-item-name">${STAT_MAP[statId].name}</span>
                 <span class="conv-item-note">필수 현재 스탯 입력 필요 (${res.missing.join(', ')})</span>
               </div>
             `;
           }
           return `
-            <div class="conv-item">
-              <span class="conv-item-name">${res.label}</span>
+            <div class="conv-item is-muted">
+              <span class="conv-item-name">${STAT_MAP[statId].name}</span>
               <span class="conv-item-note warn">${res.reason}</span>
             </div>
           `;
@@ -2598,11 +2674,11 @@
         html: `
           <div class="split-section">
             ${title ? `<div class="split-title">${title}</div>` : ''}
+            ${targetsHTML}
             <div class="conv-summary-banner">
-              <span class="conv-summary-label">기준 스탯 최종 DPS 상승률</span>
+              <span class="conv-summary-label">${sourceSummary} 최종 DPS 상승률</span>
               <span class="conv-summary-value tabular-nums">${formatPercent(srcRes.ratePct)}</span>
             </div>
-            ${targetsHTML}
           </div>
         `,
         convSteps,
@@ -3182,19 +3258,19 @@
         const resBoss = calculateScenario([], appState.tabD.source, appState.current, 'boss');
         const resNorm = calculateScenario([], appState.tabD.source, appState.current, 'normal');
 
-        const blockBoss = renderConversionBlock('보스 몬스터 기준 환산', resBoss, appState.tabD.targets);
-        const blockNorm = renderConversionBlock('일반 몬스터 기준 환산', resNorm, appState.tabD.targets);
+        const blockBoss = renderConversionBlock('보스 몬스터 기준 환산', resBoss, appState.tabD.source, appState.tabD.targets, 'boss');
+        const blockNorm = renderConversionBlock('일반 몬스터 기준 환산', resNorm, appState.tabD.source, appState.tabD.targets, 'normal');
 
         const formulaSections = [];
         if (resBoss.status === 'ok') formulaSections.push({ title: '보스 기준 - 기준 스탯 계산', steps: resBoss.steps });
-        if (typeof blockBoss === 'object' && blockBoss.convSteps.length > 0) formulaSections.push({ title: '보스 기준 - 환산 역산 과정', steps: blockBoss.convSteps });
+        if (blockBoss.convSteps.length > 0) formulaSections.push({ title: '보스 기준 - 환산 역산 과정', steps: blockBoss.convSteps });
         if (resNorm.status === 'ok') formulaSections.push({ title: '일반 기준 - 기준 스탯 계산', steps: resNorm.steps });
-        if (typeof blockNorm === 'object' && blockNorm.convSteps.length > 0) formulaSections.push({ title: '일반 기준 - 환산 역산 과정', steps: blockNorm.convSteps });
+        if (blockNorm.convSteps.length > 0) formulaSections.push({ title: '일반 기준 - 환산 역산 과정', steps: blockNorm.convSteps });
 
         container.innerHTML = `
-          ${typeof blockBoss === 'string' ? blockBoss : blockBoss.html}
+          ${blockBoss.html}
           <div class="split-divider">
-            ${typeof blockNorm === 'string' ? blockNorm : blockNorm.html}
+            ${blockNorm.html}
           </div>
           ${renderWarningsHTML(warnings)}
           ${onePctRefHTML}
@@ -3202,14 +3278,14 @@
         `;
       } else {
         const srcRes = calculateScenario([], appState.tabD.source, appState.current, 'default');
-        const block = renderConversionBlock('', srcRes, appState.tabD.targets);
+        const block = renderConversionBlock('', srcRes, appState.tabD.source, appState.tabD.targets, 'default');
 
         const formulaSections = [];
         if (srcRes.status === 'ok') formulaSections.push({ title: '기준 스탯 계산 과정', steps: srcRes.steps });
-        if (typeof block === 'object' && block.convSteps.length > 0) formulaSections.push({ title: '환산 대상 역산 과정', steps: block.convSteps });
+        if (block.convSteps.length > 0) formulaSections.push({ title: '환산 대상 역산 과정', steps: block.convSteps });
 
         container.innerHTML = `
-          ${typeof block === 'string' ? block : block.html}
+          ${block.html}
           ${renderWarningsHTML(warnings)}
           ${onePctRefHTML}
           ${renderFormulaAccordionHTML(formulaSections)}
