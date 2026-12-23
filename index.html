@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>스탯 효율 간편 계산기</title>
+  <title>스탯 효율 간편 계산기 v1.3.1</title>
   <!-- Pretendard 웹폰트 -->
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <style>
@@ -148,10 +148,18 @@
       box-shadow: var(--shadow-sm);
     }
 
+    .site-header::before {
+      content: "";
+      display: block;
+      height: 3.5px;
+      width: 100%;
+      background: linear-gradient(90deg, #f97316 0%, #ea580c 50%, #f59e0b 100%);
+    }
+
     .header-inner {
       max-width: 896px;
       margin: 0 auto;
-      padding: 14px 16px;
+      padding: 13px 16px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -207,18 +215,25 @@
       gap: 4px;
       padding: 2px 9px;
       border-radius: 9999px;
-      background-color: var(--accent-soft);
-      border: 1px solid var(--accent-border);
-      color: var(--accent);
+      background-color: #fff7ed;
+      border: 1px solid #fdba74;
+      color: #c2410c;
       font-size: 12px;
       font-weight: 800;
       line-height: 1.4;
       cursor: pointer;
-      transition: background-color 0.15s ease, color 0.15s ease;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .dark .version-badge {
+      background-color: rgba(234, 88, 12, 0.2);
+      border-color: #fb923c;
+      color: #fdba74;
     }
 
     .version-badge:hover {
-      background-color: var(--accent);
+      background-color: #ea580c;
+      border-color: #ea580c;
       color: #ffffff;
     }
 
@@ -968,6 +983,85 @@
       border-radius: 9999px;
     }
 
+    /* 크리티컬 확률 100% 미만 토글 안내 바 */
+    .crit-toggle-bar {
+      margin-top: 12px;
+      border-radius: 12px;
+      padding: 10px 14px;
+      background-color: var(--bg-sub);
+      border: 1px solid var(--border-main);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .crit-toggle-text {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .crit-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 9999px;
+      border: 1.5px solid var(--border-main);
+      background-color: var(--bg-card);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .crit-toggle-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .crit-toggle-btn.active {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .toggle-pill {
+      width: 30px;
+      height: 17px;
+      border-radius: 9999px;
+      background-color: var(--border-main);
+      position: relative;
+      transition: background-color 0.15s ease;
+    }
+
+    .toggle-pill::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 13px;
+      height: 13px;
+      border-radius: 9999px;
+      background-color: #ffffff;
+      transition: transform 0.15s ease;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+
+    .crit-toggle-btn.active .toggle-pill {
+      background-color: var(--accent);
+    }
+
+    .crit-toggle-btn.active .toggle-pill::after {
+      transform: translateX(13px);
+    }
+
     /* =========================================================================
        7. Step 2: 현재 스탯 입력
     ========================================================================= */
@@ -1712,11 +1806,11 @@
         <div>
           <div class="brand-title-row">
             <h1 class="brand-title">스탯 효율 간편 계산기</h1>
-            <button id="btn-patch-notes" type="button" class="version-badge" title="패치노트 보기" aria-label="버전 v1.2.1 패치노트 보기">
-              v1.2.1 · 패치노트
+            <button id="btn-patch-notes" type="button" class="version-badge" title="패치노트 보기" aria-label="버전 v1.3.1 패치노트 보기">
+              v1.3.1 · 패치노트
             </button>
           </div>
-          <p class="brand-sub">필요한 현재 스탯만 자동 인식 · DPS 효율 · 비교 · 교체 · 환산</p>
+          <p class="brand-sub">메이플키우기 스탯 자동 인식 · DPS 효율 · 비교 · 교체 · 환산</p>
         </div>
       </div>
 
@@ -1866,8 +1960,26 @@
       <div class="patch-list">
         <div class="patch-entry">
           <div class="patch-entry-head">
-            <span class="patch-ver">v1.2.1</span>
+            <span class="patch-ver">v1.3.1</span>
             <span class="patch-tag">최신</span>
+          </div>
+          <ul class="patch-items">
+            <li><strong>크확·크뎀 동시 선택 시 계산 일관성 수정:</strong> 같은 탭에 <code>크리티컬 확률 %</code>와 <code>크리티컬 데미지 %</code>가 함께 있을 때(A·B·C·D 탭 및 +1%/1:1/손익분기점 역산) 입력된 현재 크리티컬 확률이 크리티컬 데미지 계산에도 일관 적용되도록 수정했습니다.</li>
+            <li><strong>크확 100% 초과 구간 감소 안내 및 최소 배율 음수 방어:</strong> 크확 100% 초과 상태에서 감소 시 실효 반영 구간 안내를 추가하고, 최소 데미지 배율이 제거 후 0% 미만이 되는 경우 오류로 차단하도록 보완했습니다.</li>
+          </ul>
+        </div>
+        <div class="patch-entry">
+          <div class="patch-entry-head">
+            <span class="patch-ver">v1.3</span>
+          </div>
+          <ul class="patch-items">
+            <li><strong>크리티컬 확률 % 추가 및 100% 미만 보정:</strong> 아코디언 목록에 <code>크리티컬 확률 %</code>를 추가하고 100% 상한 공식을 적용했습니다. 크리티컬 데미지 계산 시 100% 미만 직접 입력 토글도 지원합니다.</li>
+            <li><strong>최소 &gt; 최대 데미지 배율 상한 보정:</strong> 최소 데미지 배율이 최대 데미지 배율을 초과할 경우 최대 배율로 고정 적용되는 정확한 공식과 경고 안내를 반영했습니다.</li>
+          </ul>
+        </div>
+        <div class="patch-entry">
+          <div class="patch-entry-head">
+            <span class="patch-ver">v1.2.1</span>
           </div>
           <ul class="patch-items">
             <li><strong>방문자 수 카운터 추가:</strong> 페이지 하단에 오늘(일간) / 누적 방문자 수 배지를 추가했습니다.</li>
@@ -1904,13 +2016,14 @@
     'use strict';
 
     /* =========================================================================
-       1. 스탯 정의 (고정 순서 15종) & 탭별 안내 문구
+       1. 스탯 정의 (고정 순서 16종) & 탭별 안내 문구
     ========================================================================= */
     const STATS = [
       { id: 'atkFlat',      name: '공격력+',              unit: '',  isFlat: true  },
       { id: 'mainStatFlat', name: '주스탯+',              unit: '',  isFlat: true  },
       { id: 'mainStatPct',  name: '주스탯 %',             unit: '%', isFlat: false },
       { id: 'atkSpeed',     name: '공격 속도 %',          unit: '%', isFlat: false },
+      { id: 'critRate',     name: '크리티컬 확률 %',       unit: '%', isFlat: false },
       { id: 'critDmg',      name: '크리티컬 데미지 %',    unit: '%', isFlat: false },
       { id: 'dmg',          name: '데미지 %',            unit: '%', isFlat: false },
       { id: 'dmgAmp',       name: '데미지 증폭 %',        unit: '%', isFlat: false },
@@ -1950,6 +2063,7 @@
       mainStatFlat:   { label: '현재 주스탯+',              unit: '',  isFlat: true,  placeholder: '예: 50,000' },
       mainStatPct:    { label: '현재 주스탯 %',             unit: '%', isFlat: false, placeholder: '예: 200' },
       atkSpeed:       { label: '현재 공격 속도 %',          unit: '%', isFlat: false, placeholder: '예: 75 (0 ~ 149.99)' },
+      critRate:       { label: '현재 크리티컬 확률 %',       unit: '%', isFlat: false, placeholder: '예: 85 (100 이상 시 100% 적용)' },
       critDmg:        { label: '현재 크리티컬 데미지 %',    unit: '%', isFlat: false, placeholder: '예: 200' },
       dmg:            { label: '현재 데미지 %',            unit: '%', isFlat: false, placeholder: '예: 150' },
       dmgAmp:         { label: '현재 데미지 증폭 %',        unit: '%', isFlat: false, placeholder: '예: 50' },
@@ -1965,6 +2079,7 @@
 
     const REF_DISPLAY_NAMES = {
       dmg:          '데미지',
+      critRate:     '크리티컬 확률',
       critDmg:      '크리티컬 데미지',
       bossDmg:      '보스 몬스터 데미지',
       normalDmg:    '일반 몬스터 데미지',
@@ -1996,6 +2111,7 @@
       return {
         stats: {
           dmg: '',
+          critRate: '',
           critDmg: '',
           bossDmg: '',
           normalDmg: '',
@@ -2013,6 +2129,7 @@
         },
         basicRatio: '50',
         ratioIsUnknown: false,
+        critRateUnder100: false,
       };
     }
 
@@ -2026,6 +2143,7 @@
           stats: { ...def.stats, ...(parsed.stats || {}) },
           basicRatio: parsed.basicRatio !== undefined ? String(parsed.basicRatio) : '50',
           ratioIsUnknown: Boolean(parsed.ratioIsUnknown),
+          critRateUnder100: Boolean(parsed.critRateUnder100),
         };
       } catch (e) {
         return getDefaultCurrentState();
@@ -2161,6 +2279,19 @@
       return [...appState.tabD.baseRows, ...appState.tabD.targetRows];
     }
 
+    /**
+     * 현재 탭에 크리티컬 확률 %가 계산 대상으로 포함되어 있으면
+     * Step 2에 입력된 현재 크리티컬 확률을 크리티컬 데미지 계산·역산에도 일관 적용
+     */
+    function getEffectiveCurrentState() {
+      const activeRows = getActiveRowsForCurrentTab();
+      const hasCritRateInTab = activeRows.some(r => r && r.statId === 'critRate');
+      if (hasCritRateInTab && !appState.current.critRateUnder100) {
+        return { ...appState.current, critRateUnder100: true };
+      }
+      return appState.current;
+    }
+
     function getRequiredCurrentFields(rows) {
       const fields = new Set();
       let needRatio = false;
@@ -2174,7 +2305,14 @@
 
         switch (r.statId) {
           case 'dmg': fields.add('dmg'); break;
-          case 'critDmg': fields.add('critDmg'); break;
+          case 'critRate':
+            fields.add('critRate');
+            fields.add('critDmg');
+            break;
+          case 'critDmg':
+            fields.add('critDmg');
+            if (appState.current.critRateUnder100) fields.add('critRate');
+            break;
           case 'bossDmg': fields.add('bossDmg'); break;
           case 'normalDmg': fields.add('normalDmg'); break;
           case 'dmgAmp': fields.add('dmgAmp'); break;
@@ -2228,6 +2366,7 @@
     function calculateScenario(removedRows, addedRows, currentState, mode = 'default') {
       let totalMult = 1;
       const steps = [];
+      const notices = [];
       const validRemoved = [];
       const validAdded = [];
 
@@ -2276,8 +2415,8 @@
         return validAdded.some(r => r.statId === statId) || validRemoved.some(r => r.statId === statId);
       }
 
-      // 1) 일반 합연산 % 스탯
-      for (const sid of ['dmg', 'critDmg', 'dmgAmp']) {
+      // 1) 일반 합연산 % 스탯 (데미지 %, 데미지 증폭 %)
+      for (const sid of ['dmg', 'dmgAmp']) {
         if (!hasStat(sid)) continue;
         const delta = netDelta(sid);
         const curr = requireCur(sid);
@@ -2291,6 +2430,68 @@
         const mult = (100 + curr + delta) / (100 + curr);
         totalMult *= mult;
         steps.push(`${STAT_MAP[sid].name}: (100 + ${fmtNum(curr)} ${delta >= 0 ? '+' : '-'} ${fmtNum(Math.abs(delta))}) ÷ (100 + ${fmtNum(curr)}) = ×${mult.toFixed(5)} (${formatPercent((mult - 1) * 100)})`);
+      }
+
+      // 1-2) 크리티컬 확률 % / 크리티컬 데미지 % 통합 계산 (크확 100% 상한 반영)
+      const hasCR = hasStat('critRate');
+      const hasCD = hasStat('critDmg');
+      if (hasCR || hasCD) {
+        const useCR = hasCR || Boolean(currentState.critRateUnder100);
+        const deltaCR = netDelta('critRate');
+        const deltaCD = netDelta('critDmg');
+        const currCD = requireCur('critDmg');
+
+        if (!useCR) {
+          if (!Number.isNaN(currCD)) {
+            if (100 + currCD <= 0) {
+              return { status: 'error', message: `${CURRENT_FIELD_META.critDmg.label} 값이 올바르지 않습니다.` };
+            }
+            if (100 + currCD + deltaCD <= 0) {
+              return { status: 'error', message: '크리티컬 데미지 % 제거 후 수치가 -100% 이하가 되어 계산할 수 없습니다.' };
+            }
+            const mult = (100 + currCD + deltaCD) / (100 + currCD);
+            totalMult *= mult;
+            steps.push(`크리티컬 데미지 % (크확 100% 전제): (100 + ${fmtNum(currCD)} ${deltaCD >= 0 ? '+' : '-'} ${fmtNum(Math.abs(deltaCD))}) ÷ (100 + ${fmtNum(currCD)}) = ×${mult.toFixed(5)} (${formatPercent((mult - 1) * 100)})`);
+          }
+        } else {
+          const currCR = requireCur('critRate');
+          if (!Number.isNaN(currCR) && !Number.isNaN(currCD)) {
+            if (currCR < 0) {
+              return { status: 'error', message: '현재 크리티컬 확률 %는 0 이상이어야 합니다.' };
+            }
+            const nextCR = currCR + deltaCR;
+            if (nextCR < 0) {
+              return { status: 'error', message: '변경 후 크리티컬 확률 %가 0 미만입니다.' };
+            }
+            const p0 = Math.min(100, Math.max(0, currCR)) / 100;
+            const p1 = Math.min(100, Math.max(0, nextCR)) / 100;
+            const nextCD = currCD + deltaCD;
+            const beforeExp = 100 + p0 * currCD;
+            const afterExp = 100 + p1 * nextCD;
+
+            if (beforeExp <= 0 || afterExp <= 0) {
+              return { status: 'error', message: '크리티컬 데미지 % 수치가 올바르지 않습니다.' };
+            }
+
+            if (hasCR) {
+              if (currCR >= 100 && deltaCR > 0) {
+                notices.push(`현재 크리티컬 확률(${fmtNum(currCR)}%)이 이미 100% 이상이어서 추가 크리티컬 확률의 DPS 효율은 0.00%입니다.`);
+              } else if (currCR < 100 && nextCR > 100) {
+                notices.push(`변경 후 크리티컬 확률(${fmtNum(nextCR)}%)이 100%를 초과하여(초과분 ${fmtNum(nextCR - 100)}%) 100%까지만 반영되었습니다.`);
+              } else if (currCR >= 100 && deltaCR < 0 && nextCR >= 100) {
+                notices.push(`변경 후에도 크리티컬 확률(${fmtNum(nextCR)}%)이 100% 이상으로 유지되어 크리티컬 확률 감소에 따른 DPS 손실이 없습니다.`);
+              } else if (currCR > 100 && deltaCR < 0 && nextCR < 100) {
+                notices.push(`현재 크리티컬 확률(${fmtNum(currCR)}%)의 100% 초과분(${fmtNum(currCR - 100)}%)을 제외한 100% → ${fmtNum(nextCR)}% 구간만 DPS 감소에 반영되었습니다.`);
+              }
+            } else if (hasCD && p0 === 0) {
+              notices.push('현재 크리티컬 확률이 0%여서 크리티컬 데미지 변동의 DPS 효율은 0.00%입니다.');
+            }
+
+            const mult = afterExp / beforeExp;
+            totalMult *= mult;
+            steps.push(`크리티컬 (확률 ${fmtNum(p0 * 100)}%→${fmtNum(p1 * 100)}%, 데미지 ${fmtNum(currCD)}%→${fmtNum(nextCD)}%): (100 + ${p1.toFixed(4)} × ${fmtNum(nextCD)}) ÷ (100 + ${p0.toFixed(4)} × ${fmtNum(currCD)}) = ×${mult.toFixed(5)} (${formatPercent((mult - 1) * 100)})`);
+          }
+        }
       }
 
       // 2) 보스 / 일반 몬스터 데미지 %
@@ -2320,20 +2521,42 @@
         }
       }
 
-      // 3) 최소 / 최대 데미지 배율 %
+      // 3) 최소 / 최대 데미지 배율 % (최소 > 최대 시 최대 배율로 고정 적용)
       if (hasStat('minDmg') || hasStat('maxDmg')) {
         const netMin = netDelta('minDmg');
         const netMax = netDelta('maxDmg');
         const currMin = requireCur('minDmg');
         const currMax = requireCur('maxDmg');
         if (!Number.isNaN(currMin) && !Number.isNaN(currMax)) {
-          const before = currMin + currMax;
-          const after = (currMin + netMin) + (currMax + netMax);
-          if (before <= 0) return { status: 'error', message: '현재 최소 + 최대 데미지 배율 합은 0보다 커야 합니다.' };
-          if (after <= 0) return { status: 'error', message: '변경 후 최소 + 최대 데미지 배율 합이 0 이하입니다.' };
+          const nextMin = currMin + netMin;
+          const nextMax = currMax + netMax;
+          if (currMax <= 0) return { status: 'error', message: '현재 최대 데미지 배율 %는 0보다 커야 합니다.' };
+          if (nextMax <= 0) return { status: 'error', message: '변경 후 최대 데미지 배율 %가 0 이하입니다.' };
+          if (nextMin < 0) return { status: 'error', message: '변경 후 최소 데미지 배율 %가 0 미만입니다.' };
+
+          const before = Math.min(currMin + currMax, 2 * currMax);
+          const after = Math.min(nextMin + nextMax, 2 * nextMax);
+          if (before <= 0) return { status: 'error', message: '현재 최소/최대 데미지 배율 유효 합은 0보다 커야 합니다.' };
+          if (after <= 0) return { status: 'error', message: '변경 후 최소/최대 데미지 배율 유효 합이 0 이하입니다.' };
+
+          if (currMin > currMax && nextMin <= nextMax) {
+            const detailMsg = nextMax > currMax
+              ? '최대 배율이 최소 배율을 따라잡기 전까지는 2배 효율로, 넘어선 구간부터는 일반 평균 효율로 반영됩니다.'
+              : `기존 초과분(${fmtNum(currMin - currMax)}%)까지는 감소 손실이 0%이며, 그 이후 감소분만 반영됩니다.`;
+            notices.push(`현재는 최소 배율(${fmtNum(currMin)}%)이 최대 배율(${fmtNum(currMax)}%)을 ${fmtNum(currMin - currMax)}% 초과해 최대 배율로 고정 적용 중이나, 변경 후(최소 ${fmtNum(nextMin)}% · 최대 ${fmtNum(nextMax)}%) 정상 평균 배율로 전환됩니다. (${detailMsg})`);
+          } else if (currMin > currMax && nextMin > nextMax) {
+            notices.push(`현재(${fmtNum(currMin)}% > ${fmtNum(currMax)}%)와 변경 후(${fmtNum(nextMin)}% > ${fmtNum(nextMax)}%) 모두 최소 데미지 배율이 최대 데미지 배율을 초과하여 항상 최대 배율로 고정 적용됩니다. (초과분만큼 손해 · 최소 배율 추가 효율 0%)`);
+          } else if (nextMin > nextMax) {
+            notices.push(`변경 후 최소 데미지 배율(${fmtNum(nextMin)}%)이 최대 데미지 배율(${fmtNum(nextMax)}%)을 ${fmtNum(nextMin - nextMax)}% 초과하여 항상 최대 배율로 고정 적용됩니다. (초과분만큼 손해)`);
+          }
+
           const mult = after / before;
           totalMult *= mult;
-          steps.push(`최소/최대 데미지 배율 %: (${fmtNum(currMin + netMin)} + ${fmtNum(currMax + netMax)}) ÷ (${fmtNum(currMin)} + ${fmtNum(currMax)}) = ×${mult.toFixed(5)} (${formatPercent((mult - 1) * 100)})`);
+          if (currMin > currMax || nextMin > nextMax) {
+            steps.push(`최소/최대 데미지 배율 % (최소>최대 고정 적용): min(${fmtNum(nextMin)}+${fmtNum(nextMax)}, 2×${fmtNum(nextMax)}) ÷ min(${fmtNum(currMin)}+${fmtNum(currMax)}, 2×${fmtNum(currMax)}) = ${fmtNum(after)} ÷ ${fmtNum(before)} = ×${mult.toFixed(5)} (${formatPercent((mult - 1) * 100)})`);
+          } else {
+            steps.push(`최소/최대 데미지 배율 %: (${fmtNum(nextMin)} + ${fmtNum(nextMax)}) ÷ (${fmtNum(currMin)} + ${fmtNum(currMax)}) = ×${mult.toFixed(5)} (${formatPercent((mult - 1) * 100)})`);
+          }
         }
       }
 
@@ -2513,6 +2736,7 @@
         mult: totalMult,
         ratePct: (totalMult - 1) * 100,
         steps,
+        notices,
       };
     }
 
@@ -2534,13 +2758,62 @@
         return { status: 'ok', label, value: targetRate * 100, unit: '%' };
       }
 
-      if (['dmg', 'critDmg', 'bossDmg', 'normalDmg', 'dmgAmp'].includes(statId)) {
+      if (['dmg', 'bossDmg', 'normalDmg', 'dmgAmp'].includes(statId)) {
         const curr = parseNum(cur[statId]);
         if (Number.isNaN(curr)) {
           return { status: 'missing', label, missing: [CURRENT_FIELD_META[statId].label] };
         }
         if (100 + curr <= 0) return { status: 'error', label, reason: `${CURRENT_FIELD_META[statId].label} 값이 올바르지 않습니다.` };
         return { status: 'ok', label, value: targetRate * (100 + curr), unit: '%' };
+      }
+
+      if (statId === 'critDmg') {
+        const missing = [];
+        const currCD = parseNum(cur.critDmg);
+        if (Number.isNaN(currCD)) missing.push(CURRENT_FIELD_META.critDmg.label);
+
+        if (currentState.critRateUnder100) {
+          const currCR = parseNum(cur.critRate);
+          if (Number.isNaN(currCR)) missing.push(CURRENT_FIELD_META.critRate.label);
+          if (missing.length > 0) return { status: 'missing', label, missing };
+          if (currCR < 0) return { status: 'error', label, reason: '현재 크리티컬 확률 %는 0 이상이어야 합니다.' };
+          const p = Math.min(100, Math.max(0, currCR)) / 100;
+          if (p <= 0) return { status: 'unavail', label, reason: '현재 크리티컬 확률이 0%여서 상승 불가' };
+          const baseExp = 100 + p * currCD;
+          if (baseExp <= 0) return { status: 'error', label, reason: '현재 크리티컬 데미지 % 값이 올바르지 않습니다.' };
+          return { status: 'ok', label, value: (targetRate * baseExp) / p, unit: '%' };
+        }
+
+        if (missing.length > 0) return { status: 'missing', label, missing };
+        if (100 + currCD <= 0) return { status: 'error', label, reason: '현재 크리티컬 데미지 % 값이 올바르지 않습니다.' };
+        return { status: 'ok', label, value: targetRate * (100 + currCD), unit: '%' };
+      }
+
+      if (statId === 'critRate') {
+        const missing = [];
+        const currCR = parseNum(cur.critRate);
+        const currCD = parseNum(cur.critDmg);
+        if (Number.isNaN(currCR)) missing.push(CURRENT_FIELD_META.critRate.label);
+        if (Number.isNaN(currCD)) missing.push(CURRENT_FIELD_META.critDmg.label);
+        if (missing.length > 0) return { status: 'missing', label, missing };
+        if (currCR < 0) return { status: 'error', label, reason: '현재 크리티컬 확률 %는 0 이상이어야 합니다.' };
+        if (currCD <= 0) return { status: 'unavail', label, reason: '현재 크리티컬 데미지가 0% 이하여서 상승 불가' };
+
+        if (currCR >= 100) {
+          return { status: 'cap', label, reason: '현재 크리티컬 확률이 이미 100% 이상이어서 추가 효율 없음 (0.00%)' };
+        }
+        const p0 = currCR / 100;
+        const baseExp = 100 + p0 * currCD;
+        const maxRate = (100 + currCD) / baseExp - 1;
+        if (targetRate > maxRate + 1e-12) {
+          return {
+            status: 'cap',
+            label,
+            reason: `상한(100%)까지 올려도 도달 불가 (최대 ${formatPercent(maxRate * 100)}까지 가능)`,
+          };
+        }
+        const neededCR = (100 * targetRate * baseExp) / currCD;
+        return { status: 'ok', label, value: neededCR, unit: '%' };
       }
 
       if (statId === 'basicDmg' || statId === 'skillDmg') {
@@ -2566,8 +2839,37 @@
         if (Number.isNaN(currMin)) missing.push(CURRENT_FIELD_META.minDmg.label);
         if (Number.isNaN(currMax)) missing.push(CURRENT_FIELD_META.maxDmg.label);
         if (missing.length > 0) return { status: 'missing', label, missing };
-        if (currMin + currMax <= 0) return { status: 'error', label, reason: '현재 최소 + 최대 데미지 배율 합은 0보다 커야 합니다.' };
-        return { status: 'ok', label, value: targetRate * (currMin + currMax), unit: '%' };
+        if (currMax <= 0) return { status: 'error', label, reason: '현재 최대 데미지 배율 %는 0보다 커야 합니다.' };
+
+        const E0 = Math.min(currMin + currMax, 2 * currMax);
+        if (E0 <= 0) return { status: 'error', label, reason: '현재 최소/최대 데미지 배율 유효 합은 0보다 커야 합니다.' };
+        const E1 = E0 * (1 + targetRate);
+
+        if (statId === 'minDmg') {
+          if (currMin >= currMax) {
+            return { status: 'cap', label, reason: '최소 배율이 최대 배율 이상이어서 추가 효율 없음 (0.00%)' };
+          }
+          const maxRate = (2 * currMax) / E0 - 1;
+          if (targetRate > maxRate + 1e-12) {
+            return {
+              status: 'cap',
+              label,
+              reason: `최대 배율(${fmtNum(currMax)}%) 상한 도달로 달성 불가 (최대 ${formatPercent(maxRate * 100)}까지 가능)`,
+            };
+          }
+          return { status: 'ok', label, value: E1 - E0, unit: '%' };
+        }
+
+        // statId === 'maxDmg'
+        let deltaMax;
+        if (currMin <= currMax) {
+          deltaMax = E1 - E0;
+        } else if (E1 <= 2 * currMin) {
+          deltaMax = E1 / 2 - currMax;
+        } else {
+          deltaMax = E1 - currMin - currMax;
+        }
+        return { status: 'ok', label, value: deltaMax, unit: '%' };
       }
 
       if (statId === 'atkFlat') {
@@ -2658,13 +2960,14 @@
     }
 
     function renderOnePctRefBoxHTML(rows) {
+      const effectiveCurrent = getEffectiveCurrentState();
       const seen = new Set();
       const items = [];
 
       for (const r of rows) {
         if (!r || !r.statId || seen.has(r.statId)) continue;
         seen.add(r.statId);
-        const res = calcOnePctNeeded(r.statId, appState.current);
+        const res = calcOnePctNeeded(r.statId, effectiveCurrent);
         if (res) items.push(res);
       }
 
@@ -2768,6 +3071,31 @@
           return { ok: false, reason: '공격 속도 상한(150%) 도달로 상쇄 불가', remLabel, remVal, remUnit, addLabel, addUnit };
         }
         hi = 149.999999;
+      } else if (addStatId === 'critRate') {
+        const currCR = parseNum(currentState.stats.critRate);
+        if (Number.isNaN(currCR) || currCR >= 100) {
+          return { ok: false, reason: '크리티컬 확률 상한(100%) 도달로 상쇄 불가', remLabel, remVal, remUnit, addLabel, addUnit };
+        }
+        const capAdd = 100 - currCR;
+        const maxRes = evalMult(capAdd);
+        if (maxRes.status !== 'ok' || maxRes.mult < 1) {
+          return { ok: false, reason: '크리티컬 확률 상한(100%) 도달로 상쇄 불가', remLabel, remVal, remUnit, addLabel, addUnit };
+        }
+        hi = capAdd;
+      } else if (addStatId === 'minDmg') {
+        const currMin = parseNum(currentState.stats.minDmg);
+        const currMax = parseNum(currentState.stats.maxDmg);
+        if (Number.isNaN(currMin) || Number.isNaN(currMax)) return null;
+        const nextMax = remRow.statId === 'maxDmg' ? currMax - remVal : currMax;
+        if (currMin >= nextMax) {
+          return { ok: false, reason: '최소 배율이 최대 배율 상한 이상이어서 상쇄 불가', remLabel, remVal, remUnit, addLabel, addUnit };
+        }
+        const capAdd = nextMax - currMin;
+        const maxRes = evalMult(capAdd);
+        if (maxRes.status !== 'ok' || maxRes.mult < 1) {
+          return { ok: false, reason: '최소 배율이 최대 배율 상한에 도달하여 상쇄 불가', remLabel, remVal, remUnit, addLabel, addUnit };
+        }
+        hi = capAdd;
       } else {
         while (hi < 1e15) {
           const check = evalMult(hi);
@@ -2793,13 +3121,14 @@
     }
 
     function renderRatioRefBoxHTML() {
+      const effectiveCurrent = getEffectiveCurrentState();
       if (appState.activeTab === 'B') {
         if (appState.tabB.optionA.length !== 1 || appState.tabB.optionB.length !== 1) return '';
         const statIdA = appState.tabB.optionA[0].statId;
         const statIdB = appState.tabB.optionB[0].statId;
         if (!statIdA || !statIdB || !STAT_MAP[statIdA] || !STAT_MAP[statIdB]) return '';
 
-        const ratioInfo = calcOneToOneRatio(statIdA, statIdB, appState.current);
+        const ratioInfo = calcOneToOneRatio(statIdA, statIdB, effectiveCurrent);
         if (!ratioInfo) return '';
 
         return `
@@ -2824,8 +3153,8 @@
         if (!remRow.statId || !addRow.statId || !STAT_MAP[remRow.statId] || !STAT_MAP[addRow.statId]) return '';
         if (remRow.statId === addRow.statId || isBossNormalPair(remRow.statId, addRow.statId)) return '';
 
-        const ratioInfo = calcOneToOneRatio(remRow.statId, addRow.statId, appState.current);
-        const breakEven = calcBreakEven(remRow, addRow.statId, appState.current);
+        const ratioInfo = calcOneToOneRatio(remRow.statId, addRow.statId, effectiveCurrent);
+        const breakEven = calcBreakEven(remRow, addRow.statId, effectiveCurrent);
         if (!ratioInfo && !breakEven) return '';
 
         const lines = [];
@@ -3052,6 +3381,31 @@
       `;
     }
 
+    function renderCritRateToggleHTML() {
+      const activeRows = getActiveRowsForCurrentTab();
+      const hasCritDmg = activeRows.some(r => r && r.statId === 'critDmg');
+      const hasCritRate = activeRows.some(r => r && r.statId === 'critRate');
+      if (!hasCritDmg || hasCritRate) return '';
+
+      const isOn = Boolean(appState.current.critRateUnder100);
+      return `
+        <div class="crit-toggle-bar">
+          <span class="crit-toggle-text">
+            크리티컬 데미지는 기본적으로 <strong>크리티컬 확률 100% 이상</strong>을 전제로 계산합니다.
+          </span>
+          <button
+            type="button"
+            id="btn-toggle-crit-under100"
+            class="crit-toggle-btn ${isOn ? 'active' : ''}"
+            aria-pressed="${isOn ? 'true' : 'false'}"
+          >
+            <span>크확 100% 미만 직접 입력</span>
+            <span class="toggle-pill" aria-hidden="true"></span>
+          </button>
+        </div>
+      `;
+    }
+
     function renderStep1() {
       const titleEl = document.getElementById('step1-title');
       const subEl = document.getElementById('step1-subtitle');
@@ -3185,6 +3539,11 @@
           </div>
         `;
       }
+
+      const critToggleHTML = renderCritRateToggleHTML();
+      if (critToggleHTML) {
+        container.insertAdjacentHTML('beforeend', critToggleHTML);
+      }
     }
 
     /* =========================================================================
@@ -3195,7 +3554,7 @@
     function renderStep2(force = false) {
       const activeRows = getActiveRowsForCurrentTab();
       const req = getRequiredCurrentFields(activeRows);
-      const signature = JSON.stringify(req) + '|' + appState.current.ratioIsUnknown;
+      const signature = JSON.stringify(req) + '|' + appState.current.ratioIsUnknown + '|' + appState.current.critRateUnder100;
 
       if (!force && signature === lastRenderedStep2Key) return;
       lastRenderedStep2Key = signature;
@@ -3351,6 +3710,7 @@
     function renderStep3() {
       const container = document.getElementById('step3-container');
       const activeRows = getActiveRowsForCurrentTab();
+      const effectiveCurrent = getEffectiveCurrentState();
       const onePctRefHTML = renderOnePctRefBoxHTML(activeRows);
 
       /* -----------------------------------------------------------------------
@@ -3368,20 +3728,24 @@
 
         const calculated = [];
         const pending = [];
+        const scenarioNotices = [];
 
         for (const r of validRows) {
-          const res = calculateScenario([], [r], appState.current, 'default');
+          const res = calculateScenario([], [r], effectiveCurrent, 'default');
           const labelWithVal = formatStatWithVal(r.statId, parseNum(r.value));
           if (res.status === 'ok') {
             calculated.push({ row: r, labelWithVal, res });
+            if (res.notices) scenarioNotices.push(...res.notices);
           } else {
             pending.push({ labelWithVal, res });
           }
         }
 
+        const allWarnings = [...new Set([...scenarioNotices, ...warnings])];
+
         if (calculated.length === 0) {
           const firstErr = pending[0].res;
-          container.innerHTML = renderStatusBox(firstErr) + onePctRefHTML + renderWarningsHTML(warnings);
+          container.innerHTML = renderStatusBox(firstErr) + onePctRefHTML + renderWarningsHTML(allWarnings);
           return;
         }
 
@@ -3426,7 +3790,7 @@
         container.innerHTML = `
           ${mainHTML}
           ${pendingHTML}
-          ${renderWarningsHTML(warnings)}
+          ${renderWarningsHTML(allWarnings)}
           ${onePctRefHTML}
           ${renderFormulaAccordionHTML(formulaSections)}
         `;
@@ -3450,10 +3814,16 @@
         const warnings = getContextualWarnings(activeIds, { splitMode: splitBossNormal });
 
         if (splitBossNormal) {
-          const bossA = calculateScenario([], appState.tabB.optionA, appState.current, 'boss');
-          const bossB = calculateScenario([], appState.tabB.optionB, appState.current, 'boss');
-          const normA = calculateScenario([], appState.tabB.optionA, appState.current, 'normal');
-          const normB = calculateScenario([], appState.tabB.optionB, appState.current, 'normal');
+          const bossA = calculateScenario([], appState.tabB.optionA, effectiveCurrent, 'boss');
+          const bossB = calculateScenario([], appState.tabB.optionB, effectiveCurrent, 'boss');
+          const normA = calculateScenario([], appState.tabB.optionA, effectiveCurrent, 'normal');
+          const normB = calculateScenario([], appState.tabB.optionB, effectiveCurrent, 'normal');
+
+          const scenarioNotices = [
+            ...(bossA.notices || []), ...(bossB.notices || []),
+            ...(normA.notices || []), ...(normB.notices || []),
+          ];
+          const allWarnings = [...new Set([...scenarioNotices, ...warnings])];
 
           const formulaSections = [];
           if (bossA.status === 'ok') formulaSections.push({ title: '보스 기준 - 옵션 A', steps: bossA.steps });
@@ -3466,21 +3836,22 @@
             <div class="split-divider">
               ${renderComparisonBlock('일반 몬스터 기준 비교', normA, normB)}
             </div>
-            ${renderWarningsHTML(warnings)}
+            ${renderWarningsHTML(allWarnings)}
             ${ratioRefHTML}
             ${onePctRefHTML}
             ${renderFormulaAccordionHTML(formulaSections)}
           `;
         } else {
-          const resA = calculateScenario([], appState.tabB.optionA, appState.current, 'default');
-          const resB = calculateScenario([], appState.tabB.optionB, appState.current, 'default');
+          const resA = calculateScenario([], appState.tabB.optionA, effectiveCurrent, 'default');
+          const resB = calculateScenario([], appState.tabB.optionB, effectiveCurrent, 'default');
+          const allWarnings = [...new Set([...(resA.notices || []), ...(resB.notices || []), ...warnings])];
           const formulaSections = [];
           if (resA.status === 'ok') formulaSections.push({ title: '옵션 A 계산 과정', steps: resA.steps });
           if (resB.status === 'ok') formulaSections.push({ title: '옵션 B 계산 과정', steps: resB.steps });
 
           container.innerHTML = `
             ${renderComparisonBlock('', resA, resB)}
-            ${renderWarningsHTML(warnings)}
+            ${renderWarningsHTML(allWarnings)}
             ${ratioRefHTML}
             ${onePctRefHTML}
             ${renderFormulaAccordionHTML(formulaSections)}
@@ -3504,11 +3875,12 @@
         const warnings = getContextualWarnings(activeIds, { splitMode: splitBossNormal });
 
         if (splitBossNormal) {
-          const resBoss = calculateScenario(appState.tabC.removed, appState.tabC.added, appState.current, 'boss');
-          const resNorm = calculateScenario(appState.tabC.removed, appState.tabC.added, appState.current, 'normal');
+          const resBoss = calculateScenario(appState.tabC.removed, appState.tabC.added, effectiveCurrent, 'boss');
+          const resNorm = calculateScenario(appState.tabC.removed, appState.tabC.added, effectiveCurrent, 'normal');
+          const allWarnings = [...new Set([...(resBoss.notices || []), ...(resNorm.notices || []), ...warnings])];
 
           if (resBoss.status !== 'ok' && resNorm.status !== 'ok') {
-            container.innerHTML = renderStatusBox(resBoss) + ratioRefHTML + onePctRefHTML + renderWarningsHTML(warnings);
+            container.innerHTML = renderStatusBox(resBoss) + ratioRefHTML + onePctRefHTML + renderWarningsHTML(allWarnings);
             return;
           }
 
@@ -3533,15 +3905,16 @@
                 }
               </div>
             </div>
-            ${renderWarningsHTML(warnings)}
+            ${renderWarningsHTML(allWarnings)}
             ${ratioRefHTML}
             ${onePctRefHTML}
             ${renderFormulaAccordionHTML(formulaSections)}
           `;
         } else {
-          const res = calculateScenario(appState.tabC.removed, appState.tabC.added, appState.current, 'default');
+          const res = calculateScenario(appState.tabC.removed, appState.tabC.added, effectiveCurrent, 'default');
+          const allWarnings = [...new Set([...(res.notices || []), ...warnings])];
           if (res.status !== 'ok') {
-            container.innerHTML = renderStatusBox(res) + ratioRefHTML + onePctRefHTML + renderWarningsHTML(warnings);
+            container.innerHTML = renderStatusBox(res) + ratioRefHTML + onePctRefHTML + renderWarningsHTML(allWarnings);
             return;
           }
           container.innerHTML = `
@@ -3549,7 +3922,7 @@
               <div class="hero-label">교체 후 최종 DPS 변동</div>
               <div class="hero-value tabular-nums ${getRateColorClass(res.ratePct)}">${formatPercent(res.ratePct)}</div>
             </div>
-            ${renderWarningsHTML(warnings)}
+            ${renderWarningsHTML(allWarnings)}
             ${ratioRefHTML}
             ${onePctRefHTML}
             ${renderFormulaAccordionHTML([{ title: '', steps: res.steps }])}
@@ -3586,11 +3959,12 @@
 
       const groupHTMLs = [];
       const formulaSections = [];
+      const scenarioNotices = [];
 
       for (const baseRow of validBases) {
         const baseVal = parseNum(baseRow.value);
         const baseLabel = formatStatWithVal(baseRow.statId, baseVal);
-        const baseRes = calculateScenario([], [baseRow], appState.current, 'default');
+        const baseRes = calculateScenario([], [baseRow], effectiveCurrent, 'default');
 
         if (baseRes.status !== 'ok') {
           groupHTMLs.push(`
@@ -3604,12 +3978,13 @@
           continue;
         }
 
+        if (baseRes.notices) scenarioNotices.push(...baseRes.notices);
         const targetRate = baseRes.mult - 1;
         const rowsHTML = [];
         const convSteps = [...baseRes.steps];
 
         for (const tId of validTargets) {
-          const conv = calcStatForTargetRate(tId, targetRate, appState.current);
+          const conv = calcStatForTargetRate(tId, targetRate, effectiveCurrent);
           if (conv.status === 'ok') {
             const targetText = `${conv.label} ${formatRefValue(conv.value)}${conv.unit}`;
             rowsHTML.push(`
@@ -3653,11 +4028,13 @@
         `);
       }
 
+      const allWarnings = [...new Set([...scenarioNotices, ...warnings])];
+
       container.innerHTML = `
         <div class="convert-groups">
           ${groupHTMLs.join('')}
         </div>
-        ${renderWarningsHTML(warnings)}
+        ${renderWarningsHTML(allWarnings)}
         ${onePctRefHTML}
         ${renderFormulaAccordionHTML(formulaSections)}
       `;
@@ -3709,6 +4086,15 @@
     });
 
     document.getElementById('step1-container').addEventListener('click', e => {
+      if (e.target.closest('#btn-toggle-crit-under100')) {
+        appState.current.critRateUnder100 = !appState.current.critRateUnder100;
+        saveCurrentState();
+        renderStep1();
+        renderStep2(true);
+        renderStep3();
+        return;
+      }
+
       const trigger = e.target.closest('.accordion-trigger');
       if (trigger) {
         const uid = trigger.dataset.uid;
