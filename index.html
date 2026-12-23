@@ -1712,8 +1712,8 @@
         <div>
           <div class="brand-title-row">
             <h1 class="brand-title">스탯 효율 간편 계산기</h1>
-            <button id="btn-patch-notes" type="button" class="version-badge" title="패치노트 보기" aria-label="버전 v1.2 패치노트 보기">
-              v1.2 · 패치노트
+            <button id="btn-patch-notes" type="button" class="version-badge" title="패치노트 보기" aria-label="버전 v1.2.1 패치노트 보기">
+              v1.2.1 · 패치노트
             </button>
           </div>
           <p class="brand-sub">필요한 현재 스탯만 자동 인식 · DPS 효율 · 비교 · 교체 · 환산</p>
@@ -1829,6 +1829,17 @@
       <div id="step3-container"></div>
     </section>
 
+    <!-- 하단 일간 / 누적 방문자 수 배지 -->
+    <footer style="display: flex; justify-content: center; padding-top: 8px; padding-bottom: 12px;">
+      <a href="https://visitorbadge.io/status?path=https%3A%2F%2Fmapleidlecalc.github.io" target="_blank" rel="noopener noreferrer" title="방문자 통계 보기">
+        <img
+          src="https://api.visitorbadge.io/api/combined?path=https%3A%2F%2Fmapleidlecalc.github.io&label=TODAY%20%2F%20TOTAL&labelColor=%23334155&countColor=%231d4ed8"
+          alt="오늘 / 누적 방문자 수"
+          loading="lazy"
+        />
+      </a>
+    </footer>
+
   </main>
 
   <!-- 초기화 확인 모달 (현재 스탯 / 전체 공용) -->
@@ -1855,8 +1866,16 @@
       <div class="patch-list">
         <div class="patch-entry">
           <div class="patch-entry-head">
-            <span class="patch-ver">v1.2</span>
+            <span class="patch-ver">v1.2.1</span>
             <span class="patch-tag">최신</span>
+          </div>
+          <ul class="patch-items">
+            <li><strong>방문자 수 카운터 추가:</strong> 페이지 하단에 오늘(일간) / 누적 방문자 수 배지를 추가했습니다.</li>
+          </ul>
+        </div>
+        <div class="patch-entry">
+          <div class="patch-entry-head">
+            <span class="patch-ver">v1.2</span>
           </div>
           <ul class="patch-items">
             <li><strong>C 탭 UI 오류 수정:</strong> 교체 스탯 입력 영역에서 우측 박스가 카드 바깥으로 벗어나던 레이아웃 문제를 해결했습니다.</li>
