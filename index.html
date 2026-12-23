@@ -308,7 +308,7 @@
     }
 
     /* =========================================================================
-       4. 상단 안내 배너 & 탭 네비게이션
+       4. 상단 안내 배너 & 탭 네비게이션 & 탭별 안내 바
     ========================================================================= */
     .info-banner {
       border-radius: 16px;
@@ -404,6 +404,71 @@
       color: var(--accent);
       font-weight: 800;
       box-shadow: var(--shadow-sm);
+    }
+
+    .tab-guide-bar {
+      margin-top: -6px;
+      border-radius: 14px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-main);
+      border-left: 3.5px solid var(--accent);
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tab-guide-desc {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.55;
+    }
+
+    .tab-guide-op {
+      display: inline-flex;
+      align-items: center;
+      padding: 0 5px;
+      margin: 0 1px;
+      border-radius: 5px;
+      font-size: 12.5px;
+      font-weight: 800;
+      border: 1px solid var(--border-main);
+      background-color: var(--bg-sub);
+      color: var(--text-primary);
+      vertical-align: 1px;
+    }
+
+    .tab-guide-op.is-or {
+      border-color: var(--accent-border);
+      background-color: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .tab-guide-usage {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-subtle);
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .tab-guide-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1px 7px;
+      border-radius: 6px;
+      background-color: var(--bg-sub);
+      border: 1px solid var(--border-main);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
     }
 
     /* =========================================================================
@@ -1602,6 +1667,9 @@
       <button type="button" role="tab" data-tab="D" class="tab-btn">D. 스탯 환산</button>
     </nav>
 
+    <!-- 탭별 간략 설명 & 용도 안내 바 -->
+    <section id="tab-guide-bar" class="tab-guide-bar" aria-label="선택된 탭 안내"></section>
+
     <!-- Step 1: 대상 스탯 입력 -->
     <section class="card">
       <div class="card-header">
@@ -1660,7 +1728,7 @@
     'use strict';
 
     /* =========================================================================
-       1. 스탯 정의 (15종 풀네임, 고정 순서)
+       1. 스탯 정의 (15종 풀네임, 고정 순서) 및 탭별 안내 문구
     ========================================================================= */
     const STATS = [
       { id: 'atkFlat',      name: '공격력+',              unit: '',  isFlat: true  },
@@ -1681,6 +1749,25 @@
     ];
 
     const STAT_MAP = Object.fromEntries(STATS.map(s => [s.id, s]));
+
+    const TAB_GUIDES = {
+      A: {
+        descHTML: '새로 얻는 스탯의 최종 DPS 상승률을 계산하며, 여러 스탯(<span class="tab-guide-op is-or">OR</span>)을 넣으면 효율 순위대로 정렬합니다.',
+        usage: '단순 스탯 효율 계산, 잠재능력·어빌리티 여러 옵션의 효율 순위 정리',
+      },
+      B: {
+        descHTML: '두 선택지(옵션 A vs 옵션 B) 중 어느 쪽이 더 강한지 비교하며, 스탯을 추가(<span class="tab-guide-op">+</span>)해 합산 묶음끼리 비교할 수 있습니다.',
+        usage: '새로 추가할 스탯(들)의 효율 비교',
+      },
+      C: {
+        descHTML: '빠질 스탯(<span class="tab-guide-op">+</span>)과 추가될 스탯(<span class="tab-guide-op">+</span>)을 입력해 교체 시 최종 이득·손해를 계산합니다.',
+        usage: '장비·잠재능력·유물 잠재능력·어빌리티 교체 시 효율 비교("왼 vs 오 뭐가 좋냐?")',
+      },
+      D: {
+        descHTML: '기준 스탯과 동일한 최종 DPS 상승률을 내는 다른 스탯 수치를 역산하며, 좌·우에 여러 스탯(<span class="tab-guide-op is-or">OR</span>)을 넣으면 모든 조합을 각각 환산합니다.',
+        usage: '주문의 흔적 작에서 데미지 증폭 ↔ 공격력 ↔ 주스탯 변환 등',
+      },
+    };
 
     const CURRENT_FIELD_META = {
       dmg:            { label: '현재 데미지 %',            unit: '%', isFlat: false, placeholder: '예: 150' },
@@ -3043,8 +3130,22 @@
     }
 
     /* =========================================================================
-       8. Step 1 렌더링 (탭 A / B / C / D)
+       8. 탭별 안내 바 & Step 1 렌더링 (탭 A / B / C / D)
     ========================================================================= */
+    function renderTabGuide() {
+      const guideEl = document.getElementById('tab-guide-bar');
+      const guide = TAB_GUIDES[appState.activeTab];
+      if (!guideEl || !guide) return;
+
+      guideEl.innerHTML = `
+        <p class="tab-guide-desc">${guide.descHTML}</p>
+        <div class="tab-guide-usage">
+          <span class="tab-guide-badge">용도</span>
+          <span>${guide.usage}</span>
+        </div>
+      `;
+    }
+
     function renderRowsWithConnector(rows, connectorType, rowOptionsFn) {
       return rows.map((row, idx) => {
         const rowHTML = renderStatRowHTML(row, rowOptionsFn(row, idx));
@@ -3674,6 +3775,7 @@
 
     function renderAll(forceStep2 = false) {
       updateTabButtons();
+      renderTabGuide();
       renderStep1();
       renderStep2(forceStep2);
       renderStep3();
