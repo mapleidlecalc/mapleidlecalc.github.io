@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>메키 간편 계산기 v1.61</title>
+  <title>메키 간편 계산기 v1.6.1</title>
   <!-- 브라우저 탭 파비콘 & 사파리/iOS 대표 아이콘 -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d4ed8'/%3E%3Crect x='17' y='11' width='30' height='42' rx='5' fill='none' stroke='%23ffffff' stroke-width='3.8'/%3E%3Crect x='22' y='16' width='20' height='9' rx='2' fill='%23f97316'/%3E%3Crect x='22' y='29' width='4.5' height='4.5' rx='1' fill='%23ffffff'/%3E%3Crect x='29.75' y='29' width='4.5' height='4.5' rx='1' fill='%23ffffff'/%3E%3Crect x='37.5' y='29' width='4.5' height='4.5' rx='1' fill='%23ffffff'/%3E%3Crect x='22' y='36.5' width='4.5' height='4.5' rx='1' fill='%23ffffff'/%3E%3Crect x='29.75' y='36.5' width='4.5' height='4.5' rx='1' fill='%23ffffff'/%3E%3Crect x='22' y='44' width='4.5' height='4.5' rx='1' fill='%23ffffff'/%3E%3Crect x='29.75' y='44' width='4.5' height='4.5' rx='1' fill='%23ffffff'/%3E%3Crect x='37.5' y='36.5' width='4.5' height='12' rx='1.2' fill='%23f97316'/%3E%3C/svg%3E" />
   <link rel="icon" type="image/png" sizes="180x180" href="./apple-touch-icon.png" />
@@ -2632,7 +2632,7 @@
     }
 
     /* =========================================================================
-       10. v1.61 UI/UX 개선 스타일
+       10. v1.6.1 UI/UX 개선 스타일
     ========================================================================= */
 
     /* (1) 상단 안내 배너 접기/펴기 */
@@ -3120,8 +3120,8 @@
         <div>
           <div class="brand-title-row">
             <h1 class="brand-title">메키 간편 계산기</h1>
-            <button id="btn-patch-notes" type="button" class="version-badge" title="패치노트 보기" aria-label="버전 v1.61 패치노트 보기">
-              v1.61 · 패치노트
+            <button id="btn-patch-notes" type="button" class="version-badge" title="패치노트 보기" aria-label="버전 v1.6.1 패치노트 보기">
+              v1.6.1 · 패치노트
             </button>
           </div>
           <p class="brand-sub">메이플키우기 스탯 자동 인식 · DPS 효율 · 비교 · 교체 · 환산</p>
@@ -3331,7 +3331,7 @@
       <div class="patch-list">
         <div class="patch-entry">
           <div class="patch-entry-head">
-            <span class="patch-ver">v1.61</span>
+            <span class="patch-ver">v1.6.1</span>
             <span class="patch-tag">최신</span>
           </div>
           <ul class="patch-items">
@@ -3408,7 +3408,7 @@
             <span class="patch-ver">v1.2</span>
           </div>
           <ul class="patch-items">
-            <li><strong>C 탭 화면 깨짐 수정:</strong> 교체 스탯 입력 시 오른쪽 박스가 카드 밖으로 벗어나던 문제를 해결했습니다.</li>
+            <li><strong>스탯 교체 탭 화면 깨짐 수정:</strong> 교체 스탯 입력 시 오른쪽 박스가 카드 밖으로 벗어나던 문제를 해결했습니다.</li>
             <li><strong>공격력+ / 주스탯+ 입력 주의 강화:</strong> <code>i</code> 버튼 누르기 전 총 공격력·총 주스탯과 헷갈리지 않도록 안내 문구를 강조했습니다.</li>
             <li><strong>버전 배지 &amp; 패치노트 추가:</strong> 상단 버전 배지를 눌러 업데이트 내역을 언제든 확인할 수 있습니다.</li>
           </ul>
@@ -3418,8 +3418,8 @@
             <span class="patch-ver">v1.1</span>
           </div>
           <ul class="patch-items">
-            <li><strong>A 탭 여러 스탯 순위 비교:</strong> 여러 스탯(<code>OR</code>)을 한 번에 넣어 효율이 높은 순서대로 확인할 수 있습니다.</li>
-            <li><strong>D 탭(스탯 환산) 추가:</strong> 기준 스탯과 같은 효율을 내는 다른 스탯 수치를 모든 조합으로 한 번에 환산할 수 있습니다.</li>
+            <li><strong>스탯 효율 계산 탭 여러 스탯 순위 비교:</strong> 여러 스탯(<code>OR</code>)을 한 번에 넣어 효율이 높은 순서대로 확인할 수 있습니다.</li>
+            <li><strong>스탯 환산 탭 추가:</strong> 기준 스탯과 같은 효율을 내는 다른 스탯 수치를 모든 조합으로 한 번에 환산할 수 있습니다.</li>
             <li><strong>초기화 메뉴 &amp; 탭 안내 정리:</strong> 현재 탭 초기화, 프리셋/전체 초기화 메뉴와 탭별 용도 안내를 추가했습니다.</li>
           </ul>
         </div>
@@ -7511,7 +7511,7 @@
           ctx.fillStyle = P.textMuted;
           ctx.textBaseline = 'top';
           ctx.textAlign = 'left';
-          ctx.fillText('메이플키우기 스탯 효율 간편 계산기 v1.61', innerX, y + 10);
+          ctx.fillText('메이플키우기 스탯 효율 간편 계산기 v1.6.1', innerX, y + 10);
           ctx.textAlign = 'right';
           ctx.fillText('mapleidlecalc.github.io', innerX + innerW, y + 10);
         }
@@ -8280,7 +8280,7 @@
     });
 
     /* =========================================================================
-       12-2. v1.61 UI/UX 개선 로직
+       12-2. v1.6.1 UI/UX 개선 로직
              (아코디언 바운스백·페이드 / 상단 탭 고정 / 안내 배너 접기 / 플로팅 결과 칩)
     ========================================================================= */
 
