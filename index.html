@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>스탯 효율 간편 계산기 v1.4</title>
+  <title>스탯 효율 간편 계산기 v1.5</title>
   <!-- Pretendard 웹폰트 -->
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <style>
@@ -1163,6 +1163,264 @@
     }
 
     /* =========================================================================
+       7-1. Step 2 상단: 간편 프리셋 관리 바 (전환 · 이름 수정 아코디언 · 복사)
+    ========================================================================= */
+    .preset-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .preset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .preset-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .preset-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-main);
+      background-color: var(--bg-sub);
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      max-width: 170px;
+    }
+
+    .preset-pill-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .preset-pill:hover {
+      border-color: var(--accent);
+      color: var(--text-primary);
+    }
+
+    .preset-pill.active {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .dark .preset-pill.active {
+      background-color: #2563eb;
+      border-color: #3b82f6;
+      color: #ffffff;
+    }
+
+    .preset-add-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1.5px dashed var(--border-main);
+      background-color: transparent;
+      color: var(--text-secondary);
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+
+    .preset-add-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    .preset-tools {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .preset-tool-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border-main);
+      background-color: var(--bg-card);
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-tool-btn:hover,
+    .preset-tool-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    .preset-panel {
+      border-radius: 12px;
+      background-color: var(--bg-sub);
+      border: 1.5px solid var(--accent-border);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .preset-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--accent-text);
+    }
+
+    .preset-edit-row {
+      display: flex;
+      align-items: stretch;
+      gap: 6px;
+    }
+
+    .preset-name-input {
+      flex: 1;
+      min-width: 0;
+      min-height: 38px;
+      padding: 7px 11px;
+      border-radius: 10px;
+      background-color: var(--bg-input);
+      color: var(--text-primary);
+      border: 1.5px solid var(--border-main);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .preset-name-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--ring-focus);
+    }
+
+    .preset-btn-primary {
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--accent);
+      background-color: var(--accent);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .dark .preset-btn-primary {
+      background-color: #2563eb;
+      border-color: #3b82f6;
+    }
+
+    .preset-btn-primary:hover {
+      opacity: 0.9;
+    }
+
+    .preset-accordion-trigger {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-main);
+      background-color: var(--bg-card);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+
+    .preset-accordion-trigger:hover,
+    .preset-accordion-trigger.open {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .preset-accordion-trigger svg {
+      width: 16px;
+      height: 16px;
+      transition: transform 0.2s ease;
+    }
+
+    .preset-accordion-trigger.open svg {
+      transform: rotate(180deg);
+    }
+
+    .preset-panel-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 4px;
+    }
+
+    .preset-copy-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .preset-copy-target {
+      padding: 6px 11px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border-main);
+      background-color: var(--bg-card);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-copy-target:hover {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .preset-toast {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--gain-text);
+      background-color: var(--gain-bg);
+      border: 1px solid var(--gain-border);
+      border-radius: 9px;
+      padding: 6px 10px;
+    }
+
+    /* =========================================================================
        7-2. Step 2 하단: 접고 펼치는 유물 바 & 개별 유물 카드 UI
     ========================================================================= */
     .relic-section {
@@ -1491,10 +1749,39 @@
       font-size: 12.5px;
       font-weight: 800;
       color: #b45309;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      cursor: text;
     }
 
     .dark .relic-star-val {
       color: #fbbf24;
+    }
+
+    .relic-star-input {
+      width: 20px;
+      padding: 1px 0;
+      border: none;
+      border-radius: 5px;
+      background: transparent;
+      color: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      text-align: center;
+      cursor: text;
+      transition: background-color 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .relic-star-input:hover {
+      background-color: var(--bg-sub);
+    }
+
+    .relic-star-input:focus {
+      outline: none;
+      background-color: var(--bg-input);
+      box-shadow: 0 0 0 2px var(--accent);
     }
 
     .relic-effect-text {
@@ -2199,8 +2486,8 @@
         <div>
           <div class="brand-title-row">
             <h1 class="brand-title">스탯 효율 간편 계산기</h1>
-            <button id="btn-patch-notes" type="button" class="version-badge" title="패치노트 보기" aria-label="버전 v1.4 패치노트 보기">
-              v1.4 · 패치노트
+            <button id="btn-patch-notes" type="button" class="version-badge" title="패치노트 보기" aria-label="버전 v1.5 패치노트 보기">
+              v1.5 · 패치노트
             </button>
           </div>
           <p class="brand-sub">메이플키우기 스탯 자동 인식 · DPS 효율 · 비교 · 교체 · 환산</p>
@@ -2217,12 +2504,12 @@
           </button>
           <div id="reset-dropdown" class="dropdown-menu" role="menu">
             <button type="button" id="btn-reset-current" class="dropdown-item" role="menuitem">
-              <span>현재 스탯 초기화</span>
-              <span class="dropdown-item-sub">②번 현재 스탯 · 유물 설정만 삭제</span>
+              <span>현재 프리셋 초기화</span>
+              <span class="dropdown-item-sub">선택된 프리셋의 스탯 · 유물만 삭제</span>
             </button>
             <button type="button" id="btn-reset-all" class="dropdown-item danger" role="menuitem">
               <span>전체 초기화</span>
-              <span class="dropdown-item-sub">모든 탭 ①번 + ②번 전부 삭제</span>
+              <span class="dropdown-item-sub">모든 탭 ①번 + 전체 프리셋 삭제</span>
             </button>
           </div>
         </div>
@@ -2300,8 +2587,9 @@
           <span class="step-badge">2</span>
           <h2 class="card-title">현재 스탯 입력</h2>
         </div>
-        <span class="card-subtitle">자동 저장 · 탭 간 연동</span>
+        <span class="card-subtitle">프리셋별 자동 저장 · 탭 간 연동</span>
       </div>
+      <div id="preset-bar-container"></div>
       <div id="step2-container"></div>
       <div id="relic-bar-container"></div>
     </section>
@@ -2354,8 +2642,25 @@
       <div class="patch-list">
         <div class="patch-entry">
           <div class="patch-entry-head">
-            <span class="patch-ver">v1.4</span>
+            <span class="patch-ver">v1.5</span>
             <span class="patch-tag">최신</span>
+          </div>
+          <ul class="patch-items">
+            <li><strong>간편 프리셋 관리 기능 추가:</strong> Step 2 상단에서 컨텐츠별 프리셋을 원클릭 전환·추가(최대 6개)·복사·삭제할 수 있으며, 모든 스탯과 장착 유물이 프리셋별로 자동 저장됩니다.</li>
+            <li><strong>프리셋 명칭 직접 입력 & 추천 아코디언 지원:</strong> 프리셋 이름을 자유롭게 직접 입력하거나 아코디언 목록(<code>챕터 보스</code> · <code>챕터 도전</code> · <code>월드 보스</code> · <code>길드 토벌전</code> · <code>일반몹 컨텐츠</code>)에서 간편하게 선택할 수 있습니다.</li>
+          </ul>
+        </div>
+        <div class="patch-entry">
+          <div class="patch-entry-head">
+            <span class="patch-ver">v1.4.1</span>
+          </div>
+          <ul class="patch-items">
+            <li><strong>유물 각성 수치 직접 입력 지원:</strong> 기존 <code>−</code> / <code>+</code> 버튼 조절에 더해, 별(<code>⭐</code>) 옆 숫자를 클릭해 원하는 각성 단계(0~최대 각성)를 바로 입력할 수 있도록 개선했습니다.</li>
+          </ul>
+        </div>
+        <div class="patch-entry">
+          <div class="patch-entry-head">
+            <span class="patch-ver">v1.4</span>
           </div>
           <ul class="patch-items">
             <li><strong>유물 5종 효과 연동 추가:</strong> <code>헬레나의 오래된 장갑</code>(공속→최대뎀 배율), <code>고대의 책</code>(크확→크뎀 · 100% 초과 반영), <code>감정의 물병</code>(공속 60% 초과 3%당 최종 데미지), <code>순환의 고리</code>(크확 100% 미만 크확 / 100% 이상 스뎀·기공뎀 불연속 중첩), <code>육각 수정 목걸이</code>(데미지% 0~3중첩 범위 표기)를 정방향 계산과 역산(D탭·+1%·손익분기점)에 모두 반영했습니다.</li>
@@ -2501,16 +2806,23 @@
     };
 
     const STORAGE_KEY_STATS = 'maple_raise_dps_current_stats_v1';
+    const STORAGE_KEY_PRESETS = 'maple_raise_dps_presets_v1';
     const STORAGE_KEY_THEME = 'maple_raise_dps_theme_v1';
 
-    /* =========================================================================
-       1-2. 유물 5종 정의 (⭐0 기준 수치 · 각성당 +20% 선형 증가)
-    ========================================================================= */
+    const PRESET_NAME_OPTIONS = [
+      '챕터 보스',
+      '챕터 도전',
+      '월드 보스',
+      '길드 토벌전',
+      '일반몹 컨텐츠',
+    ];
+    const MAX_PRESETS = 6;
+
     const RELICS = [
       {
         id: 'helenaGloves',
         name: '헬레나의 오래된 장갑',
-        shortName: '헬레나의 장갑',
+        shortName: '헬레나 장갑',
         img: './images/helena_gloves.png',
         fallback: '🧤',
         maxStar: 5,
@@ -2637,39 +2949,96 @@
       };
     }
 
-    function loadCurrentState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY_STATS);
-        if (!raw) return getDefaultCurrentState();
-        const parsed = JSON.parse(raw);
-        const def = getDefaultCurrentState();
-        const mergedRelics = getDefaultRelicsState();
-        if (parsed.relics && typeof parsed.relics === 'object') {
-          for (const r of RELICS) {
-            const saved = parsed.relics[r.id];
-            if (saved && typeof saved === 'object') {
-              const s = Math.min(r.maxStar, Math.max(0, parseInt(saved.star, 10) || 0));
-              mergedRelics[r.id] = { equipped: Boolean(saved.equipped), star: s };
-            }
+    function normalizeCurrentState(parsed) {
+      const def = getDefaultCurrentState();
+      if (!parsed || typeof parsed !== 'object') return def;
+      const mergedRelics = getDefaultRelicsState();
+      if (parsed.relics && typeof parsed.relics === 'object') {
+        for (const r of RELICS) {
+          const saved = parsed.relics[r.id];
+          if (saved && typeof saved === 'object') {
+            const s = Math.min(r.maxStar, Math.max(0, parseInt(saved.star, 10) || 0));
+            mergedRelics[r.id] = { equipped: Boolean(saved.equipped), star: s };
           }
         }
-        return {
-          stats: { ...def.stats, ...(parsed.stats || {}) },
-          basicRatio: parsed.basicRatio !== undefined ? String(parsed.basicRatio) : '50',
-          ratioIsUnknown: Boolean(parsed.ratioIsUnknown),
-          critRateUnder100: Boolean(parsed.critRateUnder100),
-          relics: mergedRelics,
-        };
+      }
+      return {
+        stats: { ...def.stats, ...(parsed.stats || {}) },
+        basicRatio: parsed.basicRatio !== undefined ? String(parsed.basicRatio) : '50',
+        ratioIsUnknown: Boolean(parsed.ratioIsUnknown),
+        critRateUnder100: Boolean(parsed.critRateUnder100),
+        relics: mergedRelics,
+      };
+    }
+
+    function cloneCurrentState(src) {
+      return normalizeCurrentState(JSON.parse(JSON.stringify(src)));
+    }
+
+    let presetIdSeq = 1;
+    function createPreset(name, data) {
+      return {
+        id: 'preset_' + (presetIdSeq++),
+        name: name || '프리셋',
+        data: normalizeCurrentState(data),
+      };
+    }
+
+    function getDefaultPresetsBundle() {
+      const p1 = createPreset('프리셋 1', getDefaultCurrentState());
+      const p2 = createPreset('프리셋 2', getDefaultCurrentState());
+      const p3 = createPreset('프리셋 3', getDefaultCurrentState());
+      return {
+        activePresetId: p1.id,
+        presets: [p1, p2, p3],
+      };
+    }
+
+    function loadPresetsBundle() {
+      try {
+        const rawPresets = localStorage.getItem(STORAGE_KEY_PRESETS);
+        if (rawPresets) {
+          const parsed = JSON.parse(rawPresets);
+          if (parsed && Array.isArray(parsed.presets) && parsed.presets.length > 0) {
+            const presets = parsed.presets.slice(0, MAX_PRESETS).map((p, idx) => ({
+              id: p.id || ('preset_' + (presetIdSeq++)),
+              name: (p.name && String(p.name).trim()) ? String(p.name).trim() : `프리셋 ${idx + 1}`,
+              data: normalizeCurrentState(p.data),
+            }));
+            // 기존 ID와 충돌하지 않도록 시퀀스 보정
+            for (const p of presets) {
+              const m = /^preset_(\d+)$/.exec(p.id);
+              if (m) presetIdSeq = Math.max(presetIdSeq, parseInt(m[1], 10) + 1);
+            }
+            const activeExists = presets.some(p => p.id === parsed.activePresetId);
+            return {
+              activePresetId: activeExists ? parsed.activePresetId : presets[0].id,
+              presets,
+            };
+          }
+        }
+        // 기존 v1.4 단일 저장 데이터 자동 마이그레이션 -> 프리셋 1
+        const legacyRaw = localStorage.getItem(STORAGE_KEY_STATS);
+        const bundle = getDefaultPresetsBundle();
+        if (legacyRaw) {
+          bundle.presets[0].data = normalizeCurrentState(JSON.parse(legacyRaw));
+        }
+        return bundle;
       } catch (e) {
-        return getDefaultCurrentState();
+        return getDefaultPresetsBundle();
       }
     }
+
+    const initialPresetBundle = loadPresetsBundle();
 
     const appState = {
       activeTab: 'A',
       openAccordionUid: null,
       formulaOpen: false,
       relicDrawerOpen: false,
+      presetPanelMode: null, // null | 'rename' | 'copy'
+      presetNameAccordionOpen: false,
+      presetToastMsg: '',
       pendingResetMode: 'current', // 'current' | 'all'
       tabA: {
         rows: [createRow('', '')],
@@ -2686,15 +3055,43 @@
         baseRows: [createRow('', '')],
         targetRows: [createRow('', '')],
       },
-      current: loadCurrentState(),
+      presets: initialPresetBundle.presets,
+      activePresetId: initialPresetBundle.activePresetId,
+      current: initialPresetBundle.presets.find(p => p.id === initialPresetBundle.activePresetId).data,
     };
+
+    function getActivePreset() {
+      return appState.presets.find(p => p.id === appState.activePresetId) || appState.presets[0];
+    }
 
     function saveCurrentState() {
       try {
-        localStorage.setItem(STORAGE_KEY_STATS, JSON.stringify(appState.current));
+        localStorage.setItem(STORAGE_KEY_PRESETS, JSON.stringify({
+          activePresetId: appState.activePresetId,
+          presets: appState.presets,
+        }));
       } catch (e) {
         // localStorage 사용 불가 환경 무시
       }
+    }
+
+    let presetToastTimer = null;
+    function showPresetToast(msg) {
+      appState.presetToastMsg = msg;
+      renderPresetBar();
+      if (presetToastTimer) clearTimeout(presetToastTimer);
+      presetToastTimer = setTimeout(() => {
+        appState.presetToastMsg = '';
+        renderPresetBar();
+      }, 2400);
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
     function resetTabInputs(tab) {
@@ -4586,9 +4983,151 @@
     }
 
     /* =========================================================================
-       9. Step 2 렌더링 (필수 현재 스탯 동적 표시 + 접고 펼치는 유물 바)
+       9. Step 2 렌더링 (프리셋 관리 바 + 필수 현재 스탯 동적 표시 + 접고 펼치는 유물 바)
     ========================================================================= */
     let lastRenderedStep2Key = '';
+
+    function renderPresetBar() {
+      const container = document.getElementById('preset-bar-container');
+      if (!container) return;
+
+      const activePreset = getActivePreset();
+      const canAdd = appState.presets.length < MAX_PRESETS;
+      const canDelete = appState.presets.length > 1;
+      const otherPresets = appState.presets.filter(p => p.id !== activePreset.id);
+
+      let panelHTML = '';
+      if (appState.presetPanelMode === 'rename') {
+        const accOpen = appState.presetNameAccordionOpen;
+        panelHTML = `
+          <div class="preset-panel">
+            <div class="preset-panel-head">
+              <span>프리셋 이름 수정 (${escapeHTML(activePreset.name)})</span>
+              <button type="button" id="btn-preset-panel-close" class="btn btn-sm">닫기</button>
+            </div>
+            <div class="preset-edit-row">
+              <input
+                type="text"
+                id="input-preset-name"
+                class="preset-name-input"
+                maxlength="20"
+                value="${escapeHTML(activePreset.name)}"
+                placeholder="프리셋 이름 직접 입력"
+              />
+              <button type="button" id="btn-preset-name-save" class="preset-btn-primary">적용</button>
+            </div>
+            <div>
+              <button
+                type="button"
+                id="btn-preset-name-acc"
+                class="preset-accordion-trigger ${accOpen ? 'open' : ''}"
+                aria-expanded="${accOpen ? 'true' : 'false'}"
+              >
+                <span>추천 프리셋 명칭 선택</span>
+                <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+              <div class="accordion-panel ${accOpen ? 'open' : ''}" style="margin-top: 6px;">
+                ${PRESET_NAME_OPTIONS.map(opt => {
+                  const selected = activePreset.name === opt;
+                  return `
+                    <button
+                      type="button"
+                      class="accordion-option preset-name-option ${selected ? 'selected' : ''}"
+                      data-preset-opt="${escapeHTML(opt)}"
+                    >
+                      <span>${escapeHTML(opt)}</span>
+                      ${selected ? `
+                        <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                        </svg>
+                      ` : ''}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+            ${canDelete ? `
+              <div class="preset-panel-footer">
+                <span class="field-help">불필요한 프리셋은 삭제할 수 있습니다.</span>
+                <button type="button" id="btn-preset-delete" class="btn btn-sm btn-danger-outline">이 프리셋 삭제</button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      } else if (appState.presetPanelMode === 'copy') {
+        panelHTML = `
+          <div class="preset-panel">
+            <div class="preset-panel-head">
+              <span>[${escapeHTML(activePreset.name)}]의 스탯·유물을 복사할 대상 선택</span>
+              <button type="button" id="btn-preset-panel-close" class="btn btn-sm">닫기</button>
+            </div>
+            <div class="preset-copy-list">
+              ${otherPresets.map(p => `
+                <button type="button" class="preset-copy-target" data-copy-to="${p.id}">
+                  → ${escapeHTML(p.name)}에 덮어쓰기
+                </button>
+              `).join('')}
+              ${canAdd ? `
+                <button type="button" class="preset-copy-target" data-copy-to="__new__">
+                  + 새 프리셋으로 복제
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = `
+        <div class="preset-section">
+          <div class="preset-bar">
+            <div class="preset-pills" role="tablist" aria-label="프리셋 선택">
+              ${appState.presets.map(p => {
+                const isAct = p.id === activePreset.id;
+                return `
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected="${isAct ? 'true' : 'false'}"
+                    class="preset-pill ${isAct ? 'active' : ''}"
+                    data-preset-id="${p.id}"
+                    title="${escapeHTML(p.name)}"
+                  >
+                    <span class="preset-pill-name">${escapeHTML(p.name)}</span>
+                  </button>
+                `;
+              }).join('')}
+              ${canAdd ? `
+                <button type="button" id="btn-preset-add" class="preset-add-btn" title="새 프리셋 추가 (최대 ${MAX_PRESETS}개)" aria-label="새 프리셋 추가">+</button>
+              ` : ''}
+            </div>
+
+            <div class="preset-tools">
+              <button
+                type="button"
+                id="btn-preset-rename-toggle"
+                class="preset-tool-btn ${appState.presetPanelMode === 'rename' ? 'active' : ''}"
+                title="선택된 프리셋 이름 수정"
+              >
+                <span>✏️ 이름 수정</span>
+              </button>
+              <button
+                type="button"
+                id="btn-preset-copy-toggle"
+                class="preset-tool-btn ${appState.presetPanelMode === 'copy' ? 'active' : ''}"
+                title="선택된 프리셋의 스탯·유물 복사"
+              >
+                <span>📋 복사</span>
+              </button>
+            </div>
+          </div>
+
+          ${panelHTML}
+          ${appState.presetToastMsg ? `<div class="preset-toast">${escapeHTML(appState.presetToastMsg)}</div>` : ''}
+        </div>
+      `;
+    }
 
     function renderRelicBar() {
       const container = document.getElementById('relic-bar-container');
@@ -4607,7 +5146,7 @@
               const st = relState[r.id];
               const isAct = activeRelicIds.has(r.id);
               return `
-                <span class="relic-chip ${isAct ? 'active-effect' : ''}" title="${r.name} ⭐${st.star}${isAct ? ' (현재 계산 반영중)' : ''}">
+                <span class="relic-chip ${isAct ? 'active-effect' : ''}" data-relic-chip="${r.id}" title="${r.name} ⭐${st.star}${isAct ? ' (현재 계산 반영중)' : ''}">
                   <span class="relic-chip-icon">
                     <img src="${r.img}" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';" />
                     <span style="display:none;">${r.fallback}</span>
@@ -4667,7 +5206,19 @@
                     ${st.equipped ? `
                       <div class="relic-star-ctrl">
                         <button type="button" class="relic-star-btn" data-relic-star="${r.id}" data-delta="-1" ${st.star <= 0 ? 'disabled' : ''} aria-label="${r.name} 각성 감소">−</button>
-                        <span class="relic-star-val tabular-nums">⭐${st.star}</span>
+                        <label class="relic-star-val tabular-nums" title="클릭해 각성 수치 직접 입력 (0~${r.maxStar})">
+                          <span aria-hidden="true">⭐</span>
+                          <input
+                            type="text"
+                            inputmode="numeric"
+                            pattern="[0-9]*"
+                            maxlength="2"
+                            class="relic-star-input tabular-nums"
+                            data-relic-star-input="${r.id}"
+                            value="${st.star}"
+                            aria-label="${r.name} 각성 수치 (0~${r.maxStar})"
+                          />
+                        </label>
                         <button type="button" class="relic-star-btn" data-relic-star="${r.id}" data-delta="1" ${st.star >= r.maxStar ? 'disabled' : ''} aria-label="${r.name} 각성 증가">+</button>
                       </div>
                       <div class="relic-effect-text">${r.summaryFn(st.star)}</div>
@@ -4687,8 +5238,9 @@
       const activeRows = getActiveRowsForCurrentTab();
       const req = getRequiredCurrentFields(activeRows);
       const relicSig = JSON.stringify(appState.current.relics);
-      const signature = JSON.stringify(req) + '|' + appState.current.ratioIsUnknown + '|' + appState.current.critRateUnder100 + '|' + relicSig;
+      const signature = appState.activePresetId + '|' + JSON.stringify(req) + '|' + appState.current.ratioIsUnknown + '|' + appState.current.critRateUnder100 + '|' + relicSig;
 
+      renderPresetBar();
       renderRelicBar();
 
       if (!force && signature === lastRenderedStep2Key) return;
@@ -5312,17 +5864,40 @@
     document.getElementById('btn-reset-step1').addEventListener('click', () => {
       resetTabInputs(appState.activeTab);
       appState.openAccordionUid = null;
-      renderStep1();
-      renderStep2(true);
-      renderStep3();
+      renderAll(true);
     });
 
+    // Step 1 클릭 이벤트 위임 (아코디언 · 스탯 선택 · 행 추가/삭제 · 크확 100% 미만 토글)
     document.getElementById('step1-container').addEventListener('click', e => {
       if (e.target.closest('#btn-toggle-crit-under100')) {
         appState.current.critRateUnder100 = !appState.current.critRateUnder100;
         saveCurrentState();
         renderStep1();
         renderStep2(true);
+        renderStep3();
+        return;
+      }
+
+      const addBtn = e.target.closest('.btn-add-row');
+      if (addBtn) {
+        const list = getRowListByKey(addBtn.dataset.list);
+        list.push(createRow('', ''));
+        appState.openAccordionUid = null;
+        renderStep1();
+        renderStep2();
+        renderStep3();
+        return;
+      }
+
+      const remBtn = e.target.closest('.btn-remove-row');
+      if (remBtn) {
+        const list = getRowListByKey(remBtn.dataset.list);
+        const uid = remBtn.dataset.uid;
+        const idx = list.findIndex(r => r.uid === uid);
+        if (idx !== -1) list.splice(idx, 1);
+        if (appState.openAccordionUid === uid) appState.openAccordionUid = null;
+        renderStep1();
+        renderStep2();
         renderStep3();
         return;
       }
@@ -5335,69 +5910,49 @@
         return;
       }
 
-      const option = e.target.closest('.accordion-option');
-      if (option) {
-        const { uid, list, stat } = option.dataset;
-        const rows = getRowListByKey(list);
-        const target = rows.find(r => r.uid === uid);
-        if (target) {
-          const prevFlat = target.statId && STAT_MAP[target.statId] ? STAT_MAP[target.statId].isFlat : false;
-          const nextFlat = STAT_MAP[stat].isFlat;
-          target.statId = stat;
-          if (prevFlat !== nextFlat && target.value) {
-            target.value = nextFlat ? formatCommaInput(target.value) : sanitizeDecimalInput(target.value);
+      const optBtn = e.target.closest('.accordion-option');
+      if (optBtn) {
+        const list = getRowListByKey(optBtn.dataset.list);
+        const row = list.find(r => r.uid === optBtn.dataset.uid);
+        if (row) {
+          const nextStatId = optBtn.dataset.stat;
+          row.statId = nextStatId;
+          const meta = STAT_MAP[nextStatId];
+          if (row.value && meta) {
+            row.value = meta.isFlat ? formatCommaInput(row.value) : sanitizeDecimalInput(row.value);
           }
         }
         appState.openAccordionUid = null;
         renderStep1();
         renderStep2();
         renderStep3();
-        return;
-      }
-
-      const addBtn = e.target.closest('.btn-add-row');
-      if (addBtn) {
-        const listKey = addBtn.dataset.list;
-        const rows = getRowListByKey(listKey);
-        rows.push(createRow('', ''));
-        appState.openAccordionUid = null;
-        renderStep1();
-        renderStep2();
-        renderStep3();
-        return;
-      }
-
-      const removeBtn = e.target.closest('.btn-remove-row');
-      if (removeBtn) {
-        const { uid, list } = removeBtn.dataset;
-        const rows = getRowListByKey(list);
-        const idx = rows.findIndex(r => r.uid === uid);
-        if (idx !== -1) rows.splice(idx, 1);
-        if (appState.openAccordionUid === uid) appState.openAccordionUid = null;
-        renderStep1();
-        renderStep2();
-        renderStep3();
       }
     });
 
+    // Step 1 수치 입력 이벤트 위임
     document.getElementById('step1-container').addEventListener('input', e => {
-      const input = e.target.closest('.row-value-input');
-      if (!input) return;
-      const { uid, list, flat } = input.dataset;
-      const formatted = flat === '1' ? formatCommaInput(input.value) : sanitizeDecimalInput(input.value);
-      if (input.value !== formatted) input.value = formatted;
-      const rows = getRowListByKey(list);
-      const target = rows.find(r => r.uid === uid);
-      if (target) target.value = formatted;
+      const inp = e.target.closest('.row-value-input');
+      if (!inp) return;
+      const list = getRowListByKey(inp.dataset.list);
+      const row = list.find(r => r.uid === inp.dataset.uid);
+      if (!row) return;
+      const formatted = inp.dataset.flat === '1'
+        ? formatCommaInput(inp.value)
+        : sanitizeDecimalInput(inp.value);
+      if (inp.value !== formatted) inp.value = formatted;
+      row.value = formatted;
       renderStep3();
     });
 
+    // Step 2 현재 스탯 & 딜 비중 입력 이벤트 위임
     document.getElementById('step2-container').addEventListener('input', e => {
-      const curInput = e.target.closest('.current-stat-input');
-      if (curInput) {
-        const { key, flat } = curInput.dataset;
-        const formatted = flat === '1' ? formatCommaInput(curInput.value) : sanitizeDecimalInput(curInput.value);
-        if (curInput.value !== formatted) curInput.value = formatted;
+      const statInp = e.target.closest('.current-stat-input');
+      if (statInp) {
+        const key = statInp.dataset.key;
+        const formatted = statInp.dataset.flat === '1'
+          ? formatCommaInput(statInp.value)
+          : sanitizeDecimalInput(statInp.value);
+        if (statInp.value !== formatted) statInp.value = formatted;
         appState.current.stats[key] = formatted;
         saveCurrentState();
         renderStep3();
@@ -5405,61 +5960,212 @@
       }
 
       if (e.target.id === 'input-basic-ratio') {
-        let formatted = sanitizeDecimalInput(e.target.value);
-        const num = parseNum(formatted);
-        if (!Number.isNaN(num) && num > 100) formatted = '100';
-        e.target.value = formatted;
-
-        appState.current.basicRatio = formatted;
+        let cleaned = sanitizeDecimalInput(e.target.value);
+        const num = parseNum(cleaned);
+        if (!Number.isNaN(num) && num > 100) cleaned = '100';
+        if (e.target.value !== cleaned) e.target.value = cleaned;
+        appState.current.basicRatio = cleaned;
         appState.current.ratioIsUnknown = false;
-        saveCurrentState();
-
+        const bNum = parseNum(cleaned);
         const skillEl = document.getElementById('input-skill-ratio');
-        const n = parseNum(formatted);
-        if (skillEl) skillEl.value = !Number.isNaN(n) ? String(Math.round((100 - n) * 100) / 100) : '';
-        const btn = document.getElementById('btn-ratio-unknown');
-        if (btn) btn.classList.remove('active');
+        if (skillEl) {
+          skillEl.value = !Number.isNaN(bNum) ? String(Math.round((100 - bNum) * 100) / 100) : '';
+        }
+        const unkBtn = document.getElementById('btn-ratio-unknown');
+        if (unkBtn) unkBtn.classList.remove('active');
+        saveCurrentState();
         renderStep3();
         return;
       }
 
       if (e.target.id === 'input-skill-ratio') {
-        let formatted = sanitizeDecimalInput(e.target.value);
-        const num = parseNum(formatted);
-        if (!Number.isNaN(num) && num > 100) formatted = '100';
-        e.target.value = formatted;
-
-        const n = parseNum(formatted);
-        const basicStr = !Number.isNaN(n) ? String(Math.round((100 - n) * 100) / 100) : '';
-        appState.current.basicRatio = basicStr;
+        let cleaned = sanitizeDecimalInput(e.target.value);
+        const num = parseNum(cleaned);
+        if (!Number.isNaN(num) && num > 100) cleaned = '100';
+        if (e.target.value !== cleaned) e.target.value = cleaned;
+        const sNum = parseNum(cleaned);
+        const bStr = !Number.isNaN(sNum) ? String(Math.round((100 - sNum) * 100) / 100) : '';
+        appState.current.basicRatio = bStr;
         appState.current.ratioIsUnknown = false;
-        saveCurrentState();
-
         const basicEl = document.getElementById('input-basic-ratio');
-        if (basicEl) basicEl.value = basicStr;
-        const btn = document.getElementById('btn-ratio-unknown');
-        if (btn) btn.classList.remove('active');
+        if (basicEl) basicEl.value = bStr;
+        const unkBtn = document.getElementById('btn-ratio-unknown');
+        if (unkBtn) unkBtn.classList.remove('active');
+        saveCurrentState();
         renderStep3();
       }
     });
 
+    // Step 2 '모름 (50:50 적용)' 버튼 클릭 이벤트
     document.getElementById('step2-container').addEventListener('click', e => {
       if (e.target.closest('#btn-ratio-unknown')) {
         appState.current.basicRatio = '50';
         appState.current.ratioIsUnknown = true;
         saveCurrentState();
-        const basicEl = document.getElementById('input-basic-ratio');
-        const skillEl = document.getElementById('input-skill-ratio');
-        if (basicEl) basicEl.value = '50';
-        if (skillEl) skillEl.value = '50';
-        const btn = document.getElementById('btn-ratio-unknown');
-        if (btn) btn.classList.add('active');
+        renderStep2(true);
         renderStep3();
       }
     });
 
-    // Step 2 하단 유물 바 이벤트 위임 (열기/닫기 · 장착 ON/OFF · ⭐ 각성 조절)
-    document.getElementById('relic-bar-container').addEventListener('click', e => {
+    // Step 2 상단 프리셋 관리 바 이벤트 위임
+    document.getElementById('preset-bar-container').addEventListener('click', e => {
+      const pill = e.target.closest('.preset-pill');
+      if (pill) {
+        const targetId = pill.dataset.presetId;
+        if (targetId && targetId !== appState.activePresetId) {
+          const found = appState.presets.find(p => p.id === targetId);
+          if (found) {
+            appState.activePresetId = found.id;
+            appState.current = found.data;
+            appState.presetPanelMode = null;
+            appState.presetNameAccordionOpen = false;
+            saveCurrentState();
+            renderAll(true);
+          }
+        }
+        return;
+      }
+
+      if (e.target.closest('#btn-preset-add')) {
+        if (appState.presets.length >= MAX_PRESETS) return;
+        const newPreset = createPreset(`프리셋 ${appState.presets.length + 1}`, getDefaultCurrentState());
+        appState.presets.push(newPreset);
+        appState.activePresetId = newPreset.id;
+        appState.current = newPreset.data;
+        appState.presetPanelMode = null;
+        appState.presetNameAccordionOpen = false;
+        saveCurrentState();
+        renderAll(true);
+        return;
+      }
+
+      if (e.target.closest('#btn-preset-rename-toggle')) {
+        const willOpen = appState.presetPanelMode !== 'rename';
+        appState.presetPanelMode = willOpen ? 'rename' : null;
+        appState.presetNameAccordionOpen = false;
+        renderPresetBar();
+        if (willOpen) {
+          const inp = document.getElementById('input-preset-name');
+          if (inp) { inp.focus(); inp.select(); }
+        }
+        return;
+      }
+
+      if (e.target.closest('#btn-preset-copy-toggle')) {
+        appState.presetPanelMode = appState.presetPanelMode === 'copy' ? null : 'copy';
+        appState.presetNameAccordionOpen = false;
+        renderPresetBar();
+        return;
+      }
+
+      if (e.target.closest('#btn-preset-panel-close')) {
+        appState.presetPanelMode = null;
+        appState.presetNameAccordionOpen = false;
+        renderPresetBar();
+        return;
+      }
+
+      if (e.target.closest('#btn-preset-name-acc')) {
+        appState.presetNameAccordionOpen = !appState.presetNameAccordionOpen;
+        renderPresetBar();
+        return;
+      }
+
+      const nameOpt = e.target.closest('.preset-name-option');
+      if (nameOpt) {
+        const chosen = (nameOpt.dataset.presetOpt || '').trim();
+        if (chosen) {
+          const activePreset = getActivePreset();
+          activePreset.name = chosen;
+          appState.presetPanelMode = null;
+          appState.presetNameAccordionOpen = false;
+          saveCurrentState();
+          renderPresetBar();
+          showPresetToast(`프리셋 이름을 [${chosen}](으)로 변경했습니다.`);
+        }
+        return;
+      }
+
+      if (e.target.closest('#btn-preset-name-save')) {
+        const inp = document.getElementById('input-preset-name');
+        const nextName = inp ? inp.value.trim() : '';
+        if (nextName) {
+          const activePreset = getActivePreset();
+          activePreset.name = nextName;
+          appState.presetPanelMode = null;
+          appState.presetNameAccordionOpen = false;
+          saveCurrentState();
+          renderPresetBar();
+          showPresetToast(`프리셋 이름을 [${nextName}](으)로 변경했습니다.`);
+        }
+        return;
+      }
+
+      if (e.target.closest('#btn-preset-delete')) {
+        if (appState.presets.length <= 1) return;
+        const idx = appState.presets.findIndex(p => p.id === appState.activePresetId);
+        if (idx !== -1) {
+          const removedName = appState.presets[idx].name;
+          appState.presets.splice(idx, 1);
+          const nextPreset = appState.presets[Math.max(0, idx - 1)] || appState.presets[0];
+          appState.activePresetId = nextPreset.id;
+          appState.current = nextPreset.data;
+          appState.presetPanelMode = null;
+          appState.presetNameAccordionOpen = false;
+          saveCurrentState();
+          renderAll(true);
+          showPresetToast(`[${removedName}] 프리셋을 삭제했습니다.`);
+        }
+        return;
+      }
+
+      const copyBtn = e.target.closest('.preset-copy-target');
+      if (copyBtn) {
+        const targetId = copyBtn.dataset.copyTo;
+        const activePreset = getActivePreset();
+        if (targetId === '__new__') {
+          if (appState.presets.length >= MAX_PRESETS) return;
+          const copyName = `${activePreset.name} (복사)`.slice(0, 20);
+          const newPreset = createPreset(copyName, cloneCurrentState(activePreset.data));
+          appState.presets.push(newPreset);
+          appState.activePresetId = newPreset.id;
+          appState.current = newPreset.data;
+          appState.presetPanelMode = null;
+          appState.presetNameAccordionOpen = false;
+          saveCurrentState();
+          renderAll(true);
+          showPresetToast(`[${copyName}] 프리셋으로 복제했습니다.`);
+        } else {
+          const targetPreset = appState.presets.find(p => p.id === targetId);
+          if (targetPreset) {
+            targetPreset.data = cloneCurrentState(activePreset.data);
+            appState.presetPanelMode = null;
+            appState.presetNameAccordionOpen = false;
+            saveCurrentState();
+            renderPresetBar();
+            showPresetToast(`[${targetPreset.name}] 프리셋에 복사했습니다.`);
+          }
+        }
+      }
+    });
+
+    document.getElementById('preset-bar-container').addEventListener('keydown', e => {
+      if (e.target.id === 'input-preset-name' && e.key === 'Enter') {
+        e.preventDefault();
+        const saveBtn = document.getElementById('btn-preset-name-save');
+        if (saveBtn) saveBtn.click();
+      }
+    });
+
+    // Step 2 하단 유물 바 이벤트 위임 (열기/닫기 · 장착 ON/OFF · ⭐ 각성 버튼/직접 입력)
+    const relicBarContainer = document.getElementById('relic-bar-container');
+
+    relicBarContainer.addEventListener('click', e => {
+      if (e.target.closest('.relic-star-val')) {
+        e.stopPropagation();
+        return;
+      }
+
       if (e.target.closest('#btn-toggle-relic-drawer')) {
         appState.relicDrawerOpen = !appState.relicDrawerOpen;
         renderRelicBar();
@@ -5492,6 +6198,85 @@
           renderStep1();
           renderStep2(true);
           renderStep3();
+        }
+      }
+    });
+
+    relicBarContainer.addEventListener('focusin', e => {
+      const inp = e.target.closest('.relic-star-input');
+      if (inp) inp.select();
+    });
+
+    relicBarContainer.addEventListener('input', e => {
+      const inp = e.target.closest('.relic-star-input');
+      if (!inp) return;
+      const relicId = inp.dataset.relicStarInput;
+      const meta = RELIC_MAP[relicId];
+      const st = appState.current.relics[relicId];
+      if (!meta || !st) return;
+
+      const digits = inp.value.replace(/[^0-9]/g, '');
+      if (digits === '') {
+        inp.value = '';
+        return;
+      }
+
+      const clamped = Math.min(meta.maxStar, Math.max(0, parseInt(digits, 10) || 0));
+      inp.value = String(clamped);
+      st.star = clamped;
+      saveCurrentState();
+
+      // 포커스를 유지하면서 카드 내부 상태·칩·계산 결과 즉시 반영
+      const card = inp.closest('.relic-card');
+      if (card) {
+        const minusBtn = card.querySelector('.relic-star-btn[data-delta="-1"]');
+        const plusBtn = card.querySelector('.relic-star-btn[data-delta="1"]');
+        const effectEl = card.querySelector('.relic-effect-text');
+        if (minusBtn) minusBtn.disabled = clamped <= 0;
+        if (plusBtn) plusBtn.disabled = clamped >= meta.maxStar;
+        if (effectEl) effectEl.textContent = meta.summaryFn(clamped);
+      }
+      const chipStar = relicBarContainer.querySelector(`.relic-chip[data-relic-chip="${relicId}"] .relic-chip-star`);
+      if (chipStar) chipStar.textContent = `⭐${clamped}`;
+
+      renderStep3();
+    });
+
+    relicBarContainer.addEventListener('focusout', e => {
+      const inp = e.target.closest('.relic-star-input');
+      if (!inp) return;
+      const relicId = inp.dataset.relicStarInput;
+      const meta = RELIC_MAP[relicId];
+      const st = appState.current.relics[relicId];
+      if (!meta || !st) return;
+
+      if (inp.value.trim() === '') {
+        st.star = 0;
+        saveCurrentState();
+      }
+      renderRelicBar();
+      renderStep3();
+    });
+
+    relicBarContainer.addEventListener('keydown', e => {
+      const inp = e.target.closest('.relic-star-input');
+      if (!inp) return;
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        inp.blur();
+      } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        const relicId = inp.dataset.relicStarInput;
+        const meta = RELIC_MAP[relicId];
+        const st = appState.current.relics[relicId];
+        if (!meta || !st) return;
+        const delta = e.key === 'ArrowUp' ? 1 : -1;
+        const next = Math.min(meta.maxStar, Math.max(0, st.star + delta));
+        if (next !== st.star) {
+          st.star = next;
+          inp.value = String(next);
+          saveCurrentState();
+          inp.dispatchEvent(new Event('input', { bubbles: true }));
         }
       }
     });
@@ -5549,12 +6334,13 @@
     function openResetModal(mode) {
       closeResetDropdown();
       appState.pendingResetMode = mode;
+      const activePreset = getActivePreset();
       if (mode === 'all') {
         modalTitleEl.textContent = '전체 초기화';
-        modalDescEl.textContent = '모든 탭(A·B·C·D)의 계산 대상 입력값과 저장된 현재 스탯·유물 설정을 전부 초기화할까요?';
+        modalDescEl.textContent = '모든 탭(A·B·C·D)의 계산 대상 입력값과 저장된 전체 프리셋(스탯·유물)을 전부 초기화할까요?';
       } else {
-        modalTitleEl.textContent = '현재 스탯 초기화';
-        modalDescEl.textContent = '저장된 모든 현재 스탯 수치와 장착 유물 설정을 초기화할까요?';
+        modalTitleEl.textContent = '현재 프리셋 초기화';
+        modalDescEl.textContent = `현재 선택된 [${activePreset.name}] 프리셋의 스탯 수치와 장착 유물 설정을 초기화할까요?`;
       }
       resetModal.classList.add('open');
     }
@@ -5577,8 +6363,17 @@
         resetTabInputs('C');
         resetTabInputs('D');
         appState.openAccordionUid = null;
+        const fresh = getDefaultPresetsBundle();
+        appState.presets = fresh.presets;
+        appState.activePresetId = fresh.activePresetId;
+        appState.current = fresh.presets[0].data;
+        appState.presetPanelMode = null;
+        appState.presetNameAccordionOpen = false;
+      } else {
+        const activePreset = getActivePreset();
+        activePreset.data = getDefaultCurrentState();
+        appState.current = activePreset.data;
       }
-      appState.current = getDefaultCurrentState();
       saveCurrentState();
       closeResetModal();
       renderAll(true);
@@ -5601,6 +6396,11 @@
         closeResetModal();
         closePatchNotesModal();
         closeResetDropdown();
+        if (appState.presetPanelMode) {
+          appState.presetPanelMode = null;
+          appState.presetNameAccordionOpen = false;
+          renderPresetBar();
+        }
       }
     });
 
