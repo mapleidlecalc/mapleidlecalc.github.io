@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>스탯 효율 간편 계산기 v1.5</title>
+  <title>메키 간편 계산기 v1.6</title>
   <!-- Pretendard 웹폰트 -->
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <style>
@@ -297,6 +297,47 @@
     .btn-danger-solid:hover {
       background-color: #991b1b;
       border-color: #991b1b;
+    }
+
+    .btn-accent-outline {
+      border-color: var(--accent-border);
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .btn-accent-outline:hover {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .dark .btn-accent-outline:hover {
+      background-color: #2563eb;
+      border-color: #3b82f6;
+      color: #ffffff;
+    }
+
+    .btn-accent-solid {
+      background-color: #1d4ed8;
+      border-color: #1d4ed8;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .btn-accent-solid:hover {
+      background-color: #1e40af;
+      border-color: #1e40af;
+    }
+
+    .dark .btn-accent-solid {
+      background-color: #2563eb;
+      border-color: #3b82f6;
+    }
+
+    .dark .btn-accent-solid:hover {
+      background-color: #1d4ed8;
+      border-color: #2563eb;
     }
 
     /* 헤더 초기화 드롭다운 */
@@ -625,6 +666,60 @@
       font-size: 14px;
       font-weight: 500;
       color: var(--text-secondary);
+    }
+
+    /* Step 2 전체 접기/펴기 */
+    .step2-body {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .step2-body.collapsed {
+      display: none;
+    }
+
+    .card.step2-collapsed {
+      padding-top: 15px;
+      padding-bottom: 15px;
+      gap: 0;
+    }
+
+    .step2-summary-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      background-color: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent-text);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .step2-toggle-btn svg {
+      width: 14px;
+      height: 14px;
+      transition: transform 0.2s ease;
+    }
+
+    .step2-toggle-btn.collapsed svg {
+      transform: rotate(180deg);
+    }
+
+    /* Step 3 공유 버튼 바 */
+    .share-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn-copy-success {
+      background-color: var(--gain-bg) !important;
+      border-color: var(--gain-border) !important;
+      color: var(--gain-text) !important;
     }
 
     /* =========================================================================
@@ -2355,8 +2450,19 @@
       word-break: break-all;
     }
 
+    .formula-sublist {
+      list-style: circle;
+      padding-left: 18px;
+      margin-top: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      color: var(--text-secondary);
+      font-size: 13.5px;
+    }
+
     /* =========================================================================
-       9. 커스텀 초기화 확인 모달 & 패치노트 모달
+       9. 커스텀 초기화 확인 모달 & 패치노트 모달 & 이미지 공유 모달
     ========================================================================= */
     .modal-backdrop {
       position: fixed;
@@ -2389,6 +2495,52 @@
     .modal-box.modal-lg {
       max-width: 520px;
       max-height: 82vh;
+    }
+
+    .modal-box.modal-share {
+      max-width: 600px;
+      max-height: 90vh;
+    }
+
+    .share-preview-wrap {
+      overflow-y: auto;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-main);
+      background-color: var(--bg-sub);
+      padding: 10px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .share-preview-img {
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+      display: block;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .share-modal-note {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .share-modal-status {
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background-color: var(--gain-bg);
+      border: 1px solid var(--gain-border);
+      color: var(--gain-text);
+    }
+
+    .share-modal-status.warn {
+      background-color: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
     }
 
     .modal-header-row {
@@ -2485,9 +2637,9 @@
         </div>
         <div>
           <div class="brand-title-row">
-            <h1 class="brand-title">스탯 효율 간편 계산기</h1>
-            <button id="btn-patch-notes" type="button" class="version-badge" title="패치노트 보기" aria-label="버전 v1.5 패치노트 보기">
-              v1.5 · 패치노트
+            <h1 class="brand-title">메키 간편 계산기</h1>
+            <button id="btn-patch-notes" type="button" class="version-badge" title="패치노트 보기" aria-label="버전 v1.6 패치노트 보기">
+              v1.6 · 패치노트
             </button>
           </div>
           <p class="brand-sub">메이플키우기 스탯 자동 인식 · DPS 효율 · 비교 · 교체 · 환산</p>
@@ -2581,17 +2733,27 @@
     </section>
 
     <!-- Step 2: 필수 현재 스탯 입력 -->
-    <section class="card">
+    <section id="step2-card" class="card">
       <div class="card-header">
         <div class="card-title-wrap">
           <span class="step-badge">2</span>
           <h2 class="card-title">현재 스탯 입력</h2>
         </div>
-        <span class="card-subtitle">프리셋별 자동 저장 · 탭 간 연동</span>
+        <div class="card-header-right">
+          <span id="step2-header-summary" class="card-subtitle">프리셋별 자동 저장 · 탭 간 연동</span>
+          <button id="btn-toggle-step2" type="button" class="btn btn-sm step2-toggle-btn" aria-expanded="true">
+            <span id="step2-toggle-label">접기</span>
+            <svg fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
+            </svg>
+          </button>
+        </div>
       </div>
-      <div id="preset-bar-container"></div>
-      <div id="step2-container"></div>
-      <div id="relic-bar-container"></div>
+      <div id="step2-body" class="step2-body">
+        <div id="preset-bar-container"></div>
+        <div id="step2-container"></div>
+        <div id="relic-bar-container"></div>
+      </div>
     </section>
 
     <!-- Step 3: 실시간 계산 결과 -->
@@ -2600,6 +2762,10 @@
         <div class="card-title-wrap">
           <span class="step-badge">3</span>
           <h2 class="card-title">계산 결과</h2>
+        </div>
+        <div id="step3-share-actions" class="share-actions hidden">
+          <button id="btn-share-text" type="button" class="btn btn-sm" title="결과 요약 텍스트 복사">📋 텍스트 복사</button>
+          <button id="btn-share-image" type="button" class="btn btn-sm btn-accent-outline" title="공유용 결과 이미지 생성">📷 이미지 공유</button>
         </div>
       </div>
       <div id="step3-container"></div>
@@ -2632,6 +2798,28 @@
     </div>
   </div>
 
+  <!-- 결과 이미지 공유 모달 -->
+  <div id="share-image-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="share-modal-title">
+    <div class="modal-box modal-share">
+      <div class="modal-header-row">
+        <h3 id="share-modal-title" class="modal-title">결과 이미지 공유</h3>
+        <button id="btn-share-close-x" type="button" class="btn btn-sm" aria-label="닫기">✕</button>
+      </div>
+      <div class="share-preview-wrap">
+        <img id="share-preview-img" class="share-preview-img" alt="계산 결과 요약 이미지" />
+      </div>
+      <div id="share-modal-status" class="share-modal-status hidden"></div>
+      <p class="share-modal-note">
+        프리셋명 · 장착 유물 · 비교/교체 대상 · 핵심 결과만 깔끔하게 정리된 고해상도 이미지입니다. (모바일에서는 이미지를 길게 눌러 저장할 수도 있습니다.)
+      </p>
+      <div class="modal-actions" style="flex-wrap: wrap;">
+        <button id="btn-share-copy-img" type="button" class="btn btn-accent-solid">📋 이미지 복사</button>
+        <button id="btn-share-download-img" type="button" class="btn">💾 PNG 저장</button>
+        <button id="btn-share-close" type="button" class="btn">닫기</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 패치노트 모달 -->
   <div id="patch-notes-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="patch-modal-title">
     <div class="modal-box modal-lg">
@@ -2642,8 +2830,18 @@
       <div class="patch-list">
         <div class="patch-entry">
           <div class="patch-entry-head">
-            <span class="patch-ver">v1.5</span>
+            <span class="patch-ver">v1.6</span>
             <span class="patch-tag">최신</span>
+          </div>
+          <ul class="patch-items">
+            <li><strong>Step 2 전체 접기/펴기 추가:</strong> 현재 스탯 입력이 끝난 뒤 ②번 영역을 한 줄(프리셋명·장착 유물 요약)로 접어두고 ①번과 ③번만 보며 빠르게 비교·캡처할 수 있습니다.</li>
+            <li><strong>원버튼 결과 공유(텍스트 복사 · 고해상도 이미지 공유):</strong> Step 3 우측 버튼으로 프리셋명·장착 유물·비교/교체 대상·핵심 결과만 깔끔하게 정리된 텍스트 또는 공유용 PNG 이미지를 바로 복사·저장할 수 있습니다.</li>
+            <li><strong>계산 과정 육각 수정 목걸이 중복 제거:</strong> 0중첩·3중첩 결과가 달라지는 <code>데미지 %</code> 항목만 중첩별로 병기하고, 나머지 공통 스탯 식은 1회만 출력하도록 간결화했습니다.</li>
+          </ul>
+        </div>
+        <div class="patch-entry">
+          <div class="patch-entry-head">
+            <span class="patch-ver">v1.5</span>
           </div>
           <ul class="patch-items">
             <li><strong>간편 프리셋 관리 기능 추가:</strong> Step 2 상단에서 컨텐츠별 프리셋을 원클릭 전환·추가(최대 6개)·복사·삭제할 수 있으며, 모든 스탯과 장착 유물이 프리셋별로 자동 저장됩니다.</li>
@@ -3035,6 +3233,7 @@
       activeTab: 'A',
       openAccordionUid: null,
       formulaOpen: false,
+      step2Collapsed: false,
       relicDrawerOpen: false,
       presetPanelMode: null, // null | 'rename' | 'copy'
       presetNameAccordionOpen: false,
@@ -4990,6 +5189,7 @@
     function renderPresetBar() {
       const container = document.getElementById('preset-bar-container');
       if (!container) return;
+      updateStep2CollapseUI();
 
       const activePreset = getActivePreset();
       const canAdd = appState.presets.length < MAX_PRESETS;
@@ -5132,6 +5332,7 @@
     function renderRelicBar() {
       const container = document.getElementById('relic-bar-container');
       if (!container) return;
+      updateStep2CollapseUI();
 
       const activeRows = getActiveRowsForCurrentTab();
       const activeRelicIds = getActiveRelicIds(activeRows);
@@ -5339,9 +5540,58 @@
       container.innerHTML = html;
     }
 
+    function updateStep2CollapseUI() {
+      const card = document.getElementById('step2-card');
+      const body = document.getElementById('step2-body');
+      const btn = document.getElementById('btn-toggle-step2');
+      const label = document.getElementById('step2-toggle-label');
+      const summary = document.getElementById('step2-header-summary');
+      if (!card || !body || !btn || !label || !summary) return;
+
+      const isCollapsed = appState.step2Collapsed;
+      card.classList.toggle('step2-collapsed', isCollapsed);
+      body.classList.toggle('collapsed', isCollapsed);
+      btn.classList.toggle('collapsed', isCollapsed);
+      btn.setAttribute('aria-expanded', String(!isCollapsed));
+      label.textContent = isCollapsed ? '펼치기' : '접기';
+
+      if (isCollapsed) {
+        const activePreset = getActivePreset();
+        const eqCount = RELICS.filter(r => appState.current.relics[r.id] && appState.current.relics[r.id].equipped).length;
+        const relicTxt = eqCount > 0 ? `유물 ${eqCount}개 적용` : '유물 미설정';
+        summary.className = 'step2-summary-pill';
+        summary.textContent = `${activePreset.name} · ${relicTxt}`;
+      } else {
+        summary.className = 'card-subtitle';
+        summary.textContent = '프리셋별 자동 저장 · 탭 간 연동';
+      }
+    }
+
     /* =========================================================================
        10. Step 3 렌더링 (탭 A / B / C / D · 육각 목걸이 0~3중첩 범위 지원)
+           & 공유 데이터 생성 (텍스트 복사 / 고해상도 PNG Canvas)
     ========================================================================= */
+    let lastShareData = null;
+
+    function getEquippedRelicsSummaryText() {
+      const relState = appState.current.relics || getDefaultRelicsState();
+      const equipped = RELICS.filter(r => relState[r.id] && relState[r.id].equipped);
+      if (equipped.length === 0) return '없음';
+      return equipped.map(r => `${r.shortName} ⭐${relState[r.id].star}`).join(' · ');
+    }
+
+    function formatValidRowLabels(rows) {
+      return rows
+        .filter(r => r && r.statId && STAT_MAP[r.statId] && parseNum(r.value) > 0)
+        .map(r => formatStatWithVal(r.statId, parseNum(r.value)));
+    }
+
+    function updateShareActionsVisibility() {
+      const wrap = document.getElementById('step3-share-actions');
+      if (!wrap) return;
+      wrap.classList.toggle('hidden', !lastShareData);
+    }
+
     function getRateColorClass(ratePct) {
       if (ratePct > 1e-12) return 'text-gain';
       if (ratePct < -1e-12) return 'text-loss';
@@ -5366,18 +5616,104 @@
       return '';
     }
 
+    function getRateColorTypeRange(r0, r3) {
+      if (r0 > 1e-12 && r3 > 1e-12) return 'gain';
+      if (r0 < -1e-12 && r3 < -1e-12) return 'loss';
+      return 'neutral';
+    }
+
     function renderStatusBox(res) {
       return `<div class="status-box ${res.status === 'error' ? 'error' : ''}">${res.message}</div>`;
     }
 
+    /**
+     * 육각 수정 목걸이 0중첩/3중첩 식 병합:
+     * 달라지는 데미지 % 줄만 0/3중첩 하위 목록으로 병기하고 나머지 공통 스탯은 1회만 출력
+     */
+    function mergePairSteps(pair) {
+      if (pair.r0.status !== 'ok') return [];
+      if (!pair.isRange) return [...pair.r0.steps];
+
+      const s0List = pair.r0.steps || [];
+      const s3List = pair.r3.steps || [];
+      const merged = [];
+      const maxLen = Math.max(s0List.length, s3List.length);
+      const dmgPattern = /^(데미지 % \[육각 수정 목걸이 ⭐\d+) · ([^\]]+)\]: (.*)$/;
+
+      for (let i = 0; i < maxLen; i++) {
+        const a = s0List[i];
+        const b = s3List[i];
+        if (a === b) {
+          if (a) merged.push(a);
+          continue;
+        }
+        if (a && b) {
+          const m0 = dmgPattern.exec(a);
+          const m3 = dmgPattern.exec(b);
+          if (m0 && m3) {
+            merged.push(
+              `${m0[1]}]:<ul class="formula-sublist"><li>${m0[2]}: ${m0[3]}</li><li>${m3[2]}: ${m3[3]}</li></ul>`
+            );
+            continue;
+          }
+        }
+        if (a) merged.push(`0중첩 · ${a}`);
+        if (b) merged.push(`3중첩 · ${b}`);
+      }
+      return merged;
+    }
+
     function pushPairFormula(formulaSections, baseTitle, pair) {
       if (pair.r0.status !== 'ok') return;
-      if (pair.isRange) {
-        formulaSections.push({ title: `${baseTitle ? baseTitle + ' · ' : ''}육각 목걸이 0중첩`, steps: pair.r0.steps });
-        formulaSections.push({ title: `${baseTitle ? baseTitle + ' · ' : ''}육각 목걸이 3중첩`, steps: pair.r3.steps });
+      formulaSections.push({ title: baseTitle, steps: mergePairSteps(pair) });
+    }
+
+    function summarizeComparisonBlock(title, pairA, pairB) {
+      if (pairA.r0.status !== 'ok' || pairB.r0.status !== 'ok') return null;
+
+      const a0 = pairA.r0, a3 = pairA.r3;
+      const b0 = pairB.r0, b3 = pairB.r3;
+      const adv0 = ((a0.mult / b0.mult) - 1) * 100;
+      const adv3 = ((a3.mult / b3.mult) - 1) * 100;
+      const hasRange = pairA.isRange || pairB.isRange;
+
+      let winnerType = 'tie';
+      let winnerText = '두 옵션의 최종 DPS 효율이 동일합니다.';
+
+      if (Math.abs(adv0) < 1e-9 && Math.abs(adv3) < 1e-9) {
+        winnerType = 'tie';
+      } else if (adv0 >= -1e-9 && adv3 >= -1e-9) {
+        winnerType = 'a';
+        const diffStr = formatPercentRange(Math.min(adv0, adv3), Math.max(adv0, adv3));
+        winnerText = `옵션 A가 옵션 B 대비 최종 딜 ${diffStr} 높음${hasRange ? ' (목걸이 0~3중첩)' : ''}`;
+      } else if (adv0 <= 1e-9 && adv3 <= 1e-9) {
+        winnerType = 'b';
+        const bAdv0 = ((b0.mult / a0.mult) - 1) * 100;
+        const bAdv3 = ((b3.mult / a3.mult) - 1) * 100;
+        const diffStr = formatPercentRange(Math.min(bAdv0, bAdv3), Math.max(bAdv0, bAdv3));
+        winnerText = `옵션 B가 옵션 A 대비 최종 딜 ${diffStr} 높음${hasRange ? ' (목걸이 0~3중첩)' : ''}`;
       } else {
-        formulaSections.push({ title: baseTitle, steps: pair.r0.steps });
+        const s0 = adv0 > 0
+          ? `0중첩: 옵션 A ${formatPercent(adv0)} 우세`
+          : `0중첩: 옵션 B ${formatPercent(((b0.mult / a0.mult) - 1) * 100)} 우세`;
+        const s3 = adv3 > 0
+          ? `3중첩: 옵션 A ${formatPercent(adv3)} 우세`
+          : `3중첩: 옵션 B ${formatPercent(((b3.mult / a3.mult) - 1) * 100)} 우세`;
+        winnerType = 'tie';
+        winnerText = `육각 수정 목걸이 중첩 수에 따라 우위 변동 (${s0} / ${s3})`;
       }
+
+      return {
+        title: title || '',
+        rateA: formatPercentRange(a0.ratePct, a3.ratePct),
+        subA: pairA.isRange ? '목걸이 0~3중첩' : '',
+        colorA: getRateColorTypeRange(a0.ratePct, a3.ratePct),
+        rateB: formatPercentRange(b0.ratePct, b3.ratePct),
+        subB: pairB.isRange ? '목걸이 0~3중첩' : '',
+        colorB: getRateColorTypeRange(b0.ratePct, b3.ratePct),
+        winnerType,
+        winnerText,
+      };
     }
 
     function renderComparisonBlock(title, pairA, pairB) {
@@ -5442,6 +5778,9 @@
       const activeRows = getActiveRowsForCurrentTab();
       const effectiveCurrent = getEffectiveCurrentState();
       const onePctRefHTML = renderOnePctRefBoxHTML(activeRows);
+      const activePresetName = getActivePreset().name;
+      const relicSummary = getEquippedRelicsSummaryText();
+      lastShareData = null;
 
       /* -----------------------------------------------------------------------
          탭 A: 병렬 효율 계산 + 내림차순 순위 정렬
@@ -5453,6 +5792,7 @@
 
         if (validRows.length === 0) {
           container.innerHTML = renderStatusBox({ status: 'empty', message: '계산할 스탯을 선택하고 수치를 입력해 주세요.' }) + onePctRefHTML;
+          updateShareActionsVisibility();
           return;
         }
 
@@ -5477,6 +5817,7 @@
         if (calculated.length === 0) {
           const firstErr = pending[0].res;
           container.innerHTML = renderStatusBox(firstErr) + onePctRefHTML + renderWarningsHTML(allWarnings);
+          updateShareActionsVisibility();
           return;
         }
 
@@ -5519,6 +5860,20 @@
             pushPairFormula(formulaSections, `${idx + 1}위 · ${item.labelWithVal}`, item.pair);
           });
         }
+
+        lastShareData = {
+          tab: 'A',
+          tabTitle: '스탯 효율 계산',
+          presetName: activePresetName,
+          relicSummary,
+          aItems: calculated.map(item => ({
+            label: item.labelWithVal,
+            rateText: formatPercentRange(item.pair.r0.ratePct, item.pair.r3.ratePct),
+            sub: item.pair.isRange ? '목걸이 0~3중첩' : '',
+            colorType: getRateColorTypeRange(item.pair.r0.ratePct, item.pair.r3.ratePct),
+          })),
+        };
+        updateShareActionsVisibility();
 
         const pendingHTML = pending.length > 0 ? `
           <div class="pending-box">
@@ -5569,6 +5924,23 @@
                            (normA.r0.status === 'ok' && normB.r0.status === 'ok');
           const relicNoticesHTML = hasAnyOk ? renderRelicNoticesHTML(activeIds, effectiveCurrent) : '';
 
+          const bBlocks = [
+            summarizeComparisonBlock('보스 몬스터 기준 비교', bossA, bossB),
+            summarizeComparisonBlock('일반 몬스터 기준 비교', normA, normB),
+          ].filter(Boolean);
+          if (bBlocks.length > 0) {
+            lastShareData = {
+              tab: 'B',
+              tabTitle: '스탯 비교',
+              presetName: activePresetName,
+              relicSummary,
+              bOptA: formatValidRowLabels(appState.tabB.optionA),
+              bOptB: formatValidRowLabels(appState.tabB.optionB),
+              bBlocks,
+            };
+          }
+          updateShareActionsVisibility();
+
           const formulaSections = [];
           pushPairFormula(formulaSections, '보스 기준 - 옵션 A', bossA);
           pushPairFormula(formulaSections, '보스 기준 - 옵션 B', bossB);
@@ -5593,6 +5965,21 @@
           const relicNoticesHTML = (pairA.r0.status === 'ok' && pairB.r0.status === 'ok')
             ? renderRelicNoticesHTML(activeIds, effectiveCurrent)
             : '';
+
+          const blk = summarizeComparisonBlock('', pairA, pairB);
+          if (blk) {
+            lastShareData = {
+              tab: 'B',
+              tabTitle: '스탯 비교',
+              presetName: activePresetName,
+              relicSummary,
+              bOptA: formatValidRowLabels(appState.tabB.optionA),
+              bOptB: formatValidRowLabels(appState.tabB.optionB),
+              bBlocks: [blk],
+            };
+          }
+          updateShareActionsVisibility();
+
           const formulaSections = [];
           pushPairFormula(formulaSections, '옵션 A 계산 과정', pairA);
           pushPairFormula(formulaSections, '옵션 B 계산 과정', pairB);
@@ -5630,8 +6017,39 @@
 
           if (pairBoss.r0.status !== 'ok' && pairNorm.r0.status !== 'ok') {
             container.innerHTML = renderStatusBox(pairBoss.r0) + ratioRefHTML + onePctRefHTML + renderWarningsHTML(allWarnings);
+            updateShareActionsVisibility();
             return;
           }
+
+          const cResults = [];
+          if (pairBoss.r0.status === 'ok') {
+            cResults.push({
+              label: '보스 몬스터 기준 결과',
+              rateText: formatPercentRange(pairBoss.r0.ratePct, pairBoss.r3.ratePct),
+              sub: pairBoss.isRange ? '목걸이 0~3중첩' : '',
+              colorType: getRateColorTypeRange(pairBoss.r0.ratePct, pairBoss.r3.ratePct),
+            });
+          }
+          if (pairNorm.r0.status === 'ok') {
+            cResults.push({
+              label: '일반 몬스터 기준 결과',
+              rateText: formatPercentRange(pairNorm.r0.ratePct, pairNorm.r3.ratePct),
+              sub: pairNorm.isRange ? '목걸이 0~3중첩' : '',
+              colorType: getRateColorTypeRange(pairNorm.r0.ratePct, pairNorm.r3.ratePct),
+            });
+          }
+          if (cResults.length > 0) {
+            lastShareData = {
+              tab: 'C',
+              tabTitle: '스탯 교체',
+              presetName: activePresetName,
+              relicSummary,
+              cRemoved: formatValidRowLabels(appState.tabC.removed),
+              cAdded: formatValidRowLabels(appState.tabC.added),
+              cResults,
+            };
+          }
+          updateShareActionsVisibility();
 
           const relicNoticesHTML = renderRelicNoticesHTML(activeIds, effectiveCurrent);
           const formulaSections = [];
@@ -5668,8 +6086,26 @@
           const allWarnings = [...new Set([...(pair.r0.notices || []), ...warnings])];
           if (pair.r0.status !== 'ok') {
             container.innerHTML = renderStatusBox(pair.r0) + ratioRefHTML + onePctRefHTML + renderWarningsHTML(allWarnings);
+            updateShareActionsVisibility();
             return;
           }
+
+          lastShareData = {
+            tab: 'C',
+            tabTitle: '스탯 교체',
+            presetName: activePresetName,
+            relicSummary,
+            cRemoved: formatValidRowLabels(appState.tabC.removed),
+            cAdded: formatValidRowLabels(appState.tabC.added),
+            cResults: [{
+              label: '교체 후 최종 DPS 변동',
+              rateText: formatPercentRange(pair.r0.ratePct, pair.r3.ratePct),
+              sub: pair.isRange ? '육각 수정 목걸이 0중첩 ~ 3중첩 기준' : '',
+              colorType: getRateColorTypeRange(pair.r0.ratePct, pair.r3.ratePct),
+            }],
+          };
+          updateShareActionsVisibility();
+
           const relicNoticesHTML = renderRelicNoticesHTML(activeIds, effectiveCurrent);
           const formulaSections = [];
           pushPairFormula(formulaSections, '', pair);
@@ -5707,11 +6143,13 @@
 
       if (validBases.length === 0) {
         container.innerHTML = renderStatusBox({ status: 'empty', message: '기준 스탯을 선택하고 수치를 입력해 주세요.' }) + onePctRefHTML;
+        updateShareActionsVisibility();
         return;
       }
 
       if (validTargets.length === 0) {
         container.innerHTML = renderStatusBox({ status: 'empty', message: '우측에서 환산 대상 스탯을 선택해 주세요.' }) + onePctRefHTML;
+        updateShareActionsVisibility();
         return;
       }
 
@@ -5719,6 +6157,7 @@
       const groupHTMLs = [];
       const formulaSections = [];
       const scenarioNotices = [];
+      const shareDGroups = [];
 
       for (const baseRow of validBases) {
         const baseVal = parseNum(baseRow.value);
@@ -5741,9 +6180,8 @@
         const rate0 = basePair.r0.mult - 1;
         const rate3 = basePair.r3.mult - 1;
         const rowsHTML = [];
-        const convSteps = basePair.isRange
-          ? [...basePair.r0.steps, ...basePair.r3.steps]
-          : [...basePair.r0.steps];
+        const shareRows = [];
+        const convSteps = mergePairSteps(basePair);
 
         for (const tId of validTargets) {
           const useNeckRange = neckEq && (baseRow.statId === 'dmg' || tId === 'dmg');
@@ -5767,6 +6205,12 @@
                 ${diffRange ? `<span class="hero-sub">목걸이 0~3중첩</span>` : ''}
               </div>
             `);
+            shareRows.push({
+              eqLeft: baseLabel,
+              eqRight: targetText,
+              isUnavail: false,
+              sub: diffRange ? '목걸이 0~3중첩' : '',
+            });
             convSteps.push(`환산 → ${targetText} (최종 DPS ${formatPercentRange(basePair.r0.ratePct, basePair.r3.ratePct)} 동일)`);
           } else if (conv0.status === 'missing' || conv3.status === 'missing') {
             const miss = conv0.status === 'missing' ? conv0 : conv3;
@@ -5785,6 +6229,12 @@
                 <div class="convert-unavail-msg tabular-nums">${okPart}</div>
               </div>
             `);
+            shareRows.push({
+              eqLeft: `${baseLabel} → ${conv0.label}`,
+              eqRight: okPart,
+              isUnavail: true,
+              sub: '',
+            });
           } else {
             rowsHTML.push(`
               <div class="convert-card unavail">
@@ -5792,7 +6242,21 @@
                 <div class="convert-unavail-msg">${conv0.reason}</div>
               </div>
             `);
+            shareRows.push({
+              eqLeft: `${baseLabel} → ${conv0.label}`,
+              eqRight: conv0.reason,
+              isUnavail: true,
+              sub: '',
+            });
           }
+        }
+
+        if (shareRows.length > 0) {
+          shareDGroups.push({
+            baseLabel,
+            dpsText: `${formatPercentRange(basePair.r0.ratePct, basePair.r3.ratePct)}${basePair.isRange ? ' (0~3중첩)' : ''}`,
+            rows: shareRows,
+          });
         }
 
         formulaSections.push({ title: `${baseLabel} 기준 환산`, steps: convSteps });
@@ -5810,6 +6274,17 @@
         `);
       }
 
+      if (shareDGroups.length > 0) {
+        lastShareData = {
+          tab: 'D',
+          tabTitle: '스탯 환산',
+          presetName: activePresetName,
+          relicSummary,
+          dGroups: shareDGroups,
+        };
+      }
+      updateShareActionsVisibility();
+
       const allWarnings = [...new Set([...scenarioNotices, ...warnings])];
       const relicNoticesHTML = renderRelicNoticesHTML(activeIds, effectiveCurrent);
 
@@ -5822,6 +6297,718 @@
         ${onePctRefHTML}
         ${renderFormulaAccordionHTML(formulaSections)}
       `;
+    }
+
+    /* =========================================================================
+       10-2. 원버튼 공유 (텍스트 요약 포맷터 & 고해상도 PNG Canvas 렌더러)
+    ========================================================================= */
+    function buildShareText(data) {
+      if (!data) return '';
+      const lines = [
+        `[${data.tabTitle}] 프리셋: ${data.presetName}`,
+        `장착 유물: ${data.relicSummary}`,
+        '',
+      ];
+
+      if (data.tab === 'A') {
+        if (data.aItems.length === 1) {
+          const it = data.aItems[0];
+          lines.push(`대상 스탯: ${it.label}`);
+          lines.push(`▶ 최종 DPS 상승률: ${it.rateText}${it.sub ? ` (${it.sub})` : ''}`);
+        } else {
+          lines.push('[효율 순위]');
+          data.aItems.forEach((it, idx) => {
+            lines.push(`${idx + 1}위. ${it.label} → ${it.rateText}${it.sub ? ` (${it.sub})` : ''}`);
+          });
+        }
+      } else if (data.tab === 'B') {
+        lines.push(`옵션 A: ${data.bOptA.length ? data.bOptA.join(' + ') : '없음'}`);
+        lines.push(`옵션 B: ${data.bOptB.length ? data.bOptB.join(' + ') : '없음'}`);
+        data.bBlocks.forEach(blk => {
+          lines.push('');
+          if (blk.title) lines.push(`[${blk.title}]`);
+          lines.push(`옵션 A: ${blk.rateA}${blk.subA ? ` (${blk.subA})` : ''}  vs  옵션 B: ${blk.rateB}${blk.subB ? ` (${blk.subB})` : ''}`);
+          lines.push(`▶ ${blk.winnerText}`);
+        });
+      } else if (data.tab === 'C') {
+        lines.push(`➖ 빠질 스탯: ${data.cRemoved.length ? data.cRemoved.join(' + ') : '없음'}`);
+        lines.push(`➕ 추가될 스탯: ${data.cAdded.length ? data.cAdded.join(' + ') : '없음'}`);
+        lines.push('');
+        data.cResults.forEach(res => {
+          lines.push(`▶ ${res.label}: ${res.rateText}${res.sub ? ` (${res.sub})` : ''}`);
+        });
+      } else if (data.tab === 'D') {
+        data.dGroups.forEach((grp, gIdx) => {
+          if (gIdx > 0) lines.push('');
+          lines.push(`[${grp.baseLabel} · 최종 DPS ${grp.dpsText}]`);
+          grp.rows.forEach(r => {
+            if (r.isUnavail) {
+              lines.push(`• ${r.eqLeft}: ${r.eqRight}`);
+            } else {
+              lines.push(`• ${r.eqLeft} = ${r.eqRight}${r.sub ? ` (${r.sub})` : ''}`);
+            }
+          });
+        });
+      }
+
+      return lines.join('\n');
+    }
+
+    function drawRoundedRect(ctx, x, y, w, h, r) {
+      const radius = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.arcTo(x + w, y, x + w, y + h, radius);
+      ctx.arcTo(x + w, y + h, x, y + h, radius);
+      ctx.arcTo(x, y + h, x, y, radius);
+      ctx.arcTo(x, y, x + w, y, radius);
+      ctx.closePath();
+    }
+
+    function wrapCanvasLines(ctx, text, maxWidth) {
+      const rawLines = String(text || '').split('\n');
+      const result = [];
+      for (const raw of rawLines) {
+        if (!raw) { result.push(''); continue; }
+        const words = raw.split(' ');
+        let line = '';
+        for (const word of words) {
+          const test = line ? `${line} ${word}` : word;
+          if (ctx.measureText(test).width <= maxWidth) {
+            line = test;
+          } else {
+            if (line) result.push(line);
+            if (ctx.measureText(word).width <= maxWidth) {
+              line = word;
+            } else {
+              let chunk = '';
+              for (const ch of word) {
+                if (ctx.measureText(chunk + ch).width > maxWidth && chunk) {
+                  result.push(chunk);
+                  chunk = ch;
+                } else {
+                  chunk += ch;
+                }
+              }
+              line = chunk;
+            }
+          }
+        }
+        if (line) result.push(line);
+      }
+      return result.length ? result : [''];
+    }
+
+    function getSharePalette() {
+      const isDark = document.documentElement.classList.contains('dark');
+      if (isDark) {
+        return {
+          outerBg: '#0b1120',
+          cardBg: '#141d2e',
+          subBg: '#0f172a',
+          border: '#3b4b63',
+          subtle: '#263348',
+          text: '#ffffff',
+          textSub: '#cbd5e1',
+          textMuted: '#94a3b8',
+          accent: '#60a5fa',
+          accentBg: '#172554',
+          accentBorder: '#3b82f6',
+          accentText: '#bfdbfe',
+          gain: '#4ade80',
+          gainBg: 'rgba(22, 163, 74, 0.22)',
+          gainBorder: '#22c55e',
+          loss: '#f87171',
+          lossBg: 'rgba(220, 38, 38, 0.22)',
+          lossBorder: '#ef4444',
+          badgeFirstBg: '#22c55e',
+          badgeFirstText: '#052e16',
+        };
+      }
+      return {
+        outerBg: '#e2e8f0',
+        cardBg: '#ffffff',
+        subBg: '#f8fafc',
+        border: '#cbd5e1',
+        subtle: '#e2e8f0',
+        text: '#0f172a',
+        textSub: '#334155',
+        textMuted: '#64748b',
+        accent: '#1d4ed8',
+        accentBg: '#eff6ff',
+        accentBorder: '#93c5fd',
+        accentText: '#1e3a8a',
+        gain: '#15803d',
+        gainBg: '#dcfce7',
+        gainBorder: '#86efac',
+        loss: '#b91c1c',
+        lossBg: '#fee2e2',
+        lossBorder: '#fca5a5',
+        badgeFirstBg: '#15803d',
+        badgeFirstText: '#ffffff',
+      };
+    }
+
+    /**
+     * 공유용 요약 카드 Canvas 생성 (2x 고해상도 · 2-pass 자동 높이 산출)
+     */
+    function renderShareCanvas(data) {
+      const W = 680;
+      const dpr = 2;
+      const padOuter = 18;
+      const cardX = padOuter;
+      const cardW = W - padOuter * 2;
+      const innerX = cardX + 24;
+      const innerW = cardW - 48;
+      const fontStack = '"Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif';
+      const P = getSharePalette();
+
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+
+      function setFont(weight, size) {
+        ctx.font = `${weight} ${size}px ${fontStack}`;
+      }
+
+      function rateColor(type) {
+        if (type === 'gain') return P.gain;
+        if (type === 'loss') return P.loss;
+        return P.text;
+      }
+
+      function boxStyle(type) {
+        if (type === 'gain') return { bg: P.gainBg, border: P.gainBorder };
+        if (type === 'loss') return { bg: P.lossBg, border: P.lossBorder };
+        return { bg: P.subBg, border: P.border };
+      }
+
+      // 레이아웃 측정 및 그리기 공용 함수 (draw === false 일 때 총 높이만 계산)
+      function layoutAndDraw(draw) {
+        let y = padOuter;
+
+        if (draw) {
+          ctx.fillStyle = P.outerBg;
+          ctx.fillRect(0, 0, W, canvas._logicalHeight);
+
+          drawRoundedRect(ctx, cardX, padOuter, cardW, canvas._logicalHeight - padOuter * 2, 18);
+          ctx.fillStyle = P.cardBg;
+          ctx.fill();
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = P.border;
+          ctx.stroke();
+
+          // 상단 메이플 오렌지 액센트 바
+          ctx.save();
+          drawRoundedRect(ctx, cardX, padOuter, cardW, canvas._logicalHeight - padOuter * 2, 18);
+          ctx.clip();
+          const grad = ctx.createLinearGradient(cardX, 0, cardX + cardW, 0);
+          grad.addColorStop(0, '#f97316');
+          grad.addColorStop(0.5, '#ea580c');
+          grad.addColorStop(1, '#f59e0b');
+          ctx.fillStyle = grad;
+          ctx.fillRect(cardX, padOuter, cardW, 5);
+          ctx.restore();
+        }
+
+        y += 26;
+
+        // 1) 상단 헤더: 탭 배지 + 프리셋명
+        setFont(800, 14);
+        const tabLabel = `${data.tab}. ${data.tabTitle}`;
+        const tabPillW = ctx.measureText(tabLabel).width + 24;
+        if (draw) {
+          drawRoundedRect(ctx, innerX, y, tabPillW, 28, 999);
+          ctx.fillStyle = P.accentBg;
+          ctx.fill();
+          ctx.lineWidth = 1.2;
+          ctx.strokeStyle = P.accentBorder;
+          ctx.stroke();
+          ctx.fillStyle = P.accent;
+          ctx.textBaseline = 'middle';
+          ctx.textAlign = 'left';
+          ctx.fillText(tabLabel, innerX + 12, y + 14.5);
+        }
+
+        setFont(700, 15);
+        const presetLabel = `프리셋: ${data.presetName}`;
+        if (draw) {
+          ctx.fillStyle = P.text;
+          ctx.textBaseline = 'middle';
+          ctx.textAlign = 'right';
+          ctx.fillText(presetLabel, innerX + innerW, y + 14.5);
+        }
+        y += 40;
+
+        // 2) 장착 유물 요약 바
+        setFont(600, 13.5);
+        const relicPrefix = '장착 유물: ';
+        const relicLines = wrapCanvasLines(ctx, relicPrefix + data.relicSummary, innerW - 28);
+        const relicBoxH = relicLines.length * 20 + 18;
+        if (draw) {
+          drawRoundedRect(ctx, innerX, y, innerW, relicBoxH, 11);
+          ctx.fillStyle = P.subBg;
+          ctx.fill();
+          ctx.lineWidth = 1;
+          ctx.strokeStyle = P.subtle;
+          ctx.stroke();
+          ctx.fillStyle = P.textSub;
+          ctx.textBaseline = 'top';
+          ctx.textAlign = 'left';
+          relicLines.forEach((ln, idx) => {
+            ctx.fillText(ln, innerX + 14, y + 10 + idx * 20);
+          });
+        }
+        y += relicBoxH + 16;
+
+        // 3) 탭별 대상 + 핵심 결과 본문
+        if (data.tab === 'A') {
+          if (data.aItems.length === 1) {
+            const it = data.aItems[0];
+            const st = boxStyle(it.colorType);
+            const h = it.sub ? 116 : 96;
+            if (draw) {
+              drawRoundedRect(ctx, innerX, y, innerW, h, 14);
+              ctx.fillStyle = st.bg;
+              ctx.fill();
+              ctx.lineWidth = 1.5;
+              ctx.strokeStyle = st.border;
+              ctx.stroke();
+
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'top';
+              setFont(700, 15);
+              ctx.fillStyle = P.text;
+              ctx.fillText(`${it.label} · 최종 DPS 상승률`, innerX + innerW / 2, y + 18);
+
+              setFont(800, 32);
+              ctx.fillStyle = rateColor(it.colorType);
+              ctx.fillText(it.rateText, innerX + innerW / 2, y + 46);
+
+              if (it.sub) {
+                setFont(600, 13);
+                ctx.fillStyle = P.textSub;
+                ctx.fillText(it.sub, innerX + innerW / 2, y + 86);
+              }
+            }
+            y += h;
+          } else {
+            data.aItems.forEach((it, idx) => {
+              const isFirst = idx === 0;
+              const rowH = it.sub ? 64 : 52;
+              if (draw) {
+                drawRoundedRect(ctx, innerX, y, innerW, rowH, 12);
+                ctx.fillStyle = isFirst ? P.gainBg : P.subBg;
+                ctx.fill();
+                ctx.lineWidth = 1.3;
+                ctx.strokeStyle = isFirst ? P.gainBorder : P.border;
+                ctx.stroke();
+
+                // 순위 배지
+                drawRoundedRect(ctx, innerX + 14, y + (rowH - 26) / 2, 46, 26, 999);
+                ctx.fillStyle = isFirst ? P.badgeFirstBg : P.cardBg;
+                ctx.fill();
+                if (!isFirst) {
+                  ctx.lineWidth = 1;
+                  ctx.strokeStyle = P.border;
+                  ctx.stroke();
+                }
+                setFont(800, 12.5);
+                ctx.fillStyle = isFirst ? P.badgeFirstText : P.textSub;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(`${idx + 1}위`, innerX + 37, y + rowH / 2 + 0.5);
+
+                // 스탯명
+                setFont(700, 15.5);
+                ctx.fillStyle = P.text;
+                ctx.textAlign = 'left';
+                ctx.fillText(it.label, innerX + 72, y + rowH / 2 + 0.5);
+
+                // 수치
+                ctx.textAlign = 'right';
+                setFont(800, 19);
+                ctx.fillStyle = rateColor(it.colorType);
+                ctx.fillText(it.rateText, innerX + innerW - 16, it.sub ? y + 23 : y + rowH / 2 + 0.5);
+                if (it.sub) {
+                  setFont(600, 11.5);
+                  ctx.fillStyle = P.textMuted;
+                  ctx.fillText(it.sub, innerX + innerW - 16, y + 46);
+                }
+              }
+              y += rowH + (idx < data.aItems.length - 1 ? 8 : 0);
+            });
+          }
+        } else if (data.tab === 'B') {
+          // 2열 비교 대상 박스 (옵션 A / 옵션 B)
+          const colGap = 14;
+          const colW = (innerW - colGap) / 2;
+          setFont(600, 14);
+          const aLines = data.bOptA.length
+            ? data.bOptA.flatMap((s, i) => wrapCanvasLines(ctx, (i > 0 ? '+ ' : '') + s, colW - 28))
+            : ['없음'];
+          const bLines = data.bOptB.length
+            ? data.bOptB.flatMap((s, i) => wrapCanvasLines(ctx, (i > 0 ? '+ ' : '') + s, colW - 28))
+            : ['없음'];
+          const targetBoxH = Math.max(aLines.length, bLines.length) * 21 + 46;
+
+          if (draw) {
+            // 옵션 A 박스
+            drawRoundedRect(ctx, innerX, y, colW, targetBoxH, 13);
+            ctx.fillStyle = P.accentBg;
+            ctx.fill();
+            ctx.lineWidth = 1.3;
+            ctx.strokeStyle = P.accentBorder;
+            ctx.stroke();
+            setFont(800, 14);
+            ctx.fillStyle = P.accentText;
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'top';
+            ctx.fillText('옵션 A', innerX + 14, y + 12);
+            setFont(600, 14);
+            ctx.fillStyle = P.text;
+            aLines.forEach((ln, i) => ctx.fillText(ln, innerX + 14, y + 36 + i * 21));
+
+            // 옵션 B 박스
+            const bx = innerX + colW + colGap;
+            drawRoundedRect(ctx, bx, y, colW, targetBoxH, 13);
+            ctx.fillStyle = P.gainBg;
+            ctx.fill();
+            ctx.lineWidth = 1.3;
+            ctx.strokeStyle = P.gainBorder;
+            ctx.stroke();
+            setFont(800, 14);
+            ctx.fillStyle = P.gain;
+            ctx.fillText('옵션 B', bx + 14, y + 12);
+            setFont(600, 14);
+            ctx.fillStyle = P.text;
+            bLines.forEach((ln, i) => ctx.fillText(ln, bx + 14, y + 36 + i * 21));
+          }
+          y += targetBoxH + 14;
+
+          // 비교 결과 블록들
+          data.bBlocks.forEach((blk, bIdx) => {
+            if (bIdx > 0) y += 14;
+            if (blk.title) {
+              if (draw) {
+                setFont(800, 14.5);
+                ctx.fillStyle = P.text;
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'top';
+                ctx.fillText(blk.title, innerX, y);
+              }
+              y += 24;
+            }
+
+            const hasSub = Boolean(blk.subA || blk.subB);
+            const cardH = hasSub ? 96 : 80;
+            if (draw) {
+              const bx = innerX + colW + colGap;
+              // 카드 A
+              drawRoundedRect(ctx, innerX, y, colW, cardH, 13);
+              ctx.fillStyle = blk.winnerType === 'a' ? P.accentBg : P.subBg;
+              ctx.fill();
+              ctx.lineWidth = 1.5;
+              ctx.strokeStyle = blk.winnerType === 'a' ? P.accent : P.border;
+              ctx.stroke();
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'top';
+              setFont(700, 13.5);
+              ctx.fillStyle = P.textSub;
+              ctx.fillText('옵션 A', innerX + colW / 2, y + 13);
+              setFont(800, blk.rateA.length > 13 ? 21 : 25);
+              ctx.fillStyle = rateColor(blk.colorA);
+              ctx.fillText(blk.rateA, innerX + colW / 2, y + 37);
+              if (blk.subA) {
+                setFont(600, 12);
+                ctx.fillStyle = P.textMuted;
+                ctx.fillText(blk.subA, innerX + colW / 2, y + 70);
+              }
+
+              // 카드 B
+              drawRoundedRect(ctx, bx, y, colW, cardH, 13);
+              ctx.fillStyle = blk.winnerType === 'b' ? P.gainBg : P.subBg;
+              ctx.fill();
+              ctx.lineWidth = 1.5;
+              ctx.strokeStyle = blk.winnerType === 'b' ? P.gainBorder : P.border;
+              ctx.stroke();
+              setFont(700, 13.5);
+              ctx.fillStyle = P.textSub;
+              ctx.fillText('옵션 B', bx + colW / 2, y + 13);
+              setFont(800, blk.rateB.length > 13 ? 21 : 25);
+              ctx.fillStyle = rateColor(blk.colorB);
+              ctx.fillText(blk.rateB, bx + colW / 2, y + 37);
+              if (blk.subB) {
+                setFont(600, 12);
+                ctx.fillStyle = P.textMuted;
+                ctx.fillText(blk.subB, bx + colW / 2, y + 70);
+              }
+            }
+            y += cardH + 10;
+
+            setFont(800, 15);
+            const wLines = wrapCanvasLines(ctx, blk.winnerText, innerW - 32);
+            const wBoxH = wLines.length * 22 + 22;
+            if (draw) {
+              drawRoundedRect(ctx, innerX, y, innerW, wBoxH, 12);
+              ctx.fillStyle = blk.winnerType === 'a' ? P.accentBg : (blk.winnerType === 'b' ? P.gainBg : P.subBg);
+              ctx.fill();
+              ctx.lineWidth = 1.5;
+              ctx.strokeStyle = blk.winnerType === 'a' ? P.accentBorder : (blk.winnerType === 'b' ? P.gainBorder : P.border);
+              ctx.stroke();
+
+              ctx.fillStyle = blk.winnerType === 'a' ? P.accentText : (blk.winnerType === 'b' ? P.gain : P.text);
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'top';
+              wLines.forEach((ln, i) => ctx.fillText(ln, innerX + innerW / 2, y + 12 + i * 22));
+            }
+            y += wBoxH;
+          });
+        } else if (data.tab === 'C') {
+          const colGap = 14;
+          const colW = (innerW - colGap) / 2;
+          setFont(600, 14);
+          const remLines = data.cRemoved.length
+            ? data.cRemoved.flatMap((s, i) => wrapCanvasLines(ctx, (i > 0 ? '+ ' : '') + s, colW - 28))
+            : ['없음 (단순 추가)'];
+          const addLines = data.cAdded.length
+            ? data.cAdded.flatMap((s, i) => wrapCanvasLines(ctx, (i > 0 ? '+ ' : '') + s, colW - 28))
+            : ['없음 (단순 제거)'];
+          const targetBoxH = Math.max(remLines.length, addLines.length) * 21 + 46;
+
+          if (draw) {
+            // 빠질 스탯 박스
+            drawRoundedRect(ctx, innerX, y, colW, targetBoxH, 13);
+            ctx.fillStyle = P.lossBg;
+            ctx.fill();
+            ctx.lineWidth = 1.3;
+            ctx.strokeStyle = P.lossBorder;
+            ctx.stroke();
+            setFont(800, 14);
+            ctx.fillStyle = P.loss;
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'top';
+            ctx.fillText('빠질 스탯 (제거)', innerX + 14, y + 12);
+            setFont(600, 14);
+            ctx.fillStyle = P.text;
+            remLines.forEach((ln, i) => ctx.fillText(ln, innerX + 14, y + 36 + i * 21));
+
+            // 추가될 스탯 박스
+            const ax = innerX + colW + colGap;
+            drawRoundedRect(ctx, ax, y, colW, targetBoxH, 13);
+            ctx.fillStyle = P.gainBg;
+            ctx.fill();
+            ctx.lineWidth = 1.3;
+            ctx.strokeStyle = P.gainBorder;
+            ctx.stroke();
+            setFont(800, 14);
+            ctx.fillStyle = P.gain;
+            ctx.fillText('추가될 스탯 (신규)', ax + 14, y + 12);
+            setFont(600, 14);
+            ctx.fillStyle = P.text;
+            addLines.forEach((ln, i) => ctx.fillText(ln, ax + 14, y + 36 + i * 21));
+          }
+          y += targetBoxH + 14;
+
+          if (data.cResults.length === 1) {
+            const res = data.cResults[0];
+            const st = boxStyle(res.colorType);
+            const h = res.sub ? 116 : 96;
+            if (draw) {
+              drawRoundedRect(ctx, innerX, y, innerW, h, 14);
+              ctx.fillStyle = st.bg;
+              ctx.fill();
+              ctx.lineWidth = 1.5;
+              ctx.strokeStyle = st.border;
+              ctx.stroke();
+
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'top';
+              setFont(700, 15);
+              ctx.fillStyle = P.text;
+              ctx.fillText(res.label, innerX + innerW / 2, y + 18);
+
+              setFont(800, 32);
+              ctx.fillStyle = rateColor(res.colorType);
+              ctx.fillText(res.rateText, innerX + innerW / 2, y + 46);
+
+              if (res.sub) {
+                setFont(600, 13);
+                ctx.fillStyle = P.textSub;
+                ctx.fillText(res.sub, innerX + innerW / 2, y + 86);
+              }
+            }
+            y += h;
+          } else {
+            const hasSub = data.cResults.some(r => Boolean(r.sub));
+            const h = hasSub ? 104 : 88;
+            if (draw) {
+              data.cResults.forEach((res, idx) => {
+                const rx = innerX + idx * (colW + colGap);
+                const st = boxStyle(res.colorType);
+                drawRoundedRect(ctx, rx, y, colW, h, 14);
+                ctx.fillStyle = st.bg;
+                ctx.fill();
+                ctx.lineWidth = 1.5;
+                ctx.strokeStyle = st.border;
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'top';
+                setFont(700, 14);
+                ctx.fillStyle = P.text;
+                ctx.fillText(res.label, rx + colW / 2, y + 15);
+
+                setFont(800, res.rateText.length > 13 ? 21 : 26);
+                ctx.fillStyle = rateColor(res.colorType);
+                ctx.fillText(res.rateText, rx + colW / 2, y + 42);
+
+                if (res.sub) {
+                  setFont(600, 12);
+                  ctx.fillStyle = P.textSub;
+                  ctx.fillText(res.sub, rx + colW / 2, y + 76);
+                }
+              });
+            }
+            y += h;
+          }
+        } else if (data.tab === 'D') {
+          data.dGroups.forEach((grp, gIdx) => {
+            if (gIdx > 0) y += 12;
+            const rowHeights = grp.rows.map(r => {
+              setFont(700, 15);
+              const txt = r.isUnavail ? `${r.eqLeft}: ${r.eqRight}` : `${r.eqLeft} = ${r.eqRight}`;
+              const lines = wrapCanvasLines(ctx, txt, innerW - 56);
+              return lines.length * 22 + (r.sub ? 36 : 22);
+            });
+            const grpH = 48 + rowHeights.reduce((a, b) => a + b, 0) + Math.max(0, grp.rows.length - 1) * 8 + 14;
+
+            if (draw) {
+              drawRoundedRect(ctx, innerX, y, innerW, grpH, 14);
+              ctx.fillStyle = P.subBg;
+              ctx.fill();
+              ctx.lineWidth = 1.3;
+              ctx.strokeStyle = P.border;
+              ctx.stroke();
+
+              // 그룹 헤더
+              setFont(800, 15);
+              ctx.fillStyle = P.text;
+              ctx.textAlign = 'left';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(grp.baseLabel, innerX + 16, y + 25);
+
+              setFont(700, 13);
+              ctx.fillStyle = P.gain;
+              ctx.textAlign = 'right';
+              ctx.fillText(`최종 DPS ${grp.dpsText}`, innerX + innerW - 16, y + 25);
+
+              ctx.strokeStyle = P.subtle;
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.moveTo(innerX + 14, y + 42);
+              ctx.lineTo(innerX + innerW - 14, y + 42);
+              ctx.stroke();
+            }
+
+            let ry = y + 50;
+            grp.rows.forEach((r, rIdx) => {
+              const rh = rowHeights[rIdx];
+              if (draw) {
+                drawRoundedRect(ctx, innerX + 14, ry, innerW - 28, rh, 10);
+                ctx.fillStyle = P.cardBg;
+                ctx.fill();
+                ctx.lineWidth = 1.2;
+                ctx.strokeStyle = r.isUnavail ? P.border : P.accentBorder;
+                ctx.stroke();
+
+                setFont(700, 15);
+                const fullTxt = r.isUnavail ? `${r.eqLeft}: ${r.eqRight}` : `${r.eqLeft} = ${r.eqRight}`;
+                const lines = wrapCanvasLines(ctx, fullTxt, innerW - 56);
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'top';
+                ctx.fillStyle = r.isUnavail ? P.loss : P.text;
+
+                if (!r.isUnavail && lines.length === 1) {
+                  // 1줄일 때는 우변을 강조 색상으로 분리 렌더링
+                  const leftPart = `${r.eqLeft} = `;
+                  ctx.fillStyle = P.text;
+                  ctx.fillText(leftPart, innerX + 28, ry + 11);
+                  const lw = ctx.measureText(leftPart).width;
+                  setFont(800, 15.5);
+                  ctx.fillStyle = P.accent;
+                  ctx.fillText(r.eqRight, innerX + 28 + lw, ry + 11);
+                } else {
+                  lines.forEach((ln, li) => ctx.fillText(ln, innerX + 28, ry + 11 + li * 22));
+                }
+
+                if (r.sub) {
+                  setFont(600, 12);
+                  ctx.fillStyle = P.textMuted;
+                  ctx.fillText(r.sub, innerX + 28, ry + rh - 21);
+                }
+              }
+              ry += rh + 8;
+            });
+
+            y += grpH;
+          });
+        }
+
+        // 4) 하단 푸터 워터마크
+        y += 18;
+        if (draw) {
+          ctx.strokeStyle = P.subtle;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(innerX, y);
+          ctx.lineTo(innerX + innerW, y);
+          ctx.stroke();
+
+          setFont(600, 12);
+          ctx.fillStyle = P.textMuted;
+          ctx.textBaseline = 'top';
+          ctx.textAlign = 'left';
+          ctx.fillText('메이플키우기 스탯 효율 간편 계산기 v1.6', innerX, y + 10);
+          ctx.textAlign = 'right';
+          ctx.fillText('mapleidlecalc.github.io', innerX + innerW, y + 10);
+        }
+
+        y += 38 + padOuter;
+        return y;
+      }
+
+      // 1차 측정 패스
+      const totalH = Math.ceil(layoutAndDraw(false));
+      canvas._logicalHeight = totalH;
+      canvas.width = W * dpr;
+      canvas.height = totalH * dpr;
+      ctx.scale(dpr, dpr);
+
+      // 2차 렌더링 패스
+      layoutAndDraw(true);
+      return canvas;
+    }
+
+    async function copyPlainText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch (e) {}
+      }
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      } catch (e) {
+        return false;
+      }
     }
 
     /* =========================================================================
@@ -5865,6 +7052,92 @@
       resetTabInputs(appState.activeTab);
       appState.openAccordionUid = null;
       renderAll(true);
+    });
+
+    // Step 2 전체 접기/펴기 버튼
+    document.getElementById('btn-toggle-step2').addEventListener('click', () => {
+      appState.step2Collapsed = !appState.step2Collapsed;
+      updateStep2CollapseUI();
+    });
+
+    // Step 3 텍스트 복사 버튼
+    let shareTextBtnTimer = null;
+    document.getElementById('btn-share-text').addEventListener('click', async () => {
+      if (!lastShareData) return;
+      const btn = document.getElementById('btn-share-text');
+      const text = buildShareText(lastShareData);
+      const ok = await copyPlainText(text);
+      if (shareTextBtnTimer) clearTimeout(shareTextBtnTimer);
+      btn.textContent = ok ? '✓ 복사됨!' : '복사 실패';
+      if (ok) btn.classList.add('btn-copy-success');
+      shareTextBtnTimer = setTimeout(() => {
+        btn.textContent = '📋 텍스트 복사';
+        btn.classList.remove('btn-copy-success');
+      }, 2000);
+    });
+
+    // Step 3 결과 이미지 공유 모달
+    const shareImageModal = document.getElementById('share-image-modal');
+    const sharePreviewImg = document.getElementById('share-preview-img');
+    const shareModalStatus = document.getElementById('share-modal-status');
+    let currentShareCanvas = null;
+
+    function setShareModalStatus(msg, isWarn = false) {
+      if (!msg) {
+        shareModalStatus.classList.add('hidden');
+        return;
+      }
+      shareModalStatus.textContent = msg;
+      shareModalStatus.classList.toggle('warn', isWarn);
+      shareModalStatus.classList.remove('hidden');
+    }
+
+    function openShareImageModal() {
+      if (!lastShareData) return;
+      currentShareCanvas = renderShareCanvas(lastShareData);
+      sharePreviewImg.src = currentShareCanvas.toDataURL('image/png');
+      setShareModalStatus('');
+      shareImageModal.classList.add('open');
+    }
+
+    function closeShareImageModal() {
+      shareImageModal.classList.remove('open');
+    }
+
+    document.getElementById('btn-share-image').addEventListener('click', openShareImageModal);
+    document.getElementById('btn-share-close').addEventListener('click', closeShareImageModal);
+    document.getElementById('btn-share-close-x').addEventListener('click', closeShareImageModal);
+    shareImageModal.addEventListener('click', e => {
+      if (e.target === shareImageModal) closeShareImageModal();
+    });
+
+    document.getElementById('btn-share-copy-img').addEventListener('click', async () => {
+      if (!currentShareCanvas) return;
+      if (!navigator.clipboard || typeof ClipboardItem === 'undefined') {
+        setShareModalStatus('현재 브라우저에서는 이미지 직접 복사를 지원하지 않습니다. 아래 [PNG 저장] 버튼을 이용해 주세요.', true);
+        return;
+      }
+      try {
+        const blob = await new Promise(resolve => currentShareCanvas.toBlob(resolve, 'image/png'));
+        if (!blob) throw new Error('blob error');
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+        setShareModalStatus('클립보드에 이미지가 복사되었습니다! 카톡·디스코드 등에 바로 붙여넣기(Ctrl+V)하세요.');
+      } catch (e) {
+        setShareModalStatus('클립보드 접근이 제한되었습니다. [PNG 저장] 버튼을 눌러 저장해 주세요.', true);
+      }
+    });
+
+    document.getElementById('btn-share-download-img').addEventListener('click', () => {
+      if (!currentShareCanvas || !lastShareData) return;
+      const safePreset = (lastShareData.presetName || 'preset').replace(/[\\/:*?"<>|\s]+/g, '_');
+      const filename = `maple_calc_${lastShareData.tab}_${safePreset}.png`;
+      const link = document.createElement('a');
+      link.download = filename;
+      link.href = currentShareCanvas.toDataURL('image/png');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setShareModalStatus(`이미지(${filename})를 저장했습니다.`);
     });
 
     // Step 1 클릭 이벤트 위임 (아코디언 · 스탯 선택 · 행 추가/삭제 · 크확 100% 미만 토글)
@@ -6395,6 +7668,7 @@
       if (e.key === 'Escape') {
         closeResetModal();
         closePatchNotesModal();
+        closeShareImageModal();
         closeResetDropdown();
         if (appState.presetPanelMode) {
           appState.presetPanelMode = null;
