@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>메키 간편 계산기 v1.61</title>
+  <!-- 브라우저 탭 파비콘 & 사파리/iOS 대표 아이콘 -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d4ed8'/%3E%3Crect x='17' y='11' width='30' height='42' rx='5' fill='none' stroke='%23ffffff' stroke-width='3.8'/%3E%3Crect x='22' y='16' width='20' height='9' rx='2' fill='%23f97316'/%3E%3Crect x='22' y='29' width='4.5' height='4.5' rx='1' fill='%23ffffff'/%3E%3Crect x='29.75' y='29' width='4.5' height='4.5' rx='1' fill='%23ffffff'/%3E%3Crect x='37.5' y='29' width='4.5' height='4.5' rx='1' fill='%23ffffff'/%3E%3Crect x='22' y='36.5' width='4.5' height='4.5' rx='1' fill='%23ffffff'/%3E%3Crect x='29.75' y='36.5' width='4.5' height='4.5' rx='1' fill='%23ffffff'/%3E%3Crect x='22' y='44' width='4.5' height='4.5' rx='1' fill='%23ffffff'/%3E%3Crect x='29.75' y='44' width='4.5' height='4.5' rx='1' fill='%23ffffff'/%3E%3Crect x='37.5' y='36.5' width='4.5' height='12' rx='1.2' fill='%23f97316'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/png" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <!-- Pretendard 웹폰트 -->
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <style>
@@ -183,6 +187,14 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .brand-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
     .dark .brand-icon {
@@ -2915,6 +2927,175 @@
       color: #93c5fd;
     }
 
+    /* (6) 탭 디자인 고도화: 파랑 계열 포인트 컬러 · 슬라이딩 인디케이터 · 이모지/호버 디테일 · 안내 바 연결감 */
+    [data-active-tab="A"] {
+      --tab-accent: #1d4ed8;
+      --tab-accent-soft: #eff6ff;
+      --tab-accent-border: #93c5fd;
+    }
+
+    [data-active-tab="B"] {
+      --tab-accent: #4338ca;
+      --tab-accent-soft: #eef2ff;
+      --tab-accent-border: #a5b4fc;
+    }
+
+    [data-active-tab="C"] {
+      --tab-accent: #0284c7;
+      --tab-accent-soft: #f0f9ff;
+      --tab-accent-border: #7dd3fc;
+    }
+
+    [data-active-tab="D"] {
+      --tab-accent: #0369a1;
+      --tab-accent-soft: #ecfeff;
+      --tab-accent-border: #67e8f9;
+    }
+
+    .dark [data-active-tab="A"] {
+      --tab-accent: #60a5fa;
+      --tab-accent-soft: rgba(37, 99, 235, 0.16);
+      --tab-accent-border: #3b82f6;
+    }
+
+    .dark [data-active-tab="B"] {
+      --tab-accent: #818cf8;
+      --tab-accent-soft: rgba(79, 70, 229, 0.16);
+      --tab-accent-border: #6366f1;
+    }
+
+    .dark [data-active-tab="C"] {
+      --tab-accent: #38bdf8;
+      --tab-accent-soft: rgba(2, 132, 199, 0.16);
+      --tab-accent-border: #0ea5e9;
+    }
+
+    .dark [data-active-tab="D"] {
+      --tab-accent: #22d3ee;
+      --tab-accent-soft: rgba(8, 145, 178, 0.16);
+      --tab-accent-border: #06b6d4;
+    }
+
+    .tab-slider {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 0;
+      border-radius: 12px;
+      background-color: var(--bg-tab-active);
+      box-shadow: var(--shadow-sm);
+      pointer-events: none;
+      opacity: 0;
+      will-change: transform, width, height;
+      transition:
+        transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        height 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.15s ease;
+    }
+
+    .tab-slider.ready {
+      opacity: 1;
+    }
+
+    .tab-slider.no-anim {
+      transition: none !important;
+    }
+
+    .tab-slider::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 3px;
+      width: 26px;
+      height: 3px;
+      border-radius: 9999px;
+      transform: translateX(-50%);
+      background-color: var(--tab-accent, var(--accent));
+      transition: background-color 0.22s ease, width 0.2s ease;
+    }
+
+    .tab-nav.is-stuck .tab-slider {
+      border-radius: 10px;
+    }
+
+    .tab-nav.is-stuck .tab-slider::after {
+      bottom: 2px;
+      width: 20px;
+      height: 2.5px;
+    }
+
+    .tab-btn {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 10px 8px 11px;
+      transition: color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .tab-btn:not(.active):hover {
+      color: var(--text-primary);
+      background-color: rgba(255, 255, 255, 0.45);
+    }
+
+    .dark .tab-btn:not(.active):hover {
+      background-color: rgba(15, 23, 42, 0.42);
+    }
+
+    .tab-btn.active {
+      background-color: transparent;
+      color: var(--tab-accent, var(--accent));
+      font-weight: 800;
+      box-shadow: none;
+    }
+
+    .tab-emoji {
+      display: inline-block;
+      font-size: 1.04em;
+      line-height: 1;
+      opacity: 0.68;
+      filter: saturate(0.7);
+      transform: scale(0.95);
+      transition: transform 0.22s cubic-bezier(0.22, 1.4, 0.36, 1), opacity 0.18s ease, filter 0.18s ease;
+    }
+
+    .tab-btn:hover .tab-emoji,
+    .tab-btn.active .tab-emoji {
+      opacity: 1;
+      filter: saturate(1.08);
+      transform: scale(1.12);
+    }
+
+    @media (max-width: 639px) {
+      .tab-nav.is-stuck .tab-btn {
+        gap: 3px;
+        padding: 8px 4px 9px;
+      }
+    }
+
+    .tab-guide {
+      background: linear-gradient(90deg, var(--tab-accent-soft, var(--accent-soft)) 0%, var(--bg-card) 34%);
+      border-left: 4px solid var(--tab-accent, var(--accent));
+      transition: border-left-color 0.22s ease, background 0.22s ease;
+    }
+
+    .tab-guide .usage-badge {
+      background-color: var(--tab-accent-soft, var(--bg-sub));
+      border-color: var(--tab-accent-border, var(--border-main));
+      color: var(--tab-accent, var(--text-secondary));
+      transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease;
+    }
+
+    .tab-guide .inline-op {
+      background-color: var(--tab-accent-soft, var(--bg-sub));
+      border-color: var(--tab-accent-border, var(--border-main));
+      color: var(--tab-accent, var(--accent));
+      transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease;
+    }
+
     .hidden {
       display: none !important;
     }
@@ -2927,7 +3108,12 @@
     <div class="header-inner">
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">
-          <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <img
+            src="./apple-touch-icon.png"
+            alt="메키 간편 계산기 아이콘"
+            onerror="this.style.display='none';this.nextElementSibling.style.display='block';"
+          />
+          <svg style="display:none;" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
           </svg>
         </div>
@@ -3018,15 +3204,16 @@
 
     <!-- 4개 탭 네비게이션 -->
     <div id="tab-nav-sentinel" class="tab-nav-sentinel" aria-hidden="true"></div>
-    <nav id="tab-nav" class="tab-nav" role="tablist">
-      <button type="button" role="tab" data-tab="A" class="tab-btn active"><span class="tab-label-full">A. 스탯 효율 계산</span><span class="tab-label-short">A.효율</span></button>
-      <button type="button" role="tab" data-tab="B" class="tab-btn"><span class="tab-label-full">B. 스탯 비교</span><span class="tab-label-short">B.비교</span></button>
-      <button type="button" role="tab" data-tab="C" class="tab-btn"><span class="tab-label-full">C. 스탯 교체</span><span class="tab-label-short">C.교체</span></button>
-      <button type="button" role="tab" data-tab="D" class="tab-btn"><span class="tab-label-full">D. 스탯 환산</span><span class="tab-label-short">D.환산</span></button>
+    <nav id="tab-nav" class="tab-nav" role="tablist" data-active-tab="A">
+      <div id="tab-slider" class="tab-slider" aria-hidden="true"></div>
+      <button type="button" role="tab" data-tab="A" class="tab-btn active" aria-selected="true"><span class="tab-emoji" aria-hidden="true">⚡</span><span class="tab-label-full">스탯 효율 계산</span><span class="tab-label-short">효율</span></button>
+      <button type="button" role="tab" data-tab="B" class="tab-btn" aria-selected="false"><span class="tab-emoji" aria-hidden="true">🆚</span><span class="tab-label-full">스탯 비교</span><span class="tab-label-short">비교</span></button>
+      <button type="button" role="tab" data-tab="C" class="tab-btn" aria-selected="false"><span class="tab-emoji" aria-hidden="true">🔄</span><span class="tab-label-full">스탯 교체</span><span class="tab-label-short">교체</span></button>
+      <button type="button" role="tab" data-tab="D" class="tab-btn" aria-selected="false"><span class="tab-emoji" aria-hidden="true">💱</span><span class="tab-label-full">스탯 환산</span><span class="tab-label-short">환산</span></button>
     </nav>
 
     <!-- 탭별 슬림 설명 & 용도 안내 바 -->
-    <section id="tab-guide-container" class="tab-guide" aria-label="탭 설명"></section>
+    <section id="tab-guide-container" class="tab-guide" aria-label="탭 설명" data-active-tab="A"></section>
 
     <!-- Step 1: 대상 스탯 입력 -->
     <section class="card">
@@ -3148,8 +3335,8 @@
             <span class="patch-tag">최신</span>
           </div>
           <ul class="patch-items">
-            <li><strong>상단 탭 고정 &amp; 안내 배너 접기:</strong> 스크롤해도 A·B·C·D 탭이 상단에 고정되며(모바일은 한 줄로 축소), 상단 혼동 주의 안내도 접어둘 수 있습니다.</li>
-            <li><strong>C 탭 스탯 맞바꾸기 &amp; 하단 결과 미리보기:</strong> C 탭에서 빠질 스탯과 추가될 스탯을 한 번에 맞바꿀 수 있고, 결과 영역이 가려지면 하단에 결과 미리보기 버튼이 나타납니다.</li>
+            <li><strong>상단 탭 디자인·고정 &amp; 안내 배너 접기:</strong> 탭에 직관적인 이모지(⚡·🆚·🔄·💱)와 슬라이딩 효과를 적용했으며, 스크롤해도 상단에 고정되고(모바일은 한 줄로 축소) 상단 혼동 주의 안내도 접어둘 수 있습니다.</li>
+            <li><strong>스탯 교체 맞바꾸기 &amp; 하단 결과 미리보기:</strong> 🔄 스탯 교체 탭에서 빠질 스탯과 추가될 스탯을 한 번에 맞바꿀 수 있고, 결과 영역이 가려지면 하단에 결과 미리보기 버튼이 나타납니다.</li>
             <li><strong>스탯 선택 목록 사용성 개선:</strong> 선택 목록 바깥을 클릭하면 자동으로 닫히며, 목록 스크롤 시 부드러운 끝단 반동과 하단 페이드가 표시됩니다.</li>
           </ul>
         </div>
@@ -3269,6 +3456,8 @@
     ];
 
     const STAT_MAP = Object.fromEntries(STATS.map(s => [s.id, s]));
+
+    const TAB_EMOJIS = { A: '⚡', B: '🆚', C: '🔄', D: '💱' };
 
     const TAB_GUIDES = {
       A: {
@@ -6659,7 +6848,7 @@
     function buildShareText(data) {
       if (!data) return '';
       const lines = [
-        `[${data.tabTitle}] 프리셋: ${data.presetName}`,
+        `[${TAB_EMOJIS[data.tab] ? TAB_EMOJIS[data.tab] + ' ' : ''}${data.tabTitle}] 프리셋: ${data.presetName}`,
         `장착 유물: ${data.relicSummary}`,
         '',
       ];
@@ -6868,7 +7057,7 @@
 
         // 1) 상단 헤더: 탭 배지 + 프리셋명
         setFont(800, 14);
-        const tabLabel = `${data.tab}. ${data.tabTitle}`;
+        const tabLabel = `${TAB_EMOJIS[data.tab] ? TAB_EMOJIS[data.tab] + ' ' : ''}${data.tabTitle}`;
         const tabPillW = ctx.measureText(tabLabel).width + 24;
         if (draw) {
           drawRoundedRect(ctx, innerX, y, tabPillW, 28, 999);
@@ -7368,10 +7557,46 @@
     /* =========================================================================
        11. 탭 전환 & 이벤트 위임
     ========================================================================= */
-    function updateTabButtons() {
+    function updateTabSlider(animate = true) {
+      const nav = document.getElementById('tab-nav');
+      const slider = document.getElementById('tab-slider');
+      if (!nav || !slider) return;
+      const activeBtn = nav.querySelector(`.tab-btn[data-tab="${appState.activeTab}"]`);
+      if (!activeBtn) return;
+
+      const x = activeBtn.offsetLeft;
+      const y = activeBtn.offsetTop;
+      const w = activeBtn.offsetWidth;
+      const h = activeBtn.offsetHeight;
+      if (w <= 0 || h <= 0) return;
+
+      if (!animate) {
+        slider.classList.add('no-anim');
+      }
+      slider.style.width = w + 'px';
+      slider.style.height = h + 'px';
+      slider.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      slider.classList.add('ready');
+
+      if (!animate) {
+        slider.getBoundingClientRect();
+        slider.classList.remove('no-anim');
+      }
+    }
+
+    function updateTabButtons(animateSlider = true) {
+      const nav = document.getElementById('tab-nav');
+      const guide = document.getElementById('tab-guide-container');
+      if (nav) nav.dataset.activeTab = appState.activeTab;
+      if (guide) guide.dataset.activeTab = appState.activeTab;
+
       document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.tab === appState.activeTab);
+        const isAct = btn.dataset.tab === appState.activeTab;
+        btn.classList.toggle('active', isAct);
+        btn.setAttribute('aria-selected', String(isAct));
       });
+
+      requestAnimationFrame(() => updateTabSlider(animateSlider));
     }
 
     function getRowListByKey(listKey) {
@@ -7984,7 +8209,7 @@
       const activePreset = getActivePreset();
       if (mode === 'all') {
         modalTitleEl.textContent = '전체 초기화';
-        modalDescEl.textContent = '모든 탭(A·B·C·D)의 계산 대상 입력값과 저장된 전체 프리셋(스탯·유물)을 전부 초기화할까요?';
+        modalDescEl.textContent = '모든 탭(⚡효율·🆚비교·🔄교체·💱환산)의 계산 대상 입력값과 저장된 전체 프리셋(스탯·유물)을 전부 초기화할까요?';
       } else {
         modalTitleEl.textContent = '현재 프리셋 초기화';
         modalDescEl.textContent = `현재 선택된 [${activePreset.name}] 프리셋의 스탯 수치와 장착 유물 설정을 초기화할까요?`;
@@ -8199,7 +8424,12 @@
       const headerH = updateHeaderHeightVar();
       const sentinelTop = tabNavSentinelEl.getBoundingClientRect().top;
       const isStuck = sentinelTop <= headerH + 8;
+      const changed = tabNavEl.classList.contains('is-stuck') !== isStuck;
       tabNavEl.classList.toggle('is-stuck', isStuck);
+      if (changed) {
+        updateTabSlider(false);
+        requestAnimationFrame(() => updateTabSlider(false));
+      }
     }
 
     window.addEventListener('scroll', () => {
@@ -8215,8 +8445,13 @@
 
     window.addEventListener('resize', () => {
       updateStickyTabState();
+      updateTabSlider(false);
       updateFloatingResultChip();
     }, { passive: true });
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => updateTabSlider(false));
+    }
 
     if (typeof ResizeObserver !== 'undefined' && siteHeaderEl) {
       const hdrObs = new ResizeObserver(() => updateStickyTabState());
@@ -8360,6 +8595,7 @@
       applyBannerCollapsed(savedBannerCollapsed, false);
       renderAll(true);
       updateStickyTabState();
+      updateTabSlider(false);
       updateFloatingResultChip();
     })();
   </script>
