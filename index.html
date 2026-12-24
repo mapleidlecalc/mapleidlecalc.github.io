@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>스탯 효율 간편 계산기 v1.3.1</title>
+  <title>스탯 효율 간편 계산기 v1.4</title>
   <!-- Pretendard 웹폰트 -->
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <style>
@@ -1163,6 +1163,355 @@
     }
 
     /* =========================================================================
+       7-2. Step 2 하단: 접고 펼치는 유물 바 & 개별 유물 카드 UI
+    ========================================================================= */
+    .relic-section {
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .relic-bar-toggle {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-main);
+      background-color: var(--bg-sub);
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .relic-bar-toggle:hover,
+    .relic-bar-toggle.open {
+      border-color: var(--accent);
+    }
+
+    .relic-bar-left {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .relic-bar-label {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-primary);
+      flex-shrink: 0;
+    }
+
+    .relic-bar-empty {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .relic-chips {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .relic-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px 3px 5px;
+      border-radius: 9999px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-main);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .relic-chip.active-effect {
+      border-color: var(--gain-border);
+      background-color: var(--gain-bg);
+      color: var(--gain-text);
+    }
+
+    .relic-chip-icon {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--bg-sub);
+      flex-shrink: 0;
+      font-size: 12px;
+    }
+
+    .relic-chip-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .relic-chip-star {
+      color: #d97706;
+      font-weight: 800;
+    }
+
+    .dark .relic-chip-star {
+      color: #fbbf24;
+    }
+
+    .relic-bar-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .relic-bar-right svg {
+      width: 16px;
+      height: 16px;
+      transition: transform 0.2s ease;
+    }
+
+    .relic-bar-toggle.open .relic-bar-right svg {
+      transform: rotate(180deg);
+    }
+
+    .relic-drawer {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px;
+      border-radius: 14px;
+      background-color: var(--bg-sub);
+      border: 1px solid var(--border-main);
+    }
+
+    .relic-drawer.open {
+      display: flex;
+    }
+
+    .relic-drawer-help {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .relic-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .relic-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+    }
+
+    .relic-card {
+      border-radius: 14px;
+      border: 1.5px solid var(--border-main);
+      background-color: var(--bg-card);
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 7px;
+      position: relative;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+
+    .relic-card.equipped {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+      box-shadow: 0 0 0 2px var(--ring-focus);
+    }
+
+    .relic-card-toggle {
+      width: 100%;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 0;
+      color: inherit;
+    }
+
+    .relic-active-badge {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      padding: 1px 6px;
+      border-radius: 9999px;
+      background-color: #15803d;
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 800;
+      line-height: 1.4;
+      pointer-events: none;
+    }
+
+    .dark .relic-active-badge {
+      background-color: #22c55e;
+      color: #052e16;
+    }
+
+    .relic-icon-frame {
+      width: 58px;
+      height: 58px;
+      border-radius: 12px;
+      border: 2px solid var(--border-main);
+      background-color: var(--bg-sub);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: filter 0.15s ease, opacity 0.15s ease, border-color 0.15s ease;
+    }
+
+    .relic-card:not(.equipped) .relic-icon-frame {
+      filter: grayscale(100%);
+      opacity: 0.45;
+    }
+
+    .relic-card.equipped .relic-icon-frame {
+      border-color: #f59e0b;
+      background: linear-gradient(145deg, #fef3c7 0%, #fde68a 100%);
+    }
+
+    .dark .relic-card.equipped .relic-icon-frame {
+      border-color: #fbbf24;
+      background: linear-gradient(145deg, #451a03 0%, #78350f 100%);
+    }
+
+    .relic-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .relic-fallback {
+      display: none;
+      width: 100%;
+      height: 100%;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      line-height: 1;
+    }
+
+    .relic-e-badge {
+      position: absolute;
+      right: 3px;
+      bottom: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      background-color: rgba(15, 23, 42, 0.85);
+      color: #fde047;
+      font-size: 11px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .relic-name {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.3;
+      word-break: keep-all;
+    }
+
+    .relic-card:not(.equipped) .relic-name {
+      color: var(--text-muted);
+    }
+
+    .relic-star-ctrl {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-main);
+      border-radius: 10px;
+      padding: 2px 4px;
+    }
+
+    .relic-star-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: none;
+      background-color: var(--bg-sub);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .relic-star-btn:hover:not(:disabled) {
+      background-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .relic-star-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .relic-star-val {
+      min-width: 34px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #b45309;
+    }
+
+    .dark .relic-star-val {
+      color: #fbbf24;
+    }
+
+    .relic-effect-text {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      line-height: 1.35;
+      word-break: keep-all;
+    }
+
+    .relic-unequipped-hint {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    /* =========================================================================
        8. Step 3: 결과 카드, 순위표, D탭 그룹 환산, 경고, 참고표, 계산 과정
     ========================================================================= */
     .status-box {
@@ -1208,6 +1557,12 @@
       font-size: 14.5px;
       font-weight: 700;
       color: var(--text-primary);
+    }
+
+    .hero-sub {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
     }
 
     .hero-value {
@@ -1293,6 +1648,14 @@
       font-size: 20px;
       font-weight: 800;
       flex-shrink: 0;
+      text-align: right;
+    }
+
+    .rank-sub {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
     }
 
     .pending-box {
@@ -1503,6 +1866,36 @@
       height: 20px;
       flex-shrink: 0;
       margin-top: 2px;
+    }
+
+    .relic-notice-box {
+      margin-top: 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      border-radius: 12px;
+      padding: 11px 14px;
+      background-color: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent-text);
+      font-size: 13.5px;
+      line-height: 1.55;
+      font-weight: 600;
+    }
+
+    .relic-notice-box svg {
+      width: 18px;
+      height: 18px;
+      color: var(--accent);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .relic-notice-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
     }
 
     .ref-one-pct-box {
@@ -1806,8 +2199,8 @@
         <div>
           <div class="brand-title-row">
             <h1 class="brand-title">스탯 효율 간편 계산기</h1>
-            <button id="btn-patch-notes" type="button" class="version-badge" title="패치노트 보기" aria-label="버전 v1.3.1 패치노트 보기">
-              v1.3.1 · 패치노트
+            <button id="btn-patch-notes" type="button" class="version-badge" title="패치노트 보기" aria-label="버전 v1.4 패치노트 보기">
+              v1.4 · 패치노트
             </button>
           </div>
           <p class="brand-sub">메이플키우기 스탯 자동 인식 · DPS 효율 · 비교 · 교체 · 환산</p>
@@ -1825,7 +2218,7 @@
           <div id="reset-dropdown" class="dropdown-menu" role="menu">
             <button type="button" id="btn-reset-current" class="dropdown-item" role="menuitem">
               <span>현재 스탯 초기화</span>
-              <span class="dropdown-item-sub">②번 저장된 현재 스탯만 삭제</span>
+              <span class="dropdown-item-sub">②번 현재 스탯 · 유물 설정만 삭제</span>
             </button>
             <button type="button" id="btn-reset-all" class="dropdown-item danger" role="menuitem">
               <span>전체 초기화</span>
@@ -1910,6 +2303,7 @@
         <span class="card-subtitle">자동 저장 · 탭 간 연동</span>
       </div>
       <div id="step2-container"></div>
+      <div id="relic-bar-container"></div>
     </section>
 
     <!-- Step 3: 실시간 계산 결과 -->
@@ -1960,8 +2354,18 @@
       <div class="patch-list">
         <div class="patch-entry">
           <div class="patch-entry-head">
-            <span class="patch-ver">v1.3.1</span>
+            <span class="patch-ver">v1.4</span>
             <span class="patch-tag">최신</span>
+          </div>
+          <ul class="patch-items">
+            <li><strong>유물 5종 효과 연동 추가:</strong> <code>헬레나의 오래된 장갑</code>(공속→최대뎀 배율), <code>고대의 책</code>(크확→크뎀 · 100% 초과 반영), <code>감정의 물병</code>(공속 60% 초과 3%당 최종 데미지), <code>순환의 고리</code>(크확 100% 미만 크확 / 100% 이상 스뎀·기공뎀 불연속 중첩), <code>육각 수정 목걸이</code>(데미지% 0~3중첩 범위 표기)를 정방향 계산과 역산(D탭·+1%·손익분기점)에 모두 반영했습니다.</li>
+            <li><strong>고대의 책 + 순환의 고리 구간별 연동:</strong> 두 유물 동시 장착 시 크확 100% 미만·경계·초과 구간에 따른 크뎀·스뎀·기공뎀 상호 연동을 정밀 계산합니다.</li>
+            <li><strong>접고 펼치는 유물 바 UI 추가:</strong> Step 2 하단에 개별 카드형 유물 장착·각성(⭐0~⭐8) 설정 바를 추가했습니다. (자동 저장 · 탭 간 연동)</li>
+          </ul>
+        </div>
+        <div class="patch-entry">
+          <div class="patch-entry-head">
+            <span class="patch-ver">v1.3.1</span>
           </div>
           <ul class="patch-items">
             <li><strong>크확·크뎀 동시 선택 시 계산 일관성 수정:</strong> 같은 탭에 <code>크리티컬 확률 %</code>와 <code>크리티컬 데미지 %</code>가 함께 있을 때(A·B·C·D 탭 및 +1%/1:1/손익분기점 역산) 입력된 현재 크리티컬 확률이 크리티컬 데미지 계산에도 일관 적용되도록 수정했습니다.</li>
@@ -2100,6 +2504,105 @@
     const STORAGE_KEY_THEME = 'maple_raise_dps_theme_v1';
 
     /* =========================================================================
+       1-2. 유물 5종 정의 (⭐0 기준 수치 · 각성당 +20% 선형 증가)
+    ========================================================================= */
+    const RELICS = [
+      {
+        id: 'helenaGloves',
+        name: '헬레나의 오래된 장갑',
+        shortName: '헬레나의 장갑',
+        img: './images/helena_gloves.png',
+        fallback: '🧤',
+        maxStar: 5,
+        summaryFn: n => `공속→최대뎀 +${fmtNum(25 + 5 * n)}%`,
+      },
+      {
+        id: 'ancientBook',
+        name: '고대의 책',
+        shortName: '고대의 책',
+        img: './images/ancient_book.png',
+        fallback: '📖',
+        maxStar: 8,
+        summaryFn: n => `크확→크뎀 +${fmtNum(30 + 6 * n)}%`,
+      },
+      {
+        id: 'bottleOfEmotion',
+        name: '감정의 물병',
+        shortName: '감정의 물병',
+        img: './images/bottle_of_emotion.png',
+        fallback: '🧪',
+        maxStar: 8,
+        summaryFn: n => `공속>60% 3%당 최뎀 +${fmtNum(0.5 + 0.1 * n)}% (최대 ${fmtNum(10 + 2 * n)}%)`,
+      },
+      {
+        id: 'ringOfCycle',
+        name: '순환의 고리',
+        shortName: '순환의 고리',
+        img: './images/ring_of_cycle.png',
+        fallback: '💍',
+        maxStar: 8,
+        summaryFn: n => `<100% 크확+${fmtNum(30 + 6 * n)}% · ≥100% 스뎀+${fmtNum(40 + 8 * n)}%·기공뎀`,
+      },
+      {
+        id: 'hexNecklace',
+        name: '육각 수정 목걸이',
+        shortName: '육각 목걸이',
+        img: './images/hex_crystal_necklace.png',
+        fallback: '💎',
+        maxStar: 5,
+        summaryFn: n => `뎀% 0~3중첩 (×1 ~ ×${fmtNum(1 + 3 * (15 + 3 * n) / 100)})`,
+      },
+    ];
+
+    const RELIC_MAP = Object.fromEntries(RELICS.map(r => [r.id, r]));
+
+    function getDefaultRelicsState() {
+      const obj = {};
+      for (const r of RELICS) {
+        obj[r.id] = { equipped: false, star: 0 };
+      }
+      return obj;
+    }
+
+    function getHelenaRatio(star) {
+      return (25 + 5 * star) / 100;
+    }
+
+    function getBookRatio(star) {
+      return (30 + 6 * star) / 100;
+    }
+
+    function getBottlePerStack(star) {
+      return 0.5 + 0.1 * star;
+    }
+
+    function getBottleStacks(aspd) {
+      if (!Number.isFinite(aspd) || aspd < 60) return 0;
+      return Math.min(20, Math.max(0, Math.floor((aspd - 60) / 3 + 1e-11)));
+    }
+
+    function getRingEffect(cr, star, equipped) {
+      if (!equipped || !Number.isFinite(cr)) {
+        return { crBonus: 0, skillBonus: 0, basicStacks: 0, basicBonus: 0 };
+      }
+      if (cr < 100) {
+        return { crBonus: 30 + 6 * star, skillBonus: 0, basicStacks: 0, basicBonus: 0 };
+      }
+      const stacks = Math.min(10, Math.max(0, Math.floor((cr - 100) / 10 + 1e-11)));
+      return {
+        crBonus: 0,
+        skillBonus: 40 + 8 * star,
+        basicStacks: stacks,
+        basicBonus: stacks * (6 + 1.2 * star),
+      };
+    }
+
+    function getNecklaceMult(star, stack, equipped) {
+      if (!equipped || !stack) return 1;
+      return 1 + stack * ((15 + 3 * star) / 100);
+    }
+
+    /* =========================================================================
        2. 애플리케이션 상태 관리
     ========================================================================= */
     let rowIdSeq = 1;
@@ -2130,6 +2633,7 @@
         basicRatio: '50',
         ratioIsUnknown: false,
         critRateUnder100: false,
+        relics: getDefaultRelicsState(),
       };
     }
 
@@ -2139,11 +2643,22 @@
         if (!raw) return getDefaultCurrentState();
         const parsed = JSON.parse(raw);
         const def = getDefaultCurrentState();
+        const mergedRelics = getDefaultRelicsState();
+        if (parsed.relics && typeof parsed.relics === 'object') {
+          for (const r of RELICS) {
+            const saved = parsed.relics[r.id];
+            if (saved && typeof saved === 'object') {
+              const s = Math.min(r.maxStar, Math.max(0, parseInt(saved.star, 10) || 0));
+              mergedRelics[r.id] = { equipped: Boolean(saved.equipped), star: s };
+            }
+          }
+        }
         return {
           stats: { ...def.stats, ...(parsed.stats || {}) },
           basicRatio: parsed.basicRatio !== undefined ? String(parsed.basicRatio) : '50',
           ratioIsUnknown: Boolean(parsed.ratioIsUnknown),
           critRateUnder100: Boolean(parsed.critRateUnder100),
+          relics: mergedRelics,
         };
       } catch (e) {
         return getDefaultCurrentState();
@@ -2154,6 +2669,7 @@
       activeTab: 'A',
       openAccordionUid: null,
       formulaOpen: false,
+      relicDrawerOpen: false,
       pendingResetMode: 'current', // 'current' | 'all'
       tabA: {
         rows: [createRow('', '')],
@@ -2269,8 +2785,20 @@
       return `${label} ${formatRefValue(valNum)}${unit}`;
     }
 
+    function formatPercentRange(r0, r3, showPlus = true) {
+      if (Math.abs(r0 - r3) < 1e-9) return formatPercent(r0, showPlus);
+      return `${formatPercent(r0, showPlus)} ~ ${formatPercent(r3, showPlus)}`;
+    }
+
+    function formatValueRange(v0, v3, unit = '') {
+      if (Math.abs(v0 - v3) < 1e-9) return `${formatRefValue(v0)}${unit}`;
+      const lo = Math.min(v0, v3);
+      const hi = Math.max(v0, v3);
+      return `${formatRefValue(lo)}${unit} ~ ${formatRefValue(hi)}${unit}`;
+    }
+
     /* =========================================================================
-       4. 필수 현재 스탯 자동 인식
+       4. 필수 현재 스탯 자동 인식 (유물 연동 필드 포함)
     ========================================================================= */
     function getActiveRowsForCurrentTab() {
       if (appState.activeTab === 'A') return appState.tabA.rows;
@@ -2280,16 +2808,42 @@
     }
 
     /**
-     * 현재 탭에 크리티컬 확률 %가 계산 대상으로 포함되어 있으면
-     * Step 2에 입력된 현재 크리티컬 확률을 크리티컬 데미지 계산·역산에도 일관 적용
+     * 현재 탭에 크리티컬 확률 %가 계산 대상으로 포함되거나,
+     * 순환의 고리 장착으로 현재 크리티컬 확률 입력란이 표시되는 경우
+     * 입력된 현재 크리티컬 확률을 크리티컬 데미지 계산·역산에도 일관 적용
      */
     function getEffectiveCurrentState() {
       const activeRows = getActiveRowsForCurrentTab();
-      const hasCritRateInTab = activeRows.some(r => r && r.statId === 'critRate');
-      if (hasCritRateInTab && !appState.current.critRateUnder100) {
+      const ringEq = appState.current.relics.ringOfCycle.equipped;
+      const hasCRFieldInTab = activeRows.some(r =>
+        r && (
+          r.statId === 'critRate' ||
+          (ringEq && (r.statId === 'basicDmg' || r.statId === 'skillDmg'))
+        )
+      );
+      if (hasCRFieldInTab && !appState.current.critRateUnder100) {
         return { ...appState.current, critRateUnder100: true };
       }
       return appState.current;
+    }
+
+    function getActiveRelicIds(rows) {
+      const active = new Set();
+      const ids = new Set(rows.filter(r => r && r.statId && STAT_MAP[r.statId]).map(r => r.statId));
+      const rel = appState.current.relics;
+      const effUnder100 = appState.current.critRateUnder100 || ids.has('critRate') ||
+        (rel.ringOfCycle.equipped && (ids.has('basicDmg') || ids.has('skillDmg')));
+
+      if (rel.helenaGloves.equipped && ids.has('atkSpeed')) active.add('helenaGloves');
+      if (rel.bottleOfEmotion.equipped && ids.has('atkSpeed')) active.add('bottleOfEmotion');
+      if (rel.ancientBook.equipped && (ids.has('critRate') || (ids.has('critDmg') && rel.ringOfCycle.equipped && effUnder100))) {
+        active.add('ancientBook');
+      }
+      if (rel.ringOfCycle.equipped && (ids.has('critRate') || ids.has('basicDmg') || ids.has('skillDmg') || (ids.has('critDmg') && effUnder100))) {
+        active.add('ringOfCycle');
+      }
+      if (rel.hexNecklace.equipped && ids.has('dmg')) active.add('hexNecklace');
+      return active;
     }
 
     function getRequiredCurrentFields(rows) {
@@ -2297,6 +2851,7 @@
       let needRatio = false;
       let hasAnyStat = false;
       let onlyFinalDmg = true;
+      const rel = appState.current.relics;
 
       for (const r of rows) {
         if (!r || !r.statId || !STAT_MAP[r.statId]) continue;
@@ -2308,6 +2863,11 @@
           case 'critRate':
             fields.add('critRate');
             fields.add('critDmg');
+            if (rel.ringOfCycle.equipped) {
+              fields.add('basicDmg');
+              fields.add('skillDmg');
+              needRatio = true;
+            }
             break;
           case 'critDmg':
             fields.add('critDmg');
@@ -2318,10 +2878,12 @@
           case 'dmgAmp': fields.add('dmgAmp'); break;
           case 'basicDmg':
             fields.add('basicDmg');
+            if (rel.ringOfCycle.equipped) fields.add('critRate');
             needRatio = true;
             break;
           case 'skillDmg':
             fields.add('skillDmg');
+            if (rel.ringOfCycle.equipped) fields.add('critRate');
             needRatio = true;
             break;
           case 'minDmg':
@@ -2340,6 +2902,10 @@
             break;
           case 'atkSpeed':
             fields.add('atkSpeed');
+            if (rel.helenaGloves.equipped) {
+              fields.add('minDmg');
+              fields.add('maxDmg');
+            }
             break;
           case 'defPen':
             fields.add('defPen');
@@ -2360,10 +2926,12 @@
     }
 
     /* =========================================================================
-       5. 통합 정밀 DPS 계산 엔진
+       5. 통합 정밀 DPS 계산 엔진 (유물 5종 연동 포함)
        mode: 'default' | 'boss' | 'normal'
+       options: { necklaceStack: 0 | 3 }
     ========================================================================= */
-    function calculateScenario(removedRows, addedRows, currentState, mode = 'default') {
+    function calculateScenario(removedRows, addedRows, currentState, mode = 'default', options = {}) {
+      const necklaceStack = options.necklaceStack || 0;
       let totalMult = 1;
       const steps = [];
       const notices = [];
@@ -2393,6 +2961,7 @@
       }
 
       const cur = currentState.stats;
+      const rel = currentState.relics || getDefaultRelicsState();
       const missingFields = [];
 
       function requireCur(key) {
@@ -2415,33 +2984,144 @@
         return validAdded.some(r => r.statId === statId) || validRemoved.some(r => r.statId === statId);
       }
 
-      // 1) 일반 합연산 % 스탯 (데미지 %, 데미지 증폭 %)
-      for (const sid of ['dmg', 'dmgAmp']) {
-        if (!hasStat(sid)) continue;
-        const delta = netDelta(sid);
-        const curr = requireCur(sid);
-        if (Number.isNaN(curr)) continue;
-        if (100 + curr <= 0) {
-          return { status: 'error', message: `${CURRENT_FIELD_META[sid].label} 값이 올바르지 않습니다.` };
+      // 1) 일반 합연산 % 스탯 (데미지 % + 육각 수정 목걸이 / 데미지 증폭 %)
+      if (hasStat('dmg')) {
+        const delta = netDelta('dmg');
+        const curr = requireCur('dmg');
+        if (!Number.isNaN(curr)) {
+          const neckEq = rel.hexNecklace.equipped;
+          const neckStar = rel.hexNecklace.star;
+          const neckMult = getNecklaceMult(neckStar, necklaceStack, neckEq);
+          const beforeDmg = 100 + neckMult * curr;
+          const afterDmg = 100 + neckMult * (curr + delta);
+          if (beforeDmg <= 0) {
+            return { status: 'error', message: `${CURRENT_FIELD_META.dmg.label} 값이 올바르지 않습니다.` };
+          }
+          if (afterDmg <= 0) {
+            return { status: 'error', message: '데미지 % 제거 후 수치가 -100% 이하가 되어 계산할 수 없습니다.' };
+          }
+          const mult = afterDmg / beforeDmg;
+          totalMult *= mult;
+          if (neckEq) {
+            steps.push(`데미지 % [육각 수정 목걸이 ⭐${neckStar} · ${necklaceStack}중첩(×${fmtNum(neckMult)})]: (100 + ${fmtNum(neckMult)} × (${fmtNum(curr)} ${delta >= 0 ? '+' : '-'} ${fmtNum(Math.abs(delta))})) ÷ (100 + ${fmtNum(neckMult)} × ${fmtNum(curr)}) = ×${mult.toFixed(5)} (${formatPercent((mult - 1) * 100)})`);
+          } else {
+            steps.push(`데미지 %: (100 + ${fmtNum(curr)} ${delta >= 0 ? '+' : '-'} ${fmtNum(Math.abs(delta))}) ÷ (100 + ${fmtNum(curr)}) = ×${mult.toFixed(5)} (${formatPercent((mult - 1) * 100)})`);
+          }
         }
-        if (100 + curr + delta <= 0) {
-          return { status: 'error', message: `${STAT_MAP[sid].name} 제거 후 수치가 -100% 이하가 되어 계산할 수 없습니다.` };
-        }
-        const mult = (100 + curr + delta) / (100 + curr);
-        totalMult *= mult;
-        steps.push(`${STAT_MAP[sid].name}: (100 + ${fmtNum(curr)} ${delta >= 0 ? '+' : '-'} ${fmtNum(Math.abs(delta))}) ÷ (100 + ${fmtNum(curr)}) = ×${mult.toFixed(5)} (${formatPercent((mult - 1) * 100)})`);
       }
 
-      // 1-2) 크리티컬 확률 % / 크리티컬 데미지 % 통합 계산 (크확 100% 상한 반영)
+      if (hasStat('dmgAmp')) {
+        const delta = netDelta('dmgAmp');
+        const curr = requireCur('dmgAmp');
+        if (!Number.isNaN(curr)) {
+          if (100 + curr <= 0) {
+            return { status: 'error', message: `${CURRENT_FIELD_META.dmgAmp.label} 값이 올바르지 않습니다.` };
+          }
+          if (100 + curr + delta <= 0) {
+            return { status: 'error', message: '데미지 증폭 % 제거 후 수치가 -100% 이하가 되어 계산할 수 없습니다.' };
+          }
+          const mult = (100 + curr + delta) / (100 + curr);
+          totalMult *= mult;
+          steps.push(`데미지 증폭 %: (100 + ${fmtNum(curr)} ${delta >= 0 ? '+' : '-'} ${fmtNum(Math.abs(delta))}) ÷ (100 + ${fmtNum(curr)}) = ×${mult.toFixed(5)} (${formatPercent((mult - 1) * 100)})`);
+        }
+      }
+
+      // 2) 공격 속도 % (상한 150%) + 감정의 물병 + 헬레나의 오래된 장갑 연동
+      let deltaMaxFromGloves = 0;
+      const asAdded = validAdded.filter(r => r.statId === 'atkSpeed');
+      const asRemoved = validRemoved.filter(r => r.statId === 'atkSpeed');
+      if (asAdded.length > 0 || asRemoved.length > 0) {
+        const currAspd = requireCur('atkSpeed');
+        if (!Number.isNaN(currAspd)) {
+          if (currAspd < 0 || currAspd >= 150) {
+            return { status: 'error', message: '현재 공격 속도 %는 0 이상 150 미만이어야 합니다.' };
+          }
+
+          let rem = 150 - currAspd;
+          for (const r of asRemoved) {
+            if (r.val >= 150) return { status: 'error', message: '공격 속도 % 수치는 150 미만이어야 합니다.' };
+            rem = rem / (1 - r.val / 150);
+            if (rem > 150.0001) {
+              return { status: 'error', message: '제거하려는 공격 속도가 현재 보유 수치보다 큽니다.' };
+            }
+          }
+          for (const r of asAdded) {
+            if (r.val >= 150) return { status: 'error', message: '공격 속도 % 수치는 150 미만이어야 합니다.' };
+            rem = rem * (1 - r.val / 150);
+          }
+
+          const newAspd = Math.min(150, Math.max(0, 150 - rem));
+          const deltaAspd = newAspd - currAspd;
+          const mult = (100 + newAspd) / (100 + currAspd);
+          totalMult *= mult;
+          steps.push(`공격 속도 %: ${fmtNum(currAspd)}% → ${fmtNum(newAspd)}%, (100 + ${fmtNum(newAspd)}) ÷ (100 + ${fmtNum(currAspd)}) = ×${mult.toFixed(5)} (${formatPercent((mult - 1) * 100)})`);
+
+          // 감정의 물병: 60% 초과 공속 3%마다 최종 데미지 +(0.5+0.1n)% (최대 20중첩, 공속 120% 상한)
+          if (rel.bottleOfEmotion.equipped) {
+            const bStar = rel.bottleOfEmotion.star;
+            const perStack = getBottlePerStack(bStar);
+            const k0 = getBottleStacks(currAspd);
+            const k1 = getBottleStacks(newAspd);
+            if (k0 !== k1) {
+              const fd0 = k0 * perStack;
+              const fd1 = k1 * perStack;
+              const bMult = (100 + fd1) / (100 + fd0);
+              totalMult *= bMult;
+              steps.push(`유물 [감정의 물병 ⭐${bStar}]: 공속 ${fmtNum(currAspd)}%(${k0}중첩, +${fmtNum(fd0)}%) → ${fmtNum(newAspd)}%(${k1}중첩, +${fmtNum(fd1)}%), 최종 데미지 (100 + ${fmtNum(fd1)}) ÷ (100 + ${fmtNum(fd0)}) = ×${bMult.toFixed(5)} (${formatPercent((bMult - 1) * 100)})`);
+            } else {
+              steps.push(`유물 [감정의 물병 ⭐${bStar}]: ${k0}중첩(+${fmtNum(k0 * perStack)}%) 유지 (변동 없음)`);
+            }
+          }
+
+          // 헬레나의 오래된 장갑: 실제 공속 변화량의 (25+5n)%만큼 최대 데미지 배율 연동
+          if (rel.helenaGloves.equipped) {
+            const gStar = rel.helenaGloves.star;
+            deltaMaxFromGloves = deltaAspd * getHelenaRatio(gStar);
+          }
+        }
+      }
+
+      // 3) 크리티컬 확률 % / 크리티컬 데미지 % + 고대의 책 + 순환의 고리 통합 계산
       const hasCR = hasStat('critRate');
       const hasCD = hasStat('critDmg');
+      const bookEq = rel.ancientBook.equipped;
+      const bookStar = rel.ancientBook.star;
+      const bookRatio = bookEq ? getBookRatio(bookStar) : 0;
+      const ringEq = rel.ringOfCycle.equipped;
+      const ringStar = rel.ringOfCycle.star;
+
+      const needCRForCrit = hasCR || (hasCD && Boolean(currentState.critRateUnder100));
+      const needCRForRing = ringEq && (hasStat('basicDmg') || hasStat('skillDmg'));
+      const needCR = needCRForCrit || needCRForRing;
+
+      let currCR = NaN;
+      let nextCR = NaN;
+      let ring0 = { crBonus: 0, skillBonus: 0, basicStacks: 0, basicBonus: 0 };
+      let ring1 = { crBonus: 0, skillBonus: 0, basicStacks: 0, basicBonus: 0 };
+
+      if (needCR) {
+        currCR = requireCur('critRate');
+        if (!Number.isNaN(currCR)) {
+          if (currCR < 0) {
+            return { status: 'error', message: '현재 크리티컬 확률 %는 0 이상이어야 합니다.' };
+          }
+          const deltaCR = hasCR ? netDelta('critRate') : 0;
+          nextCR = currCR + deltaCR;
+          if (nextCR < 0) {
+            return { status: 'error', message: '변경 후 크리티컬 확률 %가 0 미만입니다.' };
+          }
+          ring0 = getRingEffect(currCR, ringStar, ringEq);
+          ring1 = getRingEffect(nextCR, ringStar, ringEq);
+        }
+      }
+
       if (hasCR || hasCD) {
-        const useCR = hasCR || Boolean(currentState.critRateUnder100);
-        const deltaCR = netDelta('critRate');
-        const deltaCD = netDelta('critDmg');
+        const deltaCR = hasCR ? netDelta('critRate') : 0;
+        const deltaCD = hasCD ? netDelta('critDmg') : 0;
         const currCD = requireCur('critDmg');
 
-        if (!useCR) {
+        if (!needCR) {
+          // 크확 100% 이상 전제 (순환의 고리 크확 버프 미적용 구간)
           if (!Number.isNaN(currCD)) {
             if (100 + currCD <= 0) {
               return { status: 'error', message: `${CURRENT_FIELD_META.critDmg.label} 값이 올바르지 않습니다.` };
@@ -2453,27 +3133,33 @@
             totalMult *= mult;
             steps.push(`크리티컬 데미지 % (크확 100% 전제): (100 + ${fmtNum(currCD)} ${deltaCD >= 0 ? '+' : '-'} ${fmtNum(Math.abs(deltaCD))}) ÷ (100 + ${fmtNum(currCD)}) = ×${mult.toFixed(5)} (${formatPercent((mult - 1) * 100)})`);
           }
-        } else {
-          const currCR = requireCur('critRate');
-          if (!Number.isNaN(currCR) && !Number.isNaN(currCD)) {
-            if (currCR < 0) {
-              return { status: 'error', message: '현재 크리티컬 확률 %는 0 이상이어야 합니다.' };
-            }
-            const nextCR = currCR + deltaCR;
-            if (nextCR < 0) {
-              return { status: 'error', message: '변경 후 크리티컬 확률 %가 0 미만입니다.' };
-            }
-            const p0 = Math.min(100, Math.max(0, currCR)) / 100;
-            const p1 = Math.min(100, Math.max(0, nextCR)) / 100;
-            const nextCD = currCD + deltaCD;
-            const beforeExp = 100 + p0 * currCD;
-            const afterExp = 100 + p1 * nextCD;
+        } else if (!Number.isNaN(currCR) && !Number.isNaN(currCD)) {
+          const combatCR0 = currCR + ring0.crBonus;
+          const combatCR1 = nextCR + ring1.crBonus;
+          const p0 = Math.min(100, Math.max(0, combatCR0)) / 100;
+          const p1 = Math.min(100, Math.max(0, combatCR1)) / 100;
 
-            if (beforeExp <= 0 || afterExp <= 0) {
-              return { status: 'error', message: '크리티컬 데미지 % 수치가 올바르지 않습니다.' };
-            }
+          // 고대의 책: 프리셋 크뎀에는 이미 프리셋 크확(currCR) 분이 반영됨.
+          // 전투 중 순환의 고리 크확 보너스 및 크확 변동분은 (combatCR - currCR) × bookRatio 로 정확히 연동
+          const bookBonus0 = bookEq ? ring0.crBonus * bookRatio : 0;
+          const bookDeltaFromPreset = bookEq ? (combatCR1 - currCR) * bookRatio : 0;
+          const combatCD0 = currCD + bookBonus0;
+          const combatCD1 = currCD + deltaCD + bookDeltaFromPreset;
+          const bookNetDelta = combatCD1 - combatCD0 - deltaCD;
 
-            if (hasCR) {
+          const beforeExp = 100 + p0 * combatCD0;
+          const afterExp = 100 + p1 * combatCD1;
+
+          if (beforeExp <= 0 || afterExp <= 0) {
+            return { status: 'error', message: '크리티컬 데미지 % 수치가 올바르지 않습니다.' };
+          }
+
+          if (hasCR) {
+            if (ringEq && currCR < 100 && nextCR >= 100) {
+              notices.push(`순환의 고리 ⭐${ringStar} 경계 전환: 프리셋 크확 ${fmtNum(currCR)}% → ${fmtNum(nextCR)}%로 100% 이상에 도달하여 전투 중 [크확 +${fmtNum(ring0.crBonus)}%]가 해제되고 [스킬 데미지 +${fmtNum(ring1.skillBonus)}%${ring1.basicBonus > 0 ? ` · 기공뎀 +${fmtNum(ring1.basicBonus)}%` : ''}]로 전환됩니다.${bookEq ? ' (고대의 책 크뎀도 전투 크확 변화에 맞춰 연동 반영)' : ''}`);
+            } else if (ringEq && currCR >= 100 && nextCR < 100) {
+              notices.push(`순환의 고리 ⭐${ringStar} 경계 전환: 프리셋 크확 ${fmtNum(currCR)}% → ${fmtNum(nextCR)}%로 100% 미만이 되어 [스킬 데미지 +${fmtNum(ring0.skillBonus)}%${ring0.basicBonus > 0 ? ` · 기공뎀 +${fmtNum(ring0.basicBonus)}%` : ''}]가 해제되고 [크확 +${fmtNum(ring1.crBonus)}%]로 전환됩니다.${bookEq ? ' (고대의 책 크뎀도 전투 크확 변화에 맞춰 연동 반영)' : ''}`);
+            } else if (!bookEq && !ringEq) {
               if (currCR >= 100 && deltaCR > 0) {
                 notices.push(`현재 크리티컬 확률(${fmtNum(currCR)}%)이 이미 100% 이상이어서 추가 크리티컬 확률의 DPS 효율은 0.00%입니다.`);
               } else if (currCR < 100 && nextCR > 100) {
@@ -2483,18 +3169,32 @@
               } else if (currCR > 100 && deltaCR < 0 && nextCR < 100) {
                 notices.push(`현재 크리티컬 확률(${fmtNum(currCR)}%)의 100% 초과분(${fmtNum(currCR - 100)}%)을 제외한 100% → ${fmtNum(nextCR)}% 구간만 DPS 감소에 반영되었습니다.`);
               }
-            } else if (hasCD && p0 === 0) {
-              notices.push('현재 크리티컬 확률이 0%여서 크리티컬 데미지 변동의 DPS 효율은 0.00%입니다.');
+            } else if (combatCR0 >= 100 && combatCR1 >= 100) {
+              const activeNames = [];
+              if (bookEq) activeNames.push(`고대의 책 ⭐${bookStar}(크뎀 연동)`);
+              if (ringEq) activeNames.push(`순환의 고리 ⭐${ringStar}`);
+              notices.push(`전투 크리티컬 확률이 이미 100% 상한에 도달한 구간이며, ${activeNames.join(' · ')} 연동 효과만 반영되었습니다.`);
             }
-
-            const mult = afterExp / beforeExp;
-            totalMult *= mult;
-            steps.push(`크리티컬 (확률 ${fmtNum(p0 * 100)}%→${fmtNum(p1 * 100)}%, 데미지 ${fmtNum(currCD)}%→${fmtNum(nextCD)}%): (100 + ${p1.toFixed(4)} × ${fmtNum(nextCD)}) ÷ (100 + ${p0.toFixed(4)} × ${fmtNum(currCD)}) = ×${mult.toFixed(5)} (${formatPercent((mult - 1) * 100)})`);
+          } else if (hasCD && p0 === 0) {
+            notices.push('현재 전투 크리티컬 확률이 0%여서 크리티컬 데미지 변동의 DPS 효율은 0.00%입니다.');
           }
+
+          const mult = afterExp / beforeExp;
+          totalMult *= mult;
+
+          const relicTags = [];
+          if (ringEq && (ring0.crBonus > 0 || ring1.crBonus > 0)) {
+            relicTags.push(`순환의 고리 ⭐${ringStar} 전투 크확 ${fmtNum(combatCR0)}%→${fmtNum(combatCR1)}%`);
+          }
+          if (bookEq && (Math.abs(bookNetDelta) > 1e-9 || bookBonus0 > 0)) {
+            relicTags.push(`고대의 책 ⭐${bookStar} 크뎀 ${bookNetDelta >= 0 ? '+' : '-'}${fmtNum(Math.abs(bookNetDelta))}% 연동`);
+          }
+          const tagStr = relicTags.length > 0 ? ` [${relicTags.join(' · ')}]` : '';
+          steps.push(`크리티컬${tagStr} (적용 확률 ${fmtNum(p0 * 100)}%→${fmtNum(p1 * 100)}%, 전투 크뎀 ${fmtNum(combatCD0)}%→${fmtNum(combatCD1)}%): (100 + ${p1.toFixed(4)} × ${fmtNum(combatCD1)}) ÷ (100 + ${p0.toFixed(4)} × ${fmtNum(combatCD0)}) = ×${mult.toFixed(5)} (${formatPercent((mult - 1) * 100)})`);
         }
       }
 
-      // 2) 보스 / 일반 몬스터 데미지 %
+      // 4) 보스 / 일반 몬스터 데미지 %
       if (hasStat('bossDmg') && mode !== 'normal') {
         const delta = netDelta('bossDmg');
         const curr = requireCur('bossDmg');
@@ -2521,10 +3221,12 @@
         }
       }
 
-      // 3) 최소 / 최대 데미지 배율 % (최소 > 최대 시 최대 배율로 고정 적용)
-      if (hasStat('minDmg') || hasStat('maxDmg')) {
+      // 5) 최소 / 최대 데미지 배율 % (최소 > 최대 시 최대 배율 고정 + 헬레나의 오래된 장갑 연동)
+      const hasGlovesLink = Math.abs(deltaMaxFromGloves) > 1e-12;
+      if (hasStat('minDmg') || hasStat('maxDmg') || hasGlovesLink) {
         const netMin = netDelta('minDmg');
-        const netMax = netDelta('maxDmg');
+        const netMaxDirect = netDelta('maxDmg');
+        const netMax = netMaxDirect + deltaMaxFromGloves;
         const currMin = requireCur('minDmg');
         const currMax = requireCur('maxDmg');
         if (!Number.isNaN(currMin) && !Number.isNaN(currMax)) {
@@ -2552,50 +3254,71 @@
 
           const mult = after / before;
           totalMult *= mult;
+          const glovesTag = hasGlovesLink
+            ? ` [헬레나의 오래된 장갑 ⭐${rel.helenaGloves.star} 연동 최대배율 ${deltaMaxFromGloves >= 0 ? '+' : '-'}${fmtNum(Math.abs(deltaMaxFromGloves))}%]`
+            : '';
           if (currMin > currMax || nextMin > nextMax) {
-            steps.push(`최소/최대 데미지 배율 % (최소>최대 고정 적용): min(${fmtNum(nextMin)}+${fmtNum(nextMax)}, 2×${fmtNum(nextMax)}) ÷ min(${fmtNum(currMin)}+${fmtNum(currMax)}, 2×${fmtNum(currMax)}) = ${fmtNum(after)} ÷ ${fmtNum(before)} = ×${mult.toFixed(5)} (${formatPercent((mult - 1) * 100)})`);
+            steps.push(`최소/최대 데미지 배율 %${glovesTag} (최소>최대 고정 적용): min(${fmtNum(nextMin)}+${fmtNum(nextMax)}, 2×${fmtNum(nextMax)}) ÷ min(${fmtNum(currMin)}+${fmtNum(currMax)}, 2×${fmtNum(currMax)}) = ${fmtNum(after)} ÷ ${fmtNum(before)} = ×${mult.toFixed(5)} (${formatPercent((mult - 1) * 100)})`);
           } else {
-            steps.push(`최소/최대 데미지 배율 %: (${fmtNum(nextMin)} + ${fmtNum(nextMax)}) ÷ (${fmtNum(currMin)} + ${fmtNum(currMax)}) = ×${mult.toFixed(5)} (${formatPercent((mult - 1) * 100)})`);
+            steps.push(`최소/최대 데미지 배율 %${glovesTag}: (${fmtNum(nextMin)} + ${fmtNum(nextMax)}) ÷ (${fmtNum(currMin)} + ${fmtNum(currMax)}) = ×${mult.toFixed(5)} (${formatPercent((mult - 1) * 100)})`);
           }
         }
       }
 
-      // 4) 기본 공격 / 스킬 데미지 %
-      if (hasStat('basicDmg') || hasStat('skillDmg')) {
+      // 6) 기본 공격 / 스킬 데미지 % (+ 순환의 고리 전투 중 버프 연동)
+      const ringBasicChanged = Math.abs(ring1.basicBonus - ring0.basicBonus) > 1e-12;
+      const ringSkillChanged = Math.abs(ring1.skillBonus - ring0.skillBonus) > 1e-12;
+      const needBasic = hasStat('basicDmg') || ringBasicChanged;
+      const needSkill = hasStat('skillDmg') || ringSkillChanged;
+
+      if (needBasic || needSkill) {
         const netBasic = netDelta('basicDmg');
         const netSkill = netDelta('skillDmg');
-        const currBasic = hasStat('basicDmg') ? requireCur('basicDmg') : 0;
-        const currSkill = hasStat('skillDmg') ? requireCur('skillDmg') : 0;
+        const currBasic = needBasic ? requireCur('basicDmg') : 0;
+        const currSkill = needSkill ? requireCur('skillDmg') : 0;
         const bRatio = parseNum(currentState.basicRatio);
 
         if (Number.isNaN(bRatio) || bRatio < 0 || bRatio > 100) {
           missingFields.push('기본 공격 : 스킬 딜 비중');
-        } else if (!Number.isNaN(currBasic) && !Number.isNaN(currSkill)) {
+        } else if (!Number.isNaN(currBasic) && !Number.isNaN(currSkill) && (!needCR || !Number.isNaN(currCR))) {
           const wBasic = bRatio / 100;
           const wSkill = 1 - wBasic;
           let mBasic = 1;
           let mSkill = 1;
 
-          if (hasStat('basicDmg')) {
-            if (100 + currBasic <= 0 || 100 + currBasic + netBasic <= 0) {
+          if (needBasic) {
+            const baseB = currBasic + ring0.basicBonus;
+            const afterB = currBasic + netBasic + ring1.basicBonus;
+            if (100 + baseB <= 0 || 100 + afterB <= 0) {
               return { status: 'error', message: '기본 공격 데미지 % 수치가 올바르지 않습니다.' };
             }
-            mBasic = (100 + currBasic + netBasic) / (100 + currBasic);
+            mBasic = (100 + afterB) / (100 + baseB);
           }
-          if (hasStat('skillDmg')) {
-            if (100 + currSkill <= 0 || 100 + currSkill + netSkill <= 0) {
+          if (needSkill) {
+            const baseS = currSkill + ring0.skillBonus;
+            const afterS = currSkill + netSkill + ring1.skillBonus;
+            if (100 + baseS <= 0 || 100 + afterS <= 0) {
               return { status: 'error', message: '스킬 데미지 % 수치가 올바르지 않습니다.' };
             }
-            mSkill = (100 + currSkill + netSkill) / (100 + currSkill);
+            mSkill = (100 + afterS) / (100 + baseS);
           }
 
           const mult = wBasic * mBasic + wSkill * mSkill;
           totalMult *= mult;
-          steps.push(`기본 공격/스킬 데미지 % (비중 ${fmtNum(bRatio)}%:${fmtNum(100 - bRatio)}%): (${wBasic.toFixed(2)} × ${mBasic.toFixed(5)}) + (${wSkill.toFixed(2)} × ${mSkill.toFixed(5)}) = ×${mult.toFixed(5)} (${formatPercent((mult - 1) * 100)})`);
+
+          const ringDetailParts = [];
+          if (ringEq && (ring0.skillBonus > 0 || ring1.skillBonus > 0) && needSkill) {
+            ringDetailParts.push(`스뎀 +${fmtNum(ring0.skillBonus)}%→+${fmtNum(ring1.skillBonus)}%`);
+          }
+          if (ringEq && (ring0.basicBonus > 0 || ring1.basicBonus > 0) && needBasic) {
+            ringDetailParts.push(`기공뎀 ${ring0.basicStacks}중첩(+${fmtNum(ring0.basicBonus)}%)→${ring1.basicStacks}중첩(+${fmtNum(ring1.basicBonus)}%)`);
+          }
+          const ringTag = ringDetailParts.length > 0 ? ` [순환의 고리 ⭐${ringStar}: ${ringDetailParts.join(' · ')}]` : '';
+          steps.push(`기본 공격/스킬 데미지 %${ringTag} (비중 ${fmtNum(bRatio)}%:${fmtNum(100 - bRatio)}%): (${wBasic.toFixed(2)} × ${mBasic.toFixed(5)}) + (${wSkill.toFixed(2)} × ${mSkill.toFixed(5)}) = ×${mult.toFixed(5)} (${formatPercent((mult - 1) * 100)})`);
         }
       }
 
-      // 5) 공격력+ / 주스탯+ / 주스탯 %
+      // 7) 공격력+ / 주스탯+ / 주스탯 %
       const hasAtk = hasStat('atkFlat');
       const hasMainFlat = hasStat('mainStatFlat');
       const hasMainPct = hasStat('mainStatPct');
@@ -2640,7 +3363,7 @@
         }
       }
 
-      // 6) 최종 데미지 %
+      // 8) 최종 데미지 %
       const fdAdded = validAdded.filter(r => r.statId === 'finalDmg');
       const fdRemoved = validRemoved.filter(r => r.statId === 'finalDmg');
       if (fdAdded.length > 0 || fdRemoved.length > 0) {
@@ -2658,7 +3381,7 @@
         steps.push(`최종 데미지 %: 1 ${parts.join(' ')} = ×${mult.toFixed(5)} (${formatPercent((mult - 1) * 100)})`);
       }
 
-      // 7) 방어관통력 % (상한 100%, 상수 6000)
+      // 9) 방어관통력 % (상한 100%, 상수 6000)
       const dpAdded = validAdded.filter(r => r.statId === 'defPen');
       const dpRemoved = validRemoved.filter(r => r.statId === 'defPen');
       if (dpAdded.length > 0 || dpRemoved.length > 0) {
@@ -2692,36 +3415,6 @@
         }
       }
 
-      // 8) 공격 속도 % (상한 150%)
-      const asAdded = validAdded.filter(r => r.statId === 'atkSpeed');
-      const asRemoved = validRemoved.filter(r => r.statId === 'atkSpeed');
-      if (asAdded.length > 0 || asRemoved.length > 0) {
-        const currAspd = requireCur('atkSpeed');
-        if (!Number.isNaN(currAspd)) {
-          if (currAspd < 0 || currAspd >= 150) {
-            return { status: 'error', message: '현재 공격 속도 %는 0 이상 150 미만이어야 합니다.' };
-          }
-
-          let rem = 150 - currAspd;
-          for (const r of asRemoved) {
-            if (r.val >= 150) return { status: 'error', message: '공격 속도 % 수치는 150 미만이어야 합니다.' };
-            rem = rem / (1 - r.val / 150);
-            if (rem > 150.0001) {
-              return { status: 'error', message: '제거하려는 공격 속도가 현재 보유 수치보다 큽니다.' };
-            }
-          }
-          for (const r of asAdded) {
-            if (r.val >= 150) return { status: 'error', message: '공격 속도 % 수치는 150 미만이어야 합니다.' };
-            rem = rem * (1 - r.val / 150);
-          }
-
-          const newAspd = Math.min(150, Math.max(0, 150 - rem));
-          const mult = (100 + newAspd) / (100 + currAspd);
-          totalMult *= mult;
-          steps.push(`공격 속도 %: ${fmtNum(currAspd)}% → ${fmtNum(newAspd)}%, (100 + ${fmtNum(newAspd)}) ÷ (100 + ${fmtNum(currAspd)}) = ×${mult.toFixed(5)} (${formatPercent((mult - 1) * 100)})`);
-        }
-      }
-
       if (missingFields.length > 0) {
         const uniqueMissing = [...new Set(missingFields)];
         return {
@@ -2740,15 +3433,33 @@
       };
     }
 
+    /**
+     * 육각 수정 목걸이 장착 + 데미지 % 포함 시 0중첩 & 3중첩 쌍 계산
+     */
+    function evalScenarioPair(removedRows, addedRows, currentState, mode = 'default') {
+      const neckEq = currentState.relics && currentState.relics.hexNecklace.equipped;
+      const hasDmg = [...removedRows, ...addedRows].some(r => r && r.statId === 'dmg' && parseNum(r.value) > 0);
+      const r0 = calculateScenario(removedRows, addedRows, currentState, mode, { necklaceStack: 0 });
+      if (!neckEq || !hasDmg) {
+        return { isRange: false, r0, r3: r0 };
+      }
+      const r3 = calculateScenario(removedRows, addedRows, currentState, mode, { necklaceStack: 3 });
+      const isRange = r0.status === 'ok' && r3.status === 'ok' && Math.abs(r0.ratePct - r3.ratePct) > 1e-12;
+      return { isRange, r0, r3 };
+    }
+
     /* =========================================================================
        5-2. 역산 엔진: 임의 목표 상승률(targetRate = mult - 1) 달성에 필요한 단일 스탯 수치
+            (유물 연동 · 계단식 불연속 중첩 · 2구간 탐색 포함)
     ========================================================================= */
-    function calcStatForTargetRate(statId, targetRate, currentState) {
+    function calcStatForTargetRate(statId, targetRate, currentState, options = {}) {
+      const necklaceStack = options.necklaceStack || 0;
       const stat = STAT_MAP[statId];
       if (!stat) return { status: 'invalid' };
       const label = REF_DISPLAY_NAMES[statId] || stat.name;
       const unit = stat.unit;
       const cur = currentState.stats;
+      const rel = currentState.relics || getDefaultRelicsState();
 
       if (targetRate <= 0) {
         return { status: 'ok', label, value: 0, unit };
@@ -2758,7 +3469,19 @@
         return { status: 'ok', label, value: targetRate * 100, unit: '%' };
       }
 
-      if (['dmg', 'bossDmg', 'normalDmg', 'dmgAmp'].includes(statId)) {
+      if (statId === 'dmg') {
+        const curr = parseNum(cur.dmg);
+        if (Number.isNaN(curr)) {
+          return { status: 'missing', label, missing: [CURRENT_FIELD_META.dmg.label] };
+        }
+        const neckMult = getNecklaceMult(rel.hexNecklace.star, necklaceStack, rel.hexNecklace.equipped);
+        if (100 + neckMult * curr <= 0) {
+          return { status: 'error', label, reason: `${CURRENT_FIELD_META.dmg.label} 값이 올바르지 않습니다.` };
+        }
+        return { status: 'ok', label, value: (targetRate * (100 + neckMult * curr)) / neckMult, unit: '%' };
+      }
+
+      if (['bossDmg', 'normalDmg', 'dmgAmp'].includes(statId)) {
         const curr = parseNum(cur[statId]);
         if (Number.isNaN(curr)) {
           return { status: 'missing', label, missing: [CURRENT_FIELD_META[statId].label] };
@@ -2777,9 +3500,14 @@
           if (Number.isNaN(currCR)) missing.push(CURRENT_FIELD_META.critRate.label);
           if (missing.length > 0) return { status: 'missing', label, missing };
           if (currCR < 0) return { status: 'error', label, reason: '현재 크리티컬 확률 %는 0 이상이어야 합니다.' };
-          const p = Math.min(100, Math.max(0, currCR)) / 100;
-          if (p <= 0) return { status: 'unavail', label, reason: '현재 크리티컬 확률이 0%여서 상승 불가' };
-          const baseExp = 100 + p * currCD;
+
+          const ring0 = getRingEffect(currCR, rel.ringOfCycle.star, rel.ringOfCycle.equipped);
+          const combatCR0 = currCR + ring0.crBonus;
+          const p = Math.min(100, Math.max(0, combatCR0)) / 100;
+          if (p <= 0) return { status: 'unavail', label, reason: '현재 전투 크리티컬 확률이 0%여서 상승 불가' };
+
+          const bookBonus0 = rel.ancientBook.equipped ? ring0.crBonus * getBookRatio(rel.ancientBook.star) : 0;
+          const baseExp = 100 + p * (currCD + bookBonus0);
           if (baseExp <= 0) return { status: 'error', label, reason: '현재 크리티컬 데미지 % 값이 올바르지 않습니다.' };
           return { status: 'ok', label, value: (targetRate * baseExp) / p, unit: '%' };
         }
@@ -2797,23 +3525,112 @@
         if (Number.isNaN(currCD)) missing.push(CURRENT_FIELD_META.critDmg.label);
         if (missing.length > 0) return { status: 'missing', label, missing };
         if (currCR < 0) return { status: 'error', label, reason: '현재 크리티컬 확률 %는 0 이상이어야 합니다.' };
-        if (currCD <= 0) return { status: 'unavail', label, reason: '현재 크리티컬 데미지가 0% 이하여서 상승 불가' };
 
-        if (currCR >= 100) {
-          return { status: 'cap', label, reason: '현재 크리티컬 확률이 이미 100% 이상이어서 추가 효율 없음 (0.00%)' };
+        const bookEq = rel.ancientBook.equipped;
+        const ringEq = rel.ringOfCycle.equipped;
+
+        if (!bookEq && !ringEq) {
+          if (currCD <= 0) return { status: 'unavail', label, reason: '현재 크리티컬 데미지가 0% 이하여서 상승 불가' };
+          if (currCR >= 100) {
+            return { status: 'cap', label, reason: '현재 크리티컬 확률이 이미 100% 이상이어서 추가 효율 없음 (0.00%)' };
+          }
+          const p0 = currCR / 100;
+          const baseExp = 100 + p0 * currCD;
+          const maxRate = (100 + currCD) / baseExp - 1;
+          if (targetRate > maxRate + 1e-12) {
+            return {
+              status: 'cap',
+              label,
+              reason: `상한(100%)까지 올려도 도달 불가 (최대 ${formatPercent(maxRate * 100)}까지 가능)`,
+            };
+          }
+          const neededCR = (100 * targetRate * baseExp) / currCD;
+          return { status: 'ok', label, value: neededCR, unit: '%' };
         }
-        const p0 = currCR / 100;
-        const baseExp = 100 + p0 * currCD;
-        const maxRate = (100 + currCD) / baseExp - 1;
-        if (targetRate > maxRate + 1e-12) {
-          return {
-            status: 'cap',
-            label,
-            reason: `상한(100%)까지 올려도 도달 불가 (최대 ${formatPercent(maxRate * 100)}까지 가능)`,
-          };
+
+        // 유물(고대의 책 / 순환의 고리) 장착 시 정밀 구간 탐색
+        const targetMult = 1 + targetRate;
+        const evalCR = x => calculateScenario([], [{ statId: 'critRate', value: String(x) }], currentState, 'default', options);
+
+        // 1구간: currCR < 100 일 때 [currCR, 100) 구간 탐색
+        let bestRateSeg1 = 0;
+        if (currCR < 100) {
+          const capSeg1 = Math.max(0, 100 - currCR - 1e-7);
+          if (capSeg1 > 0) {
+            const seg1MaxRes = evalCR(capSeg1);
+            if (seg1MaxRes.status === 'error') return { status: 'error', label, reason: seg1MaxRes.message };
+            if (seg1MaxRes.status === 'missing') return { status: 'missing', label, missing: seg1MaxRes.missing };
+            if (seg1MaxRes.status === 'ok') {
+              bestRateSeg1 = Math.max(0, seg1MaxRes.mult - 1);
+              if (seg1MaxRes.mult >= targetMult - 1e-12) {
+                let lo = 0;
+                let hi = capSeg1;
+                for (let i = 0; i < 70; i++) {
+                  const mid = (lo + hi) / 2;
+                  const r = evalCR(mid);
+                  if (r.status !== 'ok') return { status: 'error', label, reason: r.message || '계산 오류' };
+                  if (r.mult >= targetMult) hi = mid;
+                  else lo = mid;
+                }
+                return { status: 'ok', label, value: hi, unit: '%' };
+              }
+            }
+          }
         }
-        const neededCR = (100 * targetRate * baseExp) / currCD;
-        return { status: 'ok', label, value: neededCR, unit: '%' };
+
+        // 2구간: nextCR >= 100 구간 (단조 비감소)
+        const startX = Math.max(0, 100 - currCR);
+        if (startX > 0) {
+          const at100 = evalCR(startX);
+          if (at100.status === 'missing') return { status: 'missing', label, missing: at100.missing };
+          if (at100.status === 'error') return { status: 'error', label, reason: at100.message };
+          if (at100.status === 'ok' && at100.mult >= targetMult - 1e-12) {
+            return { status: 'ok', label, value: startX, unit: '%' };
+          }
+        }
+
+        let lo = startX;
+        let hi;
+        if (bookEq) {
+          // 고대의 책 장착 시 크확 100% 초과도 크뎀 무한 연동
+          hi = Math.max(startX + 1, 10);
+          while (hi < 1e9) {
+            const chk = evalCR(hi);
+            if (chk.status === 'missing') return { status: 'missing', label, missing: chk.missing };
+            if (chk.status === 'error') return { status: 'error', label, reason: chk.message };
+            if (chk.mult >= targetMult) break;
+            hi *= 2;
+          }
+          const finalChk = evalCR(hi);
+          if (finalChk.status !== 'ok' || finalChk.mult < targetMult) {
+            return { status: 'unavail', label, reason: '현재 조건에서 도달 불가' };
+          }
+        } else {
+          // 순환의 고리 단독 장착 시 크확 200%(기공뎀 10중첩) 상한
+          const cap200 = Math.max(0, 200 - currCR);
+          const at200 = cap200 > 0 ? evalCR(cap200) : { status: 'ok', mult: 1 };
+          if (at200.status === 'missing') return { status: 'missing', label, missing: at200.missing };
+          if (at200.status === 'error') return { status: 'error', label, reason: at200.message };
+          const maxRate = Math.max(bestRateSeg1, at200.mult - 1);
+          if (at200.mult < targetMult - 1e-12) {
+            return {
+              status: 'cap',
+              label,
+              reason: `크확 200%(순환의 고리 최대 중첩)까지 올려도 도달 불가 (최대 ${formatPercent(maxRate * 100)}까지 가능)`,
+            };
+          }
+          hi = cap200;
+        }
+
+        for (let i = 0; i < 70; i++) {
+          const mid = (lo + hi) / 2;
+          const r = evalCR(mid);
+          if (r.status === 'missing') return { status: 'missing', label, missing: r.missing };
+          if (r.status !== 'ok') return { status: 'error', label, reason: r.message || '계산 오류' };
+          if (r.mult >= targetMult) hi = mid;
+          else lo = mid;
+        }
+        return { status: 'ok', label, value: hi, unit: '%' };
       }
 
       if (statId === 'basicDmg' || statId === 'skillDmg') {
@@ -2822,14 +3639,30 @@
         const bRatio = parseNum(currentState.basicRatio);
         if (Number.isNaN(curr)) missing.push(CURRENT_FIELD_META[statId].label);
         if (Number.isNaN(bRatio) || bRatio < 0 || bRatio > 100) missing.push('기본 공격 : 스킬 딜 비중');
+
+        let ringBonus = 0;
+        if (rel.ringOfCycle.equipped) {
+          const currCR = parseNum(cur.critRate);
+          if (Number.isNaN(currCR)) {
+            missing.push(CURRENT_FIELD_META.critRate.label);
+          } else if (currCR < 0) {
+            return { status: 'error', label, reason: '현재 크리티컬 확률 %는 0 이상이어야 합니다.' };
+          } else {
+            const r0 = getRingEffect(currCR, rel.ringOfCycle.star, true);
+            ringBonus = statId === 'basicDmg' ? r0.basicBonus : r0.skillBonus;
+          }
+        }
+
         if (missing.length > 0) return { status: 'missing', label, missing };
-        if (100 + curr <= 0) return { status: 'error', label, reason: `${CURRENT_FIELD_META[statId].label} 값이 올바르지 않습니다.` };
+        if (100 + curr + ringBonus <= 0) {
+          return { status: 'error', label, reason: `${CURRENT_FIELD_META[statId].label} 값이 올바르지 않습니다.` };
+        }
 
         const w = statId === 'basicDmg' ? (bRatio / 100) : (1 - bRatio / 100);
         if (w <= 0) {
           return { status: 'unavail', label, reason: '딜 비중 0%로 상승 불가' };
         }
-        return { status: 'ok', label, value: (targetRate * (100 + curr)) / w, unit: '%' };
+        return { status: 'ok', label, value: (targetRate * (100 + curr + ringBonus)) / w, unit: '%' };
       }
 
       if (statId === 'maxDmg' || statId === 'minDmg') {
@@ -2911,45 +3744,81 @@
         if (Number.isNaN(currV)) return { status: 'missing', label, missing: [CURRENT_FIELD_META.atkSpeed.label] };
         if (currV < 0 || currV >= 150) return { status: 'error', label, reason: '현재 공격 속도 %는 0 이상 150 미만이어야 합니다.' };
 
-        const maxRatePct = ((250 / (100 + currV)) - 1) * 100;
-        if ((150 - currV) <= targetRate * (100 + currV)) {
+        const hasAspdRelic = rel.helenaGloves.equipped || rel.bottleOfEmotion.equipped;
+        if (!hasAspdRelic) {
+          const maxRatePct = ((250 / (100 + currV)) - 1) * 100;
+          if ((150 - currV) <= targetRate * (100 + currV)) {
+            return {
+              status: 'cap',
+              label,
+              reason: `상한(150%)까지 올려도 도달 불가 (최대 ${formatPercent(maxRatePct)}까지 가능)`,
+            };
+          }
+          return { status: 'ok', label, value: (150 * targetRate * (100 + currV)) / (150 - currV), unit: '%' };
+        }
+
+        // 헬레나의 오래된 장갑 / 감정의 물병 연동 시 단조 증가 이분 탐색
+        const targetMult = 1 + targetRate;
+        const evalAS = x => calculateScenario([], [{ statId: 'atkSpeed', value: String(x) }], currentState, 'default', options);
+        const capVal = 149.999999;
+        const capRes = evalAS(capVal);
+        if (capRes.status === 'missing') return { status: 'missing', label, missing: capRes.missing };
+        if (capRes.status === 'error') return { status: 'error', label, reason: capRes.message };
+        if (capRes.mult < targetMult - 1e-12) {
           return {
             status: 'cap',
             label,
-            reason: `상한(150%)까지 올려도 도달 불가 (최대 ${formatPercent(maxRatePct)}까지 가능)`,
+            reason: `상한(150%)까지 올려도 도달 불가 (최대 ${formatPercent(capRes.ratePct)}까지 가능)`,
           };
         }
-        return { status: 'ok', label, value: (150 * targetRate * (100 + currV)) / (150 - currV), unit: '%' };
+
+        let lo = 0;
+        let hi = capVal;
+        for (let i = 0; i < 70; i++) {
+          const mid = (lo + hi) / 2;
+          const r = evalAS(mid);
+          if (r.status !== 'ok') return { status: 'error', label, reason: r.message || '계산 오류' };
+          if (r.mult >= targetMult) hi = mid;
+          else lo = mid;
+        }
+        return { status: 'ok', label, value: hi, unit: '%' };
       }
 
       if (statId === 'defPen') {
         const missing = [];
-        const currP = parseNum(cur.defPen);
+        const currPen = parseNum(cur.defPen);
         const D = parseNum(cur.monsterDefense);
-        if (Number.isNaN(currP)) missing.push(CURRENT_FIELD_META.defPen.label);
+        if (Number.isNaN(currPen)) missing.push(CURRENT_FIELD_META.defPen.label);
         if (Number.isNaN(D)) missing.push(CURRENT_FIELD_META.monsterDefense.label);
         if (missing.length > 0) return { status: 'missing', label, missing };
-        if (currP < 0 || currP >= 100 || D < 0) return { status: 'error', label, reason: '현재 방어관통력/몬스터 방어력 수치가 올바르지 않습니다.' };
+        if (currPen < 0 || currPen >= 100) {
+          return { status: 'error', label, reason: '현재 방어관통력 %는 0 이상 100 미만이어야 합니다.' };
+        }
+        if (D < 0) {
+          return { status: 'error', label, reason: '몬스터 방어력은 0 이상이어야 합니다.' };
+        }
+        if (D === 0) {
+          return { status: 'unavail', label, reason: '몬스터 방어력이 0이어서 상승 불가' };
+        }
 
-        const E = D * (1 - currP / 100);
-        const maxRatePct = (E / 6000) * 100;
-        const targetMult = 1 + targetRate;
-        if (D <= 0 || E <= 6000 * targetRate) {
+        const R = D * (1 - currPen / 100);
+        const maxRate = R / 6000;
+        if (targetRate >= maxRate - 1e-12) {
           return {
             status: 'cap',
             label,
-            reason: `상한(100%)까지 올려도 도달 불가 (최대 ${formatPercent(maxRatePct)}까지 가능)`,
+            reason: `상한(100%)까지 올려도 도달 불가 (최대 ${formatPercent(maxRate * 100)}까지 가능)`,
           };
         }
-        const neededPct = (100 * targetRate * (6000 + E)) / (targetMult * E);
-        return { status: 'ok', label, value: neededPct, unit: '%' };
+        const neededPen = (100 * (6000 + R) * targetRate) / (R * (1 + targetRate));
+        return { status: 'ok', label, value: neededPen, unit: '%' };
       }
 
       return { status: 'invalid' };
     }
 
-    function calcOnePctNeeded(statId, currentState) {
-      const res = calcStatForTargetRate(statId, 0.01, currentState);
+    function calcOnePctNeeded(statId, currentState, options = {}) {
+      const res = calcStatForTargetRate(statId, 0.01, currentState, options);
       if (res.status === 'ok') {
         return { ok: true, label: res.label, value: res.value, unit: res.unit };
       }
@@ -2961,14 +3830,35 @@
 
     function renderOnePctRefBoxHTML(rows) {
       const effectiveCurrent = getEffectiveCurrentState();
+      const neckEq = effectiveCurrent.relics.hexNecklace.equipped;
       const seen = new Set();
       const items = [];
 
       for (const r of rows) {
         if (!r || !r.statId || seen.has(r.statId)) continue;
         seen.add(r.statId);
-        const res = calcOnePctNeeded(r.statId, effectiveCurrent);
-        if (res) items.push(res);
+        const res0 = calcOnePctNeeded(r.statId, effectiveCurrent, { necklaceStack: 0 });
+        if (!res0) continue;
+
+        if (neckEq && r.statId === 'dmg' && res0.ok) {
+          const res3 = calcOnePctNeeded(r.statId, effectiveCurrent, { necklaceStack: 3 });
+          if (res3 && res3.ok && Math.abs(res0.value - res3.value) > 1e-9) {
+            items.push({
+              ok: true,
+              label: res0.label,
+              text: `${formatValueRange(res0.value, res3.value, res0.unit)}`,
+              suffix: ' (육각 목걸이 3~0중첩)',
+            });
+            continue;
+          }
+        }
+        items.push({
+          ok: res0.ok,
+          label: res0.label,
+          text: res0.ok ? `${formatRefValue(res0.value)}${res0.unit}` : '',
+          suffix: '',
+          reason: res0.reason || '',
+        });
       }
 
       if (items.length === 0) return '';
@@ -2981,7 +3871,7 @@
               <li class="ref-one-pct-item">
                 <span>
                   ${item.ok
-                    ? `${item.label} <strong class="ref-one-pct-val tabular-nums">${formatRefValue(item.value)}${item.unit}</strong>당 최종 DPS 1% 증가`
+                    ? `${item.label} <strong class="ref-one-pct-val tabular-nums">${item.text}</strong>당 최종 DPS 1% 증가${item.suffix}`
                     : `${item.label}: <span class="ref-one-pct-unavail">${item.reason}</span>`
                   }
                 </span>
@@ -3000,12 +3890,12 @@
              (statIdA === 'normalDmg' && statIdB === 'bossDmg');
     }
 
-    function calcOneToOneRatio(statIdA, statIdB, currentState) {
+    function calcOneToOneRatioSingle(statIdA, statIdB, currentState, necklaceStack = 0) {
       if (!statIdA || !statIdB || statIdA === statIdB) return null;
       if (isBossNormalPair(statIdA, statIdB)) return null;
 
-      const resA = calcOnePctNeeded(statIdA, currentState);
-      const resB = calcOnePctNeeded(statIdB, currentState);
+      const resA = calcOnePctNeeded(statIdA, currentState, { necklaceStack });
+      const resB = calcOnePctNeeded(statIdB, currentState, { necklaceStack });
       if (!resA || !resA.ok || !resB || !resB.ok) return null;
 
       const isFlatA = STAT_MAP[statIdA].isFlat;
@@ -3030,14 +3920,28 @@
       };
     }
 
-    function calcBreakEven(remRow, addStatId, currentState) {
+    function calcOneToOneRatio(statIdA, statIdB, currentState) {
+      const neckEq = currentState.relics.hexNecklace.equipped;
+      const r0 = calcOneToOneRatioSingle(statIdA, statIdB, currentState, 0);
+      if (!r0) return null;
+      if (neckEq && (statIdA === 'dmg' || statIdB === 'dmg')) {
+        const r3 = calcOneToOneRatioSingle(statIdA, statIdB, currentState, 3);
+        if (r3 && Math.abs(r0.ratio - r3.ratio) > 1e-9) {
+          return { ...r0, ratio3: r3.ratio, isRange: true };
+        }
+      }
+      return { ...r0, ratio3: r0.ratio, isRange: false };
+    }
+
+    function calcBreakEvenSingle(remRow, addStatId, currentState, necklaceStack = 0) {
       if (!remRow || !remRow.statId || !addStatId) return null;
       if (remRow.statId === addStatId || isBossNormalPair(remRow.statId, addStatId)) return null;
 
       const remVal = parseNum(remRow.value);
       if (Number.isNaN(remVal) || remVal <= 0) return null;
 
-      const res0 = calculateScenario([remRow], [], currentState, 'default');
+      const opts = { necklaceStack };
+      const res0 = calculateScenario([remRow], [], currentState, 'default', opts);
       if (res0.status !== 'ok') return null;
 
       const remLabel = REF_DISPLAY_NAMES[remRow.statId] || STAT_MAP[remRow.statId].name;
@@ -3049,13 +3953,14 @@
         return { ok: true, value: 0, remLabel, remVal, remUnit, addLabel, addUnit };
       }
 
-      const probe = calculateScenario([remRow], [{ statId: addStatId, value: '0.0001' }], currentState, 'default');
+      const probe = calculateScenario([remRow], [{ statId: addStatId, value: '0.0001' }], currentState, 'default', opts);
       if (probe.status !== 'ok') return null;
 
       function evalMult(x) {
-        return calculateScenario([remRow], [{ statId: addStatId, value: String(x) }], currentState, 'default');
+        return calculateScenario([remRow], [{ statId: addStatId, value: String(x) }], currentState, 'default', opts);
       }
 
+      const rel = currentState.relics || getDefaultRelicsState();
       let lo = 0;
       let hi = 1;
 
@@ -3073,20 +3978,84 @@
         hi = 149.999999;
       } else if (addStatId === 'critRate') {
         const currCR = parseNum(currentState.stats.critRate);
-        if (Number.isNaN(currCR) || currCR >= 100) {
-          return { ok: false, reason: '크리티컬 확률 상한(100%) 도달로 상쇄 불가', remLabel, remVal, remUnit, addLabel, addUnit };
+        if (Number.isNaN(currCR)) return null;
+        const bookEq = rel.ancientBook.equipped;
+        const ringEq = rel.ringOfCycle.equipped;
+
+        if (!bookEq && !ringEq) {
+          if (currCR >= 100) {
+            return { ok: false, reason: '크리티컬 확률 상한(100%) 도달로 상쇄 불가', remLabel, remVal, remUnit, addLabel, addUnit };
+          }
+          const capAdd = 100 - currCR;
+          const maxRes = evalMult(capAdd);
+          if (maxRes.status !== 'ok' || maxRes.mult < 1) {
+            return { ok: false, reason: '크리티컬 확률 상한(100%) 도달로 상쇄 불가', remLabel, remVal, remUnit, addLabel, addUnit };
+          }
+          hi = capAdd;
+        } else {
+          // 1구간: currCR < 100 -> [0, 100 - currCR)
+          if (currCR < 100) {
+            const cap1 = Math.max(0, 100 - currCR - 1e-7);
+            if (cap1 > 0) {
+              const r1 = evalMult(cap1);
+              if (r1.status === 'ok' && r1.mult >= 1 - 1e-12) {
+                lo = 0;
+                hi = cap1;
+                for (let i = 0; i < 70; i++) {
+                  const mid = (lo + hi) / 2;
+                  const mr = evalMult(mid);
+                  if (mr.status !== 'ok') return null;
+                  if (mr.mult >= 1) hi = mid;
+                  else lo = mid;
+                }
+                return { ok: true, value: hi, remLabel, remVal, remUnit, addLabel, addUnit };
+              }
+            }
+          }
+          // 2구간: nextCR >= 100
+          const startX = Math.max(0, 100 - currCR);
+          if (startX > 0) {
+            const r100 = evalMult(startX);
+            if (r100.status !== 'ok') return null;
+            if (r100.mult >= 1 - 1e-12) {
+              return { ok: true, value: startX, remLabel, remVal, remUnit, addLabel, addUnit };
+            }
+          }
+          lo = startX;
+          if (bookEq) {
+            hi = Math.max(startX + 1, 10);
+            while (hi < 1e9) {
+              const chk = evalMult(hi);
+              if (chk.status !== 'ok') return null;
+              if (chk.mult >= 1) break;
+              hi *= 2;
+            }
+            const fChk = evalMult(hi);
+            if (fChk.status !== 'ok' || fChk.mult < 1) {
+              return { ok: false, reason: '현재 조건에서 상쇄 불가', remLabel, remVal, remUnit, addLabel, addUnit };
+            }
+          } else {
+            const cap200 = Math.max(0, 200 - currCR);
+            const r200 = cap200 > 0 ? evalMult(cap200) : res0;
+            if (r200.status !== 'ok' || r200.mult < 1 - 1e-12) {
+              return { ok: false, reason: '크확 200%(순환의 고리 최대 중첩) 도달로 상쇄 불가', remLabel, remVal, remUnit, addLabel, addUnit };
+            }
+            hi = cap200;
+          }
         }
-        const capAdd = 100 - currCR;
-        const maxRes = evalMult(capAdd);
-        if (maxRes.status !== 'ok' || maxRes.mult < 1) {
-          return { ok: false, reason: '크리티컬 확률 상한(100%) 도달로 상쇄 불가', remLabel, remVal, remUnit, addLabel, addUnit };
-        }
-        hi = capAdd;
       } else if (addStatId === 'minDmg') {
         const currMin = parseNum(currentState.stats.minDmg);
         const currMax = parseNum(currentState.stats.maxDmg);
         if (Number.isNaN(currMin) || Number.isNaN(currMax)) return null;
-        const nextMax = remRow.statId === 'maxDmg' ? currMax - remVal : currMax;
+        let nextMax = remRow.statId === 'maxDmg' ? currMax - remVal : currMax;
+        if (remRow.statId === 'atkSpeed' && rel.helenaGloves.equipped) {
+          const currAspd = parseNum(currentState.stats.atkSpeed);
+          if (!Number.isNaN(currAspd) && remVal < 150) {
+            const remDist = (150 - currAspd) / (1 - remVal / 150);
+            const nextAspd = Math.max(0, 150 - remDist);
+            nextMax += (nextAspd - currAspd) * getHelenaRatio(rel.helenaGloves.star);
+          }
+        }
         if (currMin >= nextMax) {
           return { ok: false, reason: '최소 배율이 최대 배율 상한 이상이어서 상쇄 불가', remLabel, remVal, remUnit, addLabel, addUnit };
         }
@@ -3120,6 +4089,19 @@
       return { ok: true, value: hi, remLabel, remVal, remUnit, addLabel, addUnit };
     }
 
+    function calcBreakEven(remRow, addStatId, currentState) {
+      const neckEq = currentState.relics.hexNecklace.equipped;
+      const b0 = calcBreakEvenSingle(remRow, addStatId, currentState, 0);
+      if (!b0) return null;
+      if (neckEq && (remRow.statId === 'dmg' || addStatId === 'dmg')) {
+        const b3 = calcBreakEvenSingle(remRow, addStatId, currentState, 3);
+        if (b3 && b0.ok && b3.ok && Math.abs(b0.value - b3.value) > 1e-9) {
+          return { ...b0, value3: b3.value, isRange: true };
+        }
+      }
+      return { ...b0, value3: b0.value, isRange: false };
+    }
+
     function renderRatioRefBoxHTML() {
       const effectiveCurrent = getEffectiveCurrentState();
       if (appState.activeTab === 'B') {
@@ -3131,6 +4113,10 @@
         const ratioInfo = calcOneToOneRatio(statIdA, statIdB, effectiveCurrent);
         if (!ratioInfo) return '';
 
+        const rightValStr = ratioInfo.isRange
+          ? `${formatValueRange(ratioInfo.ratio, ratioInfo.ratio3, ratioInfo.rightUnit)} (목걸이 0~3중첩)`
+          : `${formatRefValue(ratioInfo.ratio)}${ratioInfo.rightUnit}`;
+
         return `
           <div class="ref-ratio-box">
             <div class="ref-ratio-title">참고: 현재 스탯 기준 1:1 환산비</div>
@@ -3138,7 +4124,7 @@
               <li class="ref-ratio-item">
                 <span>
                   ${ratioInfo.leftLabel} <strong class="ref-ratio-val tabular-nums">1${ratioInfo.leftUnit}</strong>
-                  ≈ ${ratioInfo.rightLabel} <strong class="ref-ratio-val tabular-nums">${formatRefValue(ratioInfo.ratio)}${ratioInfo.rightUnit}</strong>
+                  ≈ ${ratioInfo.rightLabel} <strong class="ref-ratio-val tabular-nums">${rightValStr}</strong>
                 </span>
               </li>
             </ul>
@@ -3159,22 +4145,28 @@
 
         const lines = [];
         if (ratioInfo) {
+          const rightValStr = ratioInfo.isRange
+            ? `${formatValueRange(ratioInfo.ratio, ratioInfo.ratio3, ratioInfo.rightUnit)} (목걸이 0~3중첩)`
+            : `${formatRefValue(ratioInfo.ratio)}${ratioInfo.rightUnit}`;
           lines.push(`
             <li class="ref-ratio-item">
               <span>
                 현재 스탯 기준(소량): ${ratioInfo.leftLabel} <strong class="ref-ratio-val tabular-nums">1${ratioInfo.leftUnit}</strong>
-                ≈ ${ratioInfo.rightLabel} <strong class="ref-ratio-val tabular-nums">${formatRefValue(ratioInfo.ratio)}${ratioInfo.rightUnit}</strong>
+                ≈ ${ratioInfo.rightLabel} <strong class="ref-ratio-val tabular-nums">${rightValStr}</strong>
               </span>
             </li>
           `);
         }
         if (breakEven) {
+          const beValStr = breakEven.isRange
+            ? `${formatValueRange(breakEven.value, breakEven.value3, breakEven.addUnit)} (목걸이 0~3중첩)`
+            : `${formatRefValue(breakEven.value)}${breakEven.addUnit}`;
           lines.push(`
             <li class="ref-ratio-item">
               <span>
                 빠지는 ${breakEven.remLabel} <strong class="ref-ratio-val tabular-nums">${formatRefValue(breakEven.remVal)}${breakEven.remUnit}</strong> 상쇄 기준 →
                 ${breakEven.ok
-                  ? `${breakEven.addLabel} 최소 <strong class="ref-breakeven-val tabular-nums">${formatRefValue(breakEven.value)}${breakEven.addUnit}</strong> 필요`
+                  ? `${breakEven.addLabel} 최소 <strong class="ref-breakeven-val tabular-nums">${beValStr}</strong> 필요`
                   : `${breakEven.addLabel}: <span class="ref-one-pct-unavail">${breakEven.reason}</span>`
                 }
               </span>
@@ -3239,6 +4231,51 @@
               <span>${msg}</span>
             </div>
           `).join('')}
+        </div>
+      `;
+    }
+
+    function renderRelicNoticesHTML(activeIds, effectiveCurrent) {
+      const rel = effectiveCurrent.relics || getDefaultRelicsState();
+      const lines = [];
+
+      if (rel.hexNecklace.equipped && activeIds.has('dmg')) {
+        lines.push(`육각 수정 목걸이 ⭐${rel.hexNecklace.star}: 중첩에 따라 데미지 % 효율이 증가하므로, 0중첩~3중첩 대응 수치 범위로 표기됩니다.`);
+      }
+
+      const ringRelevant = rel.ringOfCycle.equipped && (
+        activeIds.has('critRate') ||
+        activeIds.has('basicDmg') ||
+        activeIds.has('skillDmg') ||
+        (activeIds.has('critDmg') && Boolean(effectiveCurrent.critRateUnder100))
+      );
+      if (ringRelevant) {
+        const currCR = parseNum(effectiveCurrent.stats.critRate);
+        if (!Number.isNaN(currCR) && currCR >= 0) {
+          const rStar = rel.ringOfCycle.star;
+          const r0 = getRingEffect(currCR, rStar, true);
+          let effectText = '';
+          if (currCR < 100) {
+            effectText = `크확 +${fmtNum(r0.crBonus)}%`;
+          } else if (r0.basicBonus > 0) {
+            effectText = `스킬 데미지 +${fmtNum(r0.skillBonus)}% · 기공뎀 +${fmtNum(r0.basicBonus)}%`;
+          } else {
+            effectText = `스킬 데미지 +${fmtNum(r0.skillBonus)}%`;
+          }
+          lines.push(`순환의 고리 ⭐${rStar} 발동 기준: 프리셋 대비 고리 효과가 적용(5초 이후)된 [${effectText}] 스탯 기준으로 계산됩니다.`);
+        }
+      }
+
+      if (lines.length === 0) return '';
+
+      return `
+        <div class="relic-notice-box" role="note">
+          <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <div class="relic-notice-lines">
+            ${lines.map(line => `<p>${line}</p>`).join('')}
+          </div>
         </div>
       `;
     }
@@ -3385,7 +4422,9 @@
       const activeRows = getActiveRowsForCurrentTab();
       const hasCritDmg = activeRows.some(r => r && r.statId === 'critDmg');
       const hasCritRate = activeRows.some(r => r && r.statId === 'critRate');
-      if (!hasCritDmg || hasCritRate) return '';
+      const ringNeedsCR = appState.current.relics.ringOfCycle.equipped &&
+        activeRows.some(r => r && (r.statId === 'basicDmg' || r.statId === 'skillDmg'));
+      if (!hasCritDmg || hasCritRate || ringNeedsCR) return '';
 
       const isOn = Boolean(appState.current.critRateUnder100);
       return `
@@ -3547,14 +4586,110 @@
     }
 
     /* =========================================================================
-       9. Step 2 렌더링 (필수 현재 스탯 동적 표시)
+       9. Step 2 렌더링 (필수 현재 스탯 동적 표시 + 접고 펼치는 유물 바)
     ========================================================================= */
     let lastRenderedStep2Key = '';
+
+    function renderRelicBar() {
+      const container = document.getElementById('relic-bar-container');
+      if (!container) return;
+
+      const activeRows = getActiveRowsForCurrentTab();
+      const activeRelicIds = getActiveRelicIds(activeRows);
+      const relState = appState.current.relics;
+      const equippedRelics = RELICS.filter(r => relState[r.id] && relState[r.id].equipped);
+      const isOpen = appState.relicDrawerOpen;
+
+      const chipsHTML = equippedRelics.length === 0
+        ? `<span class="relic-bar-empty">미설정 (클릭하여 장착 유물 설정)</span>`
+        : `<div class="relic-chips">
+            ${equippedRelics.map(r => {
+              const st = relState[r.id];
+              const isAct = activeRelicIds.has(r.id);
+              return `
+                <span class="relic-chip ${isAct ? 'active-effect' : ''}" title="${r.name} ⭐${st.star}${isAct ? ' (현재 계산 반영중)' : ''}">
+                  <span class="relic-chip-icon">
+                    <img src="${r.img}" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';" />
+                    <span style="display:none;">${r.fallback}</span>
+                  </span>
+                  <span>${r.shortName}</span>
+                  <span class="relic-chip-star">⭐${st.star}</span>
+                </span>
+              `;
+            }).join('')}
+          </div>`;
+
+      container.innerHTML = `
+        <div class="relic-section">
+          <button
+            type="button"
+            id="btn-toggle-relic-drawer"
+            class="relic-bar-toggle ${isOpen ? 'open' : ''}"
+            aria-expanded="${isOpen ? 'true' : 'false'}"
+          >
+            <div class="relic-bar-left">
+              <span class="relic-bar-label">장착 유물</span>
+              ${chipsHTML}
+            </div>
+            <span class="relic-bar-right">
+              <span>${isOpen ? '접기' : '설정'}</span>
+              <svg fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </span>
+          </button>
+
+          <div class="relic-drawer ${isOpen ? 'open' : ''}">
+            <p class="relic-drawer-help">
+              유물 아이콘을 클릭해 장착/해제하고 <strong>⭐ 각성</strong>을 조절하세요. (자동 저장 · 모든 탭 공통 적용 · 프리셋에 미포함되는 <strong>순환의 고리·육각 수정 목걸이</strong> 효과도 자동 반영)
+            </p>
+            <div class="relic-grid">
+              ${RELICS.map(r => {
+                const st = relState[r.id] || { equipped: false, star: 0 };
+                const isAct = st.equipped && activeRelicIds.has(r.id);
+                return `
+                  <div class="relic-card ${st.equipped ? 'equipped' : ''}" data-relic="${r.id}">
+                    ${isAct ? `<span class="relic-active-badge">반영중</span>` : ''}
+                    <button type="button" class="relic-card-toggle" data-relic-toggle="${r.id}" aria-pressed="${st.equipped ? 'true' : 'false'}">
+                      <div class="relic-icon-frame">
+                        <img
+                          src="${r.img}"
+                          alt="${r.name}"
+                          class="relic-img"
+                          onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"
+                        />
+                        <span class="relic-fallback" aria-hidden="true">${r.fallback}</span>
+                        ${st.equipped ? `<span class="relic-e-badge">E</span>` : ''}
+                      </div>
+                      <span class="relic-name">${r.name}</span>
+                    </button>
+
+                    ${st.equipped ? `
+                      <div class="relic-star-ctrl">
+                        <button type="button" class="relic-star-btn" data-relic-star="${r.id}" data-delta="-1" ${st.star <= 0 ? 'disabled' : ''} aria-label="${r.name} 각성 감소">−</button>
+                        <span class="relic-star-val tabular-nums">⭐${st.star}</span>
+                        <button type="button" class="relic-star-btn" data-relic-star="${r.id}" data-delta="1" ${st.star >= r.maxStar ? 'disabled' : ''} aria-label="${r.name} 각성 증가">+</button>
+                      </div>
+                      <div class="relic-effect-text">${r.summaryFn(st.star)}</div>
+                    ` : `
+                      <div class="relic-unequipped-hint">클릭해 장착 (최대 ⭐${r.maxStar})</div>
+                    `}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
 
     function renderStep2(force = false) {
       const activeRows = getActiveRowsForCurrentTab();
       const req = getRequiredCurrentFields(activeRows);
-      const signature = JSON.stringify(req) + '|' + appState.current.ratioIsUnknown + '|' + appState.current.critRateUnder100;
+      const relicSig = JSON.stringify(appState.current.relics);
+      const signature = JSON.stringify(req) + '|' + appState.current.ratioIsUnknown + '|' + appState.current.critRateUnder100 + '|' + relicSig;
+
+      renderRelicBar();
 
       if (!force && signature === lastRenderedStep2Key) return;
       lastRenderedStep2Key = signature;
@@ -3653,7 +4788,7 @@
     }
 
     /* =========================================================================
-       10. Step 3 렌더링 (탭 A / B / C / D)
+       10. Step 3 렌더링 (탭 A / B / C / D · 육각 목걸이 0~3중첩 범위 지원)
     ========================================================================= */
     function getRateColorClass(ratePct) {
       if (ratePct > 1e-12) return 'text-gain';
@@ -3667,39 +4802,82 @@
       return '';
     }
 
+    function getRateColorClassRange(r0, r3) {
+      if (r0 > 1e-12 && r3 > 1e-12) return 'text-gain';
+      if (r0 < -1e-12 && r3 < -1e-12) return 'text-loss';
+      return '';
+    }
+
+    function getRateBoxClassRange(r0, r3) {
+      if (r0 > 1e-12 && r3 > 1e-12) return 'gain';
+      if (r0 < -1e-12 && r3 < -1e-12) return 'loss';
+      return '';
+    }
+
     function renderStatusBox(res) {
       return `<div class="status-box ${res.status === 'error' ? 'error' : ''}">${res.message}</div>`;
     }
 
-    function renderComparisonBlock(title, resA, resB) {
-      if (resA.status !== 'ok') return renderStatusBox(resA);
-      if (resB.status !== 'ok') return renderStatusBox(resB);
+    function pushPairFormula(formulaSections, baseTitle, pair) {
+      if (pair.r0.status !== 'ok') return;
+      if (pair.isRange) {
+        formulaSections.push({ title: `${baseTitle ? baseTitle + ' · ' : ''}육각 목걸이 0중첩`, steps: pair.r0.steps });
+        formulaSections.push({ title: `${baseTitle ? baseTitle + ' · ' : ''}육각 목걸이 3중첩`, steps: pair.r3.steps });
+      } else {
+        formulaSections.push({ title: baseTitle, steps: pair.r0.steps });
+      }
+    }
 
-      const diffRel = ((resA.mult / resB.mult) - 1) * 100;
-      const absDiff = Math.abs(diffRel);
+    function renderComparisonBlock(title, pairA, pairB) {
+      if (pairA.r0.status !== 'ok') return renderStatusBox(pairA.r0);
+      if (pairB.r0.status !== 'ok') return renderStatusBox(pairB.r0);
+
+      const a0 = pairA.r0, a3 = pairA.r3;
+      const b0 = pairB.r0, b3 = pairB.r3;
+
+      const adv0 = ((a0.mult / b0.mult) - 1) * 100;
+      const adv3 = ((a3.mult / b3.mult) - 1) * 100;
+      const hasRange = pairA.isRange || pairB.isRange;
+
+      let winClassA = '';
+      let winClassB = '';
       let winnerHTML = '';
 
-      if (absDiff < 1e-9) {
+      if (Math.abs(adv0) < 1e-9 && Math.abs(adv3) < 1e-9) {
         winnerHTML = `<div class="winner-banner">두 옵션의 최종 DPS 효율이 동일합니다.</div>`;
-      } else if (resA.mult > resB.mult) {
-        const adv = ((resA.mult / resB.mult) - 1) * 100;
-        winnerHTML = `<div class="winner-banner win-a tabular-nums">옵션 A가 옵션 B 대비 최종 딜 <span class="text-gain">${formatPercent(adv)}</span> 높음</div>`;
+      } else if (adv0 >= -1e-9 && adv3 >= -1e-9) {
+        winClassA = 'win-a';
+        const diffStr = formatPercentRange(Math.min(adv0, adv3), Math.max(adv0, adv3));
+        winnerHTML = `<div class="winner-banner win-a tabular-nums">옵션 A가 옵션 B 대비 최종 딜 <span class="text-gain">${diffStr}</span> 높음${hasRange ? ' (목걸이 0~3중첩)' : ''}</div>`;
+      } else if (adv0 <= 1e-9 && adv3 <= 1e-9) {
+        winClassB = 'win-b';
+        const bAdv0 = ((b0.mult / a0.mult) - 1) * 100;
+        const bAdv3 = ((b3.mult / a3.mult) - 1) * 100;
+        const diffStr = formatPercentRange(Math.min(bAdv0, bAdv3), Math.max(bAdv0, bAdv3));
+        winnerHTML = `<div class="winner-banner win-b tabular-nums">옵션 B가 옵션 A 대비 최종 딜 <span>${diffStr}</span> 높음${hasRange ? ' (목걸이 0~3중첩)' : ''}</div>`;
       } else {
-        const adv = ((resB.mult / resA.mult) - 1) * 100;
-        winnerHTML = `<div class="winner-banner win-b tabular-nums">옵션 B가 옵션 A 대비 최종 딜 <span>${formatPercent(adv)}</span> 높음</div>`;
+        const s0 = adv0 > 0
+          ? `0중첩: 옵션 A ${formatPercent(adv0)} 우세`
+          : `0중첩: 옵션 B ${formatPercent(((b0.mult / a0.mult) - 1) * 100)} 우세`;
+        const s3 = adv3 > 0
+          ? `3중첩: 옵션 A ${formatPercent(adv3)} 우세`
+          : `3중첩: 옵션 B ${formatPercent(((b3.mult / a3.mult) - 1) * 100)} 우세`;
+        winnerHTML = `<div class="winner-banner tabular-nums">육각 수정 목걸이 중첩 수에 따라 우위가 달라집니다. (${s0} / ${s3})</div>`;
       }
 
       return `
         <div class="split-section">
           ${title ? `<div class="split-title">${title}</div>` : ''}
           <div class="compare-grid">
-            <div class="compare-card ${resA.mult > resB.mult ? 'win-a' : ''}">
+            <div class="compare-card ${winClassA}">
               <div class="hero-label">옵션 A</div>
-              <div class="hero-value tabular-nums ${getRateColorClass(resA.ratePct)}">${formatPercent(resA.ratePct)}</div>
+              <div class="hero-value tabular-nums ${getRateColorClassRange(a0.ratePct, a3.ratePct)}">${formatPercentRange(a0.ratePct, a3.ratePct)}</div>
+              ${pairA.isRange ? `<div class="hero-sub">목걸이 0중첩 ~ 3중첩</div>` : ''}
             </div>
-            <div class="compare-card ${resB.mult > resA.mult ? 'win-b' : ''}">
+            <div class="compare-card ${winClassB}">
               <div class="hero-label">옵션 B</div>
-              <div class="hero-value tabular-nums ${getRateColorClass(resB.ratePct)}">${formatPercent(resB.ratePct)}</div>
+              <div class="hero-value tabular-nums ${getRateColorClassRange(b0.ratePct, b3.ratePct)}">${formatPercentRange(b0.ratePct, b3.ratePct)}</div>
+              ${pairB.isRange ? `<div class="hero-sub">목걸이 0중첩 ~ 3중첩</div>` : ''}
             </div>
           </div>
           ${winnerHTML}
@@ -3731,13 +4909,14 @@
         const scenarioNotices = [];
 
         for (const r of validRows) {
-          const res = calculateScenario([], [r], effectiveCurrent, 'default');
+          const pair = evalScenarioPair([], [r], effectiveCurrent, 'default');
           const labelWithVal = formatStatWithVal(r.statId, parseNum(r.value));
-          if (res.status === 'ok') {
-            calculated.push({ row: r, labelWithVal, res });
-            if (res.notices) scenarioNotices.push(...res.notices);
+          if (pair.r0.status === 'ok') {
+            const sortKey = (pair.r0.ratePct + pair.r3.ratePct) / 2;
+            calculated.push({ row: r, labelWithVal, pair, sortKey });
+            if (pair.r0.notices) scenarioNotices.push(...pair.r0.notices);
           } else {
-            pending.push({ labelWithVal, res });
+            pending.push({ labelWithVal, res: pair.r0 });
           }
         }
 
@@ -3754,30 +4933,38 @@
 
         if (validRows.length === 1 && calculated.length === 1) {
           const item = calculated[0];
+          const { r0, r3, isRange } = item.pair;
           mainHTML = `
-            <div class="hero-box ${getRateBoxClass(item.res.ratePct)}">
+            <div class="hero-box ${getRateBoxClassRange(r0.ratePct, r3.ratePct)}">
               <div class="hero-label">${item.labelWithVal} · 최종 DPS 상승률</div>
-              <div class="hero-value tabular-nums ${getRateColorClass(item.res.ratePct)}">${formatPercent(item.res.ratePct)}</div>
+              <div class="hero-value tabular-nums ${getRateColorClassRange(r0.ratePct, r3.ratePct)}">${formatPercentRange(r0.ratePct, r3.ratePct)}</div>
+              ${isRange ? `<div class="hero-sub">육각 수정 목걸이 0중첩 ~ 3중첩 기준</div>` : ''}
             </div>
           `;
-          formulaSections.push({ title: '', steps: item.res.steps });
+          pushPairFormula(formulaSections, '', item.pair);
         } else {
-          calculated.sort((a, b) => b.res.ratePct - a.res.ratePct);
+          calculated.sort((a, b) => b.sortKey - a.sortKey);
           mainHTML = `
             <div class="rank-list">
-              ${calculated.map((item, idx) => `
-                <div class="rank-item ${idx === 0 ? 'rank-first' : ''}">
-                  <div class="rank-left">
-                    <span class="rank-badge">${idx + 1}위</span>
-                    <span class="rank-name">${item.labelWithVal}</span>
+              ${calculated.map((item, idx) => {
+                const { r0, r3, isRange } = item.pair;
+                return `
+                  <div class="rank-item ${idx === 0 ? 'rank-first' : ''}">
+                    <div class="rank-left">
+                      <span class="rank-badge">${idx + 1}위</span>
+                      <span class="rank-name">${item.labelWithVal}</span>
+                    </div>
+                    <span class="rank-val tabular-nums ${getRateColorClassRange(r0.ratePct, r3.ratePct)}">
+                      ${formatPercentRange(r0.ratePct, r3.ratePct)}
+                      ${isRange ? `<span class="rank-sub">목걸이 0~3중첩</span>` : ''}
+                    </span>
                   </div>
-                  <span class="rank-val tabular-nums ${getRateColorClass(item.res.ratePct)}">${formatPercent(item.res.ratePct)}</span>
-                </div>
-              `).join('')}
+                `;
+              }).join('')}
             </div>
           `;
           calculated.forEach((item, idx) => {
-            formulaSections.push({ title: `${idx + 1}위 · ${item.labelWithVal}`, steps: item.res.steps });
+            pushPairFormula(formulaSections, `${idx + 1}위 · ${item.labelWithVal}`, item.pair);
           });
         }
 
@@ -3786,10 +4973,12 @@
             ${pending.map(p => `<div>• <strong>${p.labelWithVal}</strong>: ${p.res.message}</div>`).join('')}
           </div>
         ` : '';
+        const relicNoticesHTML = renderRelicNoticesHTML(activeIds, effectiveCurrent);
 
         container.innerHTML = `
           ${mainHTML}
           ${pendingHTML}
+          ${relicNoticesHTML}
           ${renderWarningsHTML(allWarnings)}
           ${onePctRefHTML}
           ${renderFormulaAccordionHTML(formulaSections)}
@@ -3814,43 +5003,51 @@
         const warnings = getContextualWarnings(activeIds, { splitMode: splitBossNormal });
 
         if (splitBossNormal) {
-          const bossA = calculateScenario([], appState.tabB.optionA, effectiveCurrent, 'boss');
-          const bossB = calculateScenario([], appState.tabB.optionB, effectiveCurrent, 'boss');
-          const normA = calculateScenario([], appState.tabB.optionA, effectiveCurrent, 'normal');
-          const normB = calculateScenario([], appState.tabB.optionB, effectiveCurrent, 'normal');
+          const bossA = evalScenarioPair([], appState.tabB.optionA, effectiveCurrent, 'boss');
+          const bossB = evalScenarioPair([], appState.tabB.optionB, effectiveCurrent, 'boss');
+          const normA = evalScenarioPair([], appState.tabB.optionA, effectiveCurrent, 'normal');
+          const normB = evalScenarioPair([], appState.tabB.optionB, effectiveCurrent, 'normal');
 
           const scenarioNotices = [
-            ...(bossA.notices || []), ...(bossB.notices || []),
-            ...(normA.notices || []), ...(normB.notices || []),
+            ...(bossA.r0.notices || []), ...(bossB.r0.notices || []),
+            ...(normA.r0.notices || []), ...(normB.r0.notices || []),
           ];
           const allWarnings = [...new Set([...scenarioNotices, ...warnings])];
+          const hasAnyOk = (bossA.r0.status === 'ok' && bossB.r0.status === 'ok') ||
+                           (normA.r0.status === 'ok' && normB.r0.status === 'ok');
+          const relicNoticesHTML = hasAnyOk ? renderRelicNoticesHTML(activeIds, effectiveCurrent) : '';
 
           const formulaSections = [];
-          if (bossA.status === 'ok') formulaSections.push({ title: '보스 기준 - 옵션 A', steps: bossA.steps });
-          if (bossB.status === 'ok') formulaSections.push({ title: '보스 기준 - 옵션 B', steps: bossB.steps });
-          if (normA.status === 'ok') formulaSections.push({ title: '일반 몬스터 기준 - 옵션 A', steps: normA.steps });
-          if (normB.status === 'ok') formulaSections.push({ title: '일반 몬스터 기준 - 옵션 B', steps: normB.steps });
+          pushPairFormula(formulaSections, '보스 기준 - 옵션 A', bossA);
+          pushPairFormula(formulaSections, '보스 기준 - 옵션 B', bossB);
+          pushPairFormula(formulaSections, '일반 몬스터 기준 - 옵션 A', normA);
+          pushPairFormula(formulaSections, '일반 몬스터 기준 - 옵션 B', normB);
 
           container.innerHTML = `
             ${renderComparisonBlock('보스 몬스터 기준 비교', bossA, bossB)}
             <div class="split-divider">
               ${renderComparisonBlock('일반 몬스터 기준 비교', normA, normB)}
             </div>
+            ${relicNoticesHTML}
             ${renderWarningsHTML(allWarnings)}
             ${ratioRefHTML}
             ${onePctRefHTML}
             ${renderFormulaAccordionHTML(formulaSections)}
           `;
         } else {
-          const resA = calculateScenario([], appState.tabB.optionA, effectiveCurrent, 'default');
-          const resB = calculateScenario([], appState.tabB.optionB, effectiveCurrent, 'default');
-          const allWarnings = [...new Set([...(resA.notices || []), ...(resB.notices || []), ...warnings])];
+          const pairA = evalScenarioPair([], appState.tabB.optionA, effectiveCurrent, 'default');
+          const pairB = evalScenarioPair([], appState.tabB.optionB, effectiveCurrent, 'default');
+          const allWarnings = [...new Set([...(pairA.r0.notices || []), ...(pairB.r0.notices || []), ...warnings])];
+          const relicNoticesHTML = (pairA.r0.status === 'ok' && pairB.r0.status === 'ok')
+            ? renderRelicNoticesHTML(activeIds, effectiveCurrent)
+            : '';
           const formulaSections = [];
-          if (resA.status === 'ok') formulaSections.push({ title: '옵션 A 계산 과정', steps: resA.steps });
-          if (resB.status === 'ok') formulaSections.push({ title: '옵션 B 계산 과정', steps: resB.steps });
+          pushPairFormula(formulaSections, '옵션 A 계산 과정', pairA);
+          pushPairFormula(formulaSections, '옵션 B 계산 과정', pairB);
 
           container.innerHTML = `
-            ${renderComparisonBlock('', resA, resB)}
+            ${renderComparisonBlock('', pairA, pairB)}
+            ${relicNoticesHTML}
             ${renderWarningsHTML(allWarnings)}
             ${ratioRefHTML}
             ${onePctRefHTML}
@@ -3875,57 +5072,66 @@
         const warnings = getContextualWarnings(activeIds, { splitMode: splitBossNormal });
 
         if (splitBossNormal) {
-          const resBoss = calculateScenario(appState.tabC.removed, appState.tabC.added, effectiveCurrent, 'boss');
-          const resNorm = calculateScenario(appState.tabC.removed, appState.tabC.added, effectiveCurrent, 'normal');
-          const allWarnings = [...new Set([...(resBoss.notices || []), ...(resNorm.notices || []), ...warnings])];
+          const pairBoss = evalScenarioPair(appState.tabC.removed, appState.tabC.added, effectiveCurrent, 'boss');
+          const pairNorm = evalScenarioPair(appState.tabC.removed, appState.tabC.added, effectiveCurrent, 'normal');
+          const allWarnings = [...new Set([...(pairBoss.r0.notices || []), ...(pairNorm.r0.notices || []), ...warnings])];
 
-          if (resBoss.status !== 'ok' && resNorm.status !== 'ok') {
-            container.innerHTML = renderStatusBox(resBoss) + ratioRefHTML + onePctRefHTML + renderWarningsHTML(allWarnings);
+          if (pairBoss.r0.status !== 'ok' && pairNorm.r0.status !== 'ok') {
+            container.innerHTML = renderStatusBox(pairBoss.r0) + ratioRefHTML + onePctRefHTML + renderWarningsHTML(allWarnings);
             return;
           }
 
+          const relicNoticesHTML = renderRelicNoticesHTML(activeIds, effectiveCurrent);
           const formulaSections = [];
-          if (resBoss.status === 'ok') formulaSections.push({ title: '보스 몬스터 기준 계산 과정', steps: resBoss.steps });
-          if (resNorm.status === 'ok') formulaSections.push({ title: '일반 몬스터 기준 계산 과정', steps: resNorm.steps });
+          pushPairFormula(formulaSections, '보스 몬스터 기준', pairBoss);
+          pushPairFormula(formulaSections, '일반 몬스터 기준', pairNorm);
 
           container.innerHTML = `
             <div class="two-col-grid">
-              <div class="hero-box ${resBoss.status === 'ok' ? getRateBoxClass(resBoss.ratePct) : ''}">
+              <div class="hero-box ${pairBoss.r0.status === 'ok' ? getRateBoxClassRange(pairBoss.r0.ratePct, pairBoss.r3.ratePct) : ''}">
                 <div class="hero-label">보스 몬스터 기준 결과</div>
-                ${resBoss.status === 'ok'
-                  ? `<div class="hero-value tabular-nums ${getRateColorClass(resBoss.ratePct)}">${formatPercent(resBoss.ratePct)}</div>`
-                  : `<div class="field-help text-loss">${resBoss.message}</div>`
+                ${pairBoss.r0.status === 'ok'
+                  ? `<div class="hero-value tabular-nums ${getRateColorClassRange(pairBoss.r0.ratePct, pairBoss.r3.ratePct)}">${formatPercentRange(pairBoss.r0.ratePct, pairBoss.r3.ratePct)}</div>
+                     ${pairBoss.isRange ? `<div class="hero-sub">목걸이 0중첩 ~ 3중첩</div>` : ''}`
+                  : `<div class="field-help text-loss">${pairBoss.r0.message}</div>`
                 }
               </div>
-              <div class="hero-box ${resNorm.status === 'ok' ? getRateBoxClass(resNorm.ratePct) : ''}">
+              <div class="hero-box ${pairNorm.r0.status === 'ok' ? getRateBoxClassRange(pairNorm.r0.ratePct, pairNorm.r3.ratePct) : ''}">
                 <div class="hero-label">일반 몬스터 기준 결과</div>
-                ${resNorm.status === 'ok'
-                  ? `<div class="hero-value tabular-nums ${getRateColorClass(resNorm.ratePct)}">${formatPercent(resNorm.ratePct)}</div>`
-                  : `<div class="field-help text-loss">${resNorm.message}</div>`
+                ${pairNorm.r0.status === 'ok'
+                  ? `<div class="hero-value tabular-nums ${getRateColorClassRange(pairNorm.r0.ratePct, pairNorm.r3.ratePct)}">${formatPercentRange(pairNorm.r0.ratePct, pairNorm.r3.ratePct)}</div>
+                     ${pairNorm.isRange ? `<div class="hero-sub">목걸이 0중첩 ~ 3중첩</div>` : ''}`
+                  : `<div class="field-help text-loss">${pairNorm.r0.message}</div>`
                 }
               </div>
             </div>
+            ${relicNoticesHTML}
             ${renderWarningsHTML(allWarnings)}
             ${ratioRefHTML}
             ${onePctRefHTML}
             ${renderFormulaAccordionHTML(formulaSections)}
           `;
         } else {
-          const res = calculateScenario(appState.tabC.removed, appState.tabC.added, effectiveCurrent, 'default');
-          const allWarnings = [...new Set([...(res.notices || []), ...warnings])];
-          if (res.status !== 'ok') {
-            container.innerHTML = renderStatusBox(res) + ratioRefHTML + onePctRefHTML + renderWarningsHTML(allWarnings);
+          const pair = evalScenarioPair(appState.tabC.removed, appState.tabC.added, effectiveCurrent, 'default');
+          const allWarnings = [...new Set([...(pair.r0.notices || []), ...warnings])];
+          if (pair.r0.status !== 'ok') {
+            container.innerHTML = renderStatusBox(pair.r0) + ratioRefHTML + onePctRefHTML + renderWarningsHTML(allWarnings);
             return;
           }
+          const relicNoticesHTML = renderRelicNoticesHTML(activeIds, effectiveCurrent);
+          const formulaSections = [];
+          pushPairFormula(formulaSections, '', pair);
           container.innerHTML = `
-            <div class="hero-box ${getRateBoxClass(res.ratePct)}">
+            <div class="hero-box ${getRateBoxClassRange(pair.r0.ratePct, pair.r3.ratePct)}">
               <div class="hero-label">교체 후 최종 DPS 변동</div>
-              <div class="hero-value tabular-nums ${getRateColorClass(res.ratePct)}">${formatPercent(res.ratePct)}</div>
+              <div class="hero-value tabular-nums ${getRateColorClassRange(pair.r0.ratePct, pair.r3.ratePct)}">${formatPercentRange(pair.r0.ratePct, pair.r3.ratePct)}</div>
+              ${pair.isRange ? `<div class="hero-sub">육각 수정 목걸이 0중첩 ~ 3중첩 기준</div>` : ''}
             </div>
+            ${relicNoticesHTML}
             ${renderWarningsHTML(allWarnings)}
             ${ratioRefHTML}
             ${onePctRefHTML}
-            ${renderFormulaAccordionHTML([{ title: '', steps: res.steps }])}
+            ${renderFormulaAccordionHTML(formulaSections)}
           `;
         }
         return;
@@ -3957,6 +5163,7 @@
         return;
       }
 
+      const neckEq = effectiveCurrent.relics.hexNecklace.equipped;
       const groupHTMLs = [];
       const formulaSections = [];
       const scenarioNotices = [];
@@ -3964,29 +5171,40 @@
       for (const baseRow of validBases) {
         const baseVal = parseNum(baseRow.value);
         const baseLabel = formatStatWithVal(baseRow.statId, baseVal);
-        const baseRes = calculateScenario([], [baseRow], effectiveCurrent, 'default');
+        const basePair = evalScenarioPair([], [baseRow], effectiveCurrent, 'default');
 
-        if (baseRes.status !== 'ok') {
+        if (basePair.r0.status !== 'ok') {
           groupHTMLs.push(`
             <div class="convert-group">
               <div class="convert-group-head">
                 <span class="convert-group-title">${baseLabel}</span>
               </div>
-              <div class="status-box ${baseRes.status === 'error' ? 'error' : ''}">${baseRes.message}</div>
+              <div class="status-box ${basePair.r0.status === 'error' ? 'error' : ''}">${basePair.r0.message}</div>
             </div>
           `);
           continue;
         }
 
-        if (baseRes.notices) scenarioNotices.push(...baseRes.notices);
-        const targetRate = baseRes.mult - 1;
+        if (basePair.r0.notices) scenarioNotices.push(...basePair.r0.notices);
+        const rate0 = basePair.r0.mult - 1;
+        const rate3 = basePair.r3.mult - 1;
         const rowsHTML = [];
-        const convSteps = [...baseRes.steps];
+        const convSteps = basePair.isRange
+          ? [...basePair.r0.steps, ...basePair.r3.steps]
+          : [...basePair.r0.steps];
 
         for (const tId of validTargets) {
-          const conv = calcStatForTargetRate(tId, targetRate, effectiveCurrent);
-          if (conv.status === 'ok') {
-            const targetText = `${conv.label} ${formatRefValue(conv.value)}${conv.unit}`;
+          const useNeckRange = neckEq && (baseRow.statId === 'dmg' || tId === 'dmg');
+          const conv0 = calcStatForTargetRate(tId, rate0, effectiveCurrent, { necklaceStack: 0 });
+          const conv3 = useNeckRange
+            ? calcStatForTargetRate(tId, rate3, effectiveCurrent, { necklaceStack: 3 })
+            : conv0;
+
+          if (conv0.status === 'ok' && conv3.status === 'ok') {
+            const diffRange = Math.abs(conv0.value - conv3.value) > 1e-9;
+            const targetText = diffRange
+              ? `${conv0.label} ${formatValueRange(conv0.value, conv3.value, conv0.unit)}`
+              : `${conv0.label} ${formatRefValue(conv0.value)}${conv0.unit}`;
             rowsHTML.push(`
               <div class="convert-card">
                 <div class="convert-eq tabular-nums">
@@ -3994,20 +5212,32 @@
                   <span class="convert-eq-op">=</span>
                   <span class="convert-eq-target">${targetText}</span>
                 </div>
+                ${diffRange ? `<span class="hero-sub">목걸이 0~3중첩</span>` : ''}
               </div>
             `);
-            convSteps.push(`환산 → ${targetText} (최종 DPS ${formatPercent(baseRes.ratePct)} 동일)`);
-          } else if (conv.status === 'missing') {
+            convSteps.push(`환산 → ${targetText} (최종 DPS ${formatPercentRange(basePair.r0.ratePct, basePair.r3.ratePct)} 동일)`);
+          } else if (conv0.status === 'missing' || conv3.status === 'missing') {
+            const miss = conv0.status === 'missing' ? conv0 : conv3;
             rowsHTML.push(`
               <div class="convert-card unavail">
-                <div class="field-help"><strong>${conv.label}</strong> 환산에 필요한 현재 스탯을 입력해 주세요: ${conv.missing.join(', ')}</div>
+                <div class="field-help"><strong>${miss.label}</strong> 환산에 필요한 현재 스탯을 입력해 주세요: ${miss.missing.join(', ')}</div>
+              </div>
+            `);
+          } else if (conv0.status === 'ok' || conv3.status === 'ok') {
+            const okPart = conv0.status === 'ok'
+              ? `0중첩: ${conv0.label} ${formatRefValue(conv0.value)}${conv0.unit} / 3중첩: ${conv3.reason}`
+              : `0중첩: ${conv0.reason} / 3중첩: ${conv3.label} ${formatRefValue(conv3.value)}${conv3.unit}`;
+            rowsHTML.push(`
+              <div class="convert-card unavail">
+                <div class="convert-eq">${baseLabel} <span class="convert-eq-op">→</span> ${conv0.label}</div>
+                <div class="convert-unavail-msg tabular-nums">${okPart}</div>
               </div>
             `);
           } else {
             rowsHTML.push(`
               <div class="convert-card unavail">
-                <div class="convert-eq">${baseLabel} <span class="convert-eq-op">→</span> ${conv.label}</div>
-                <div class="convert-unavail-msg">${conv.reason}</div>
+                <div class="convert-eq">${baseLabel} <span class="convert-eq-op">→</span> ${conv0.label}</div>
+                <div class="convert-unavail-msg">${conv0.reason}</div>
               </div>
             `);
           }
@@ -4019,7 +5249,7 @@
           <div class="convert-group">
             <div class="convert-group-head">
               <span class="convert-group-title">${baseLabel}</span>
-              <span class="convert-dps-pill tabular-nums">최종 DPS <strong>${formatPercent(baseRes.ratePct)}</strong></span>
+              <span class="convert-dps-pill tabular-nums">최종 DPS <strong>${formatPercentRange(basePair.r0.ratePct, basePair.r3.ratePct)}</strong>${basePair.isRange ? ' (0~3중첩)' : ''}</span>
             </div>
             <div class="convert-rows">
               ${rowsHTML.join('')}
@@ -4029,11 +5259,13 @@
       }
 
       const allWarnings = [...new Set([...scenarioNotices, ...warnings])];
+      const relicNoticesHTML = renderRelicNoticesHTML(activeIds, effectiveCurrent);
 
       container.innerHTML = `
         <div class="convert-groups">
           ${groupHTMLs.join('')}
         </div>
+        ${relicNoticesHTML}
         ${renderWarningsHTML(allWarnings)}
         ${onePctRefHTML}
         ${renderFormulaAccordionHTML(formulaSections)}
@@ -4226,6 +5458,44 @@
       }
     });
 
+    // Step 2 하단 유물 바 이벤트 위임 (열기/닫기 · 장착 ON/OFF · ⭐ 각성 조절)
+    document.getElementById('relic-bar-container').addEventListener('click', e => {
+      if (e.target.closest('#btn-toggle-relic-drawer')) {
+        appState.relicDrawerOpen = !appState.relicDrawerOpen;
+        renderRelicBar();
+        return;
+      }
+
+      const starBtn = e.target.closest('.relic-star-btn');
+      if (starBtn) {
+        e.stopPropagation();
+        const relicId = starBtn.dataset.relicStar;
+        const delta = parseInt(starBtn.dataset.delta, 10) || 0;
+        const meta = RELIC_MAP[relicId];
+        const st = appState.current.relics[relicId];
+        if (meta && st) {
+          st.star = Math.min(meta.maxStar, Math.max(0, st.star + delta));
+          saveCurrentState();
+          renderRelicBar();
+          renderStep3();
+        }
+        return;
+      }
+
+      const toggleBtn = e.target.closest('[data-relic-toggle]');
+      if (toggleBtn) {
+        const relicId = toggleBtn.dataset.relicToggle;
+        const st = appState.current.relics[relicId];
+        if (st) {
+          st.equipped = !st.equipped;
+          saveCurrentState();
+          renderStep1();
+          renderStep2(true);
+          renderStep3();
+        }
+      }
+    });
+
     document.getElementById('step3-container').addEventListener('click', e => {
       if (e.target.closest('#btn-toggle-formula')) {
         appState.formulaOpen = !appState.formulaOpen;
@@ -4281,10 +5551,10 @@
       appState.pendingResetMode = mode;
       if (mode === 'all') {
         modalTitleEl.textContent = '전체 초기화';
-        modalDescEl.textContent = '모든 탭(A·B·C·D)의 계산 대상 입력값과 저장된 현재 스탯을 전부 초기화할까요?';
+        modalDescEl.textContent = '모든 탭(A·B·C·D)의 계산 대상 입력값과 저장된 현재 스탯·유물 설정을 전부 초기화할까요?';
       } else {
         modalTitleEl.textContent = '현재 스탯 초기화';
-        modalDescEl.textContent = '저장된 모든 현재 스탯 수치(공격력, 주스탯, 크리티컬 데미지, 몬스터 방어력, 딜 비중 등)를 초기화할까요?';
+        modalDescEl.textContent = '저장된 모든 현재 스탯 수치와 장착 유물 설정을 초기화할까요?';
       }
       resetModal.classList.add('open');
     }
