@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>메키 간편 계산기 v1.6</title>
+  <title>메키 간편 계산기 v1.61</title>
   <!-- Pretendard 웹폰트 -->
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <style>
@@ -2619,6 +2619,302 @@
       color: var(--text-primary);
     }
 
+    /* =========================================================================
+       10. v1.61 UI/UX 개선 스타일
+    ========================================================================= */
+
+    /* (1) 상단 안내 배너 접기/펴기 */
+    .info-banner-expanded {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .info-banner-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .info-banner-top .info-row {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .banner-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      border: 1px solid var(--accent-border);
+      background-color: var(--bg-card);
+      color: var(--accent);
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .banner-toggle-btn:hover {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .info-banner-slim {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--warn-text);
+      line-height: 1.45;
+    }
+
+    .info-banner-slim-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .info-banner-slim-left svg {
+      width: 18px;
+      height: 18px;
+      color: var(--warn-border);
+      flex-shrink: 0;
+    }
+
+    .info-banner-slim-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .info-banner-slim-text strong {
+      color: var(--loss-text);
+      font-weight: 800;
+    }
+
+    .info-banner.is-collapsed {
+      padding: 9px 14px;
+      background-color: var(--warn-bg);
+      border-color: var(--warn-border);
+      gap: 0;
+    }
+
+    .info-banner.is-collapsed .info-banner-expanded {
+      display: none;
+    }
+
+    .info-banner.is-collapsed .info-banner-slim {
+      display: flex;
+    }
+
+    .info-banner.is-collapsed .banner-toggle-btn {
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .info-banner.is-collapsed .banner-toggle-btn:hover {
+      background-color: var(--warn-border);
+      color: #ffffff;
+    }
+
+    /* (2) 스크롤 시 상단 탭(A·B·C·D) 고정 + 모바일 컴팩트 변형 */
+    .tab-nav-sentinel {
+      height: 0;
+      margin-top: -18px;
+      pointer-events: none;
+    }
+
+    .tab-nav {
+      position: sticky;
+      top: calc(var(--header-h, 68px) + 6px);
+      z-index: 25;
+      transition: background-color 0.2s ease, box-shadow 0.2s ease, padding 0.18s ease, border-radius 0.18s ease;
+    }
+
+    .tab-nav.is-stuck {
+      background-color: rgba(226, 232, 240, 0.84);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .dark .tab-nav.is-stuck {
+      background-color: rgba(30, 41, 59, 0.84);
+    }
+
+    .tab-label-short {
+      display: none;
+    }
+
+    @media (max-width: 639px) {
+      .tab-nav.is-stuck {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 4px;
+        padding: 4px;
+        border-radius: 13px;
+      }
+
+      .tab-nav.is-stuck .tab-btn {
+        padding: 8px 4px;
+        font-size: 13px;
+        border-radius: 10px;
+      }
+
+      .tab-nav.is-stuck .tab-label-full {
+        display: none;
+      }
+
+      .tab-nav.is-stuck .tab-label-short {
+        display: inline;
+      }
+    }
+
+    /* (3) 아코디언 전용 탄성 바운스백 + 하단 스크롤 페이드 */
+    .accordion-panel-wrap {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .accordion-panel-wrap::after {
+      content: "";
+      position: absolute;
+      left: 1px;
+      right: 7px;
+      bottom: 1px;
+      height: 36px;
+      pointer-events: none;
+      border-radius: 0 0 11px 11px;
+      background: linear-gradient(to bottom, rgba(255, 255, 255, 0) 0%, var(--bg-card) 92%);
+      opacity: 0;
+      transition: opacity 0.18s ease;
+    }
+
+    .dark .accordion-panel-wrap::after {
+      background: linear-gradient(to bottom, rgba(20, 29, 46, 0) 0%, var(--bg-card) 92%);
+    }
+
+    .accordion-panel-wrap.has-more-bottom::after {
+      opacity: 1;
+    }
+
+    .accordion-panel {
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .accordion-panel-inner {
+      will-change: transform;
+      transform: translateY(0);
+    }
+
+    .accordion-panel-inner.bounce-return {
+      transition: transform 0.28s cubic-bezier(0.22, 1.4, 0.36, 1);
+    }
+
+    /* (4) C 탭 전용 맞바꾸기 버튼 바 */
+    .swap-bar {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 10px;
+    }
+
+    .btn-swap-c {
+      border-color: var(--accent-border);
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .btn-swap-c:hover {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .dark .btn-swap-c:hover {
+      background-color: #2563eb;
+      border-color: #3b82f6;
+      color: #ffffff;
+    }
+
+    /* (5) Step 3 스크롤 여백 & 하단 실시간 결과 미리보기 플로팅 칩 */
+    #step3-card {
+      scroll-margin-top: calc(var(--header-h, 68px) + 68px);
+    }
+
+    .floating-result-chip {
+      position: fixed;
+      left: 50%;
+      bottom: max(18px, env(safe-area-inset-bottom, 18px));
+      z-index: 35;
+      transform: translateX(-50%) translateY(14px);
+      opacity: 0;
+      pointer-events: none;
+      max-width: calc(100vw - 28px);
+      padding: 10px 18px;
+      border-radius: 9999px;
+      border: 1.5px solid var(--accent-border);
+      background-color: rgba(15, 23, 42, 0.92);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 800;
+      line-height: 1.35;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.28);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      cursor: pointer;
+      transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s ease;
+    }
+
+    .dark .floating-result-chip {
+      background-color: rgba(30, 41, 59, 0.94);
+      border-color: var(--accent-border);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+    }
+
+    .floating-result-chip.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+      pointer-events: auto;
+    }
+
+    .floating-result-chip:hover {
+      transform: translateX(-50%) translateY(-2px);
+    }
+
+    .floating-result-chip.chip-gain {
+      border-color: var(--gain-border);
+    }
+
+    .floating-result-chip.chip-loss {
+      border-color: var(--loss-border);
+    }
+
+    .floating-result-chip .chip-val-gain {
+      color: #4ade80;
+    }
+
+    .floating-result-chip .chip-val-loss {
+      color: #f87171;
+    }
+
+    .floating-result-chip .chip-val-accent {
+      color: #93c5fd;
+    }
+
     .hidden {
       display: none !important;
     }
@@ -2638,8 +2934,8 @@
         <div>
           <div class="brand-title-row">
             <h1 class="brand-title">메키 간편 계산기</h1>
-            <button id="btn-patch-notes" type="button" class="version-badge" title="패치노트 보기" aria-label="버전 v1.6 패치노트 보기">
-              v1.6 · 패치노트
+            <button id="btn-patch-notes" type="button" class="version-badge" title="패치노트 보기" aria-label="버전 v1.61 패치노트 보기">
+              v1.61 · 패치노트
             </button>
           </div>
           <p class="brand-sub">메이플키우기 스탯 자동 인식 · DPS 효율 · 비교 · 교체 · 환산</p>
@@ -2687,31 +2983,46 @@
   <main class="main-container">
 
     <!-- 상단 프리셋/입력 안내 배너 -->
-    <section class="info-banner" aria-label="입력 안내">
-      <div class="info-row">
-        <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
-        <p>
-          현재 스탯 입력 시 계산하려는 컨텐츠의 <strong>프리셋 창</strong>(예: 챕터 도전 프리셋, 챕터 보스 프리셋, 길드 토벌전 프리셋)에서 수치를 확인해 주세요.
-        </p>
+    <section id="info-banner" class="info-banner" aria-label="입력 안내">
+      <div class="info-banner-expanded">
+        <div class="info-banner-top">
+          <div class="info-row">
+            <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <p>
+              현재 스탯 입력 시 계산하려는 컨텐츠의 <strong>프리셋 창</strong>(예: 챕터 도전 프리셋, 챕터 보스 프리셋, 길드 토벌전 프리셋)에서 수치를 확인해 주세요.
+            </p>
+          </div>
+          <button type="button" class="banner-toggle-btn" data-banner-toggle aria-expanded="true">접기 ▴</button>
+        </div>
+        <div class="info-row info-warn-box">
+          <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+          <p>
+            <strong>[혼동 주의] 공격력+ · 주스탯+</strong>는 <span class="badge-i">i</span> 버튼을 누르기 전 표시되는 <strong>총 공격력 / 총 주스탯이 아닙니다.</strong> 반드시 프리셋 스탯 옆 <span class="badge-i">i</span> 버튼을 눌러 내부의 <strong>'+' 값</strong>과 <strong>'%' 값</strong>을 각각 확인해 입력해 주세요.
+          </p>
+        </div>
       </div>
-      <div class="info-row info-warn-box">
-        <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-        </svg>
-        <p>
-          <strong>[혼동 주의] 공격력+ · 주스탯+</strong>는 <span class="badge-i">i</span> 버튼을 누르기 전 표시되는 <strong>총 공격력 / 총 주스탯이 아닙니다.</strong> 반드시 프리셋 스탯 옆 <span class="badge-i">i</span> 버튼을 눌러 내부의 <strong>'+' 값</strong>과 <strong>'%' 값</strong>을 각각 확인해 입력해 주세요.
-        </p>
+      <div class="info-banner-slim">
+        <div class="info-banner-slim-left">
+          <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+          <span class="info-banner-slim-text"><strong>[혼동 주의]</strong> 공격력+ · 주스탯+는 <span class="badge-i">i</span> 내부의 '+' 값을 입력하세요.</span>
+        </div>
+        <button type="button" class="banner-toggle-btn" data-banner-toggle aria-expanded="false">펼치기 ▾</button>
       </div>
     </section>
 
     <!-- 4개 탭 네비게이션 -->
-    <nav class="tab-nav" role="tablist">
-      <button type="button" role="tab" data-tab="A" class="tab-btn active">A. 스탯 효율 계산</button>
-      <button type="button" role="tab" data-tab="B" class="tab-btn">B. 스탯 비교</button>
-      <button type="button" role="tab" data-tab="C" class="tab-btn">C. 스탯 교체</button>
-      <button type="button" role="tab" data-tab="D" class="tab-btn">D. 스탯 환산</button>
+    <div id="tab-nav-sentinel" class="tab-nav-sentinel" aria-hidden="true"></div>
+    <nav id="tab-nav" class="tab-nav" role="tablist">
+      <button type="button" role="tab" data-tab="A" class="tab-btn active"><span class="tab-label-full">A. 스탯 효율 계산</span><span class="tab-label-short">A.효율</span></button>
+      <button type="button" role="tab" data-tab="B" class="tab-btn"><span class="tab-label-full">B. 스탯 비교</span><span class="tab-label-short">B.비교</span></button>
+      <button type="button" role="tab" data-tab="C" class="tab-btn"><span class="tab-label-full">C. 스탯 교체</span><span class="tab-label-short">C.교체</span></button>
+      <button type="button" role="tab" data-tab="D" class="tab-btn"><span class="tab-label-full">D. 스탯 환산</span><span class="tab-label-short">D.환산</span></button>
     </nav>
 
     <!-- 탭별 슬림 설명 & 용도 안내 바 -->
@@ -2757,7 +3068,7 @@
     </section>
 
     <!-- Step 3: 실시간 계산 결과 -->
-    <section class="card">
+    <section id="step3-card" class="card">
       <div class="card-header">
         <div class="card-title-wrap">
           <span class="step-badge">3</span>
@@ -2783,6 +3094,9 @@
     </footer>
 
   </main>
+
+  <!-- 하단 실시간 결과 미리보기 플로팅 칩 -->
+  <button type="button" id="floating-result-chip" class="floating-result-chip tabular-nums" aria-label="계산 결과로 이동"></button>
 
   <!-- 초기화 확인 모달 (현재 스탯 / 전체 공용) -->
   <div id="reset-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
@@ -2830,13 +3144,23 @@
       <div class="patch-list">
         <div class="patch-entry">
           <div class="patch-entry-head">
-            <span class="patch-ver">v1.6</span>
+            <span class="patch-ver">v1.61</span>
             <span class="patch-tag">최신</span>
           </div>
           <ul class="patch-items">
-            <li><strong>Step 2 전체 접기/펴기 추가:</strong> 현재 스탯 입력이 끝난 뒤 ②번 영역을 한 줄(프리셋명·장착 유물 요약)로 접어두고 ①번과 ③번만 보며 빠르게 비교·캡처할 수 있습니다.</li>
-            <li><strong>원버튼 결과 공유(텍스트 복사 · 고해상도 이미지 공유):</strong> Step 3 우측 버튼으로 프리셋명·장착 유물·비교/교체 대상·핵심 결과만 깔끔하게 정리된 텍스트 또는 공유용 PNG 이미지를 바로 복사·저장할 수 있습니다.</li>
-            <li><strong>계산 과정 육각 수정 목걸이 중복 제거:</strong> 0중첩·3중첩 결과가 달라지는 <code>데미지 %</code> 항목만 중첩별로 병기하고, 나머지 공통 스탯 식은 1회만 출력하도록 간결화했습니다.</li>
+            <li><strong>상단 탭 고정 &amp; 안내 배너 접기:</strong> 스크롤해도 A·B·C·D 탭이 상단에 고정되며(모바일은 한 줄로 축소), 상단 혼동 주의 안내도 접어둘 수 있습니다.</li>
+            <li><strong>C 탭 스탯 맞바꾸기 &amp; 하단 결과 미리보기:</strong> C 탭에서 빠질 스탯과 추가될 스탯을 한 번에 맞바꿀 수 있고, 결과 영역이 가려지면 하단에 결과 미리보기 버튼이 나타납니다.</li>
+            <li><strong>스탯 선택 목록 사용성 개선:</strong> 선택 목록 바깥을 클릭하면 자동으로 닫히며, 목록 스크롤 시 부드러운 끝단 반동과 하단 페이드가 표시됩니다.</li>
+          </ul>
+        </div>
+        <div class="patch-entry">
+          <div class="patch-entry-head">
+            <span class="patch-ver">v1.6</span>
+          </div>
+          <ul class="patch-items">
+            <li><strong>②번 현재 스탯 영역 접기/펴기:</strong> 현재 스탯 입력 후 ②번 영역을 한 줄로 접어두고 ①번과 ③번만 보며 빠르게 비교할 수 있습니다.</li>
+            <li><strong>결과 텍스트 복사 &amp; 이미지 공유:</strong> ③번 계산 결과 우측 버튼으로 핵심 결과만 정리된 텍스트나 공유용 이미지를 바로 복사·저장할 수 있습니다.</li>
+            <li><strong>계산 과정 간결화:</strong> 육각 수정 목걸이 장착 시 중첩에 따라 달라지는 <code>데미지 %</code>만 나눠 보여주고 공통 항목은 한 번만 표시합니다.</li>
           </ul>
         </div>
         <div class="patch-entry">
@@ -2844,8 +3168,8 @@
             <span class="patch-ver">v1.5</span>
           </div>
           <ul class="patch-items">
-            <li><strong>간편 프리셋 관리 기능 추가:</strong> Step 2 상단에서 컨텐츠별 프리셋을 원클릭 전환·추가(최대 6개)·복사·삭제할 수 있으며, 모든 스탯과 장착 유물이 프리셋별로 자동 저장됩니다.</li>
-            <li><strong>프리셋 명칭 직접 입력 & 추천 아코디언 지원:</strong> 프리셋 이름을 자유롭게 직접 입력하거나 아코디언 목록(<code>챕터 보스</code> · <code>챕터 도전</code> · <code>월드 보스</code> · <code>길드 토벌전</code> · <code>일반몹 컨텐츠</code>)에서 간편하게 선택할 수 있습니다.</li>
+            <li><strong>컨텐츠별 프리셋 관리:</strong> ②번 영역 상단에서 프리셋을 최대 6개까지 추가·전환·복사·삭제할 수 있으며 스탯과 유물이 자동 저장됩니다.</li>
+            <li><strong>프리셋 이름 직접 입력 &amp; 추천 목록:</strong> 프리셋 이름을 직접 입력하거나 추천 목록(<code>챕터 보스</code> · <code>챕터 도전</code> · <code>월드 보스</code> · <code>길드 토벌전</code> · <code>일반몹 컨텐츠</code>)에서 고를 수 있습니다.</li>
           </ul>
         </div>
         <div class="patch-entry">
@@ -2853,7 +3177,7 @@
             <span class="patch-ver">v1.4.1</span>
           </div>
           <ul class="patch-items">
-            <li><strong>유물 각성 수치 직접 입력 지원:</strong> 기존 <code>−</code> / <code>+</code> 버튼 조절에 더해, 별(<code>⭐</code>) 옆 숫자를 클릭해 원하는 각성 단계(0~최대 각성)를 바로 입력할 수 있도록 개선했습니다.</li>
+            <li><strong>유물 각성 숫자 직접 입력:</strong> <code>−</code> / <code>+</code> 버튼 외에도 별(<code>⭐</code>) 옆 숫자를 눌러 원하는 각성 단계를 바로 입력할 수 있습니다.</li>
           </ul>
         </div>
         <div class="patch-entry">
@@ -2861,9 +3185,9 @@
             <span class="patch-ver">v1.4</span>
           </div>
           <ul class="patch-items">
-            <li><strong>유물 5종 효과 연동 추가:</strong> <code>헬레나의 오래된 장갑</code>(공속→최대뎀 배율), <code>고대의 책</code>(크확→크뎀 · 100% 초과 반영), <code>감정의 물병</code>(공속 60% 초과 3%당 최종 데미지), <code>순환의 고리</code>(크확 100% 미만 크확 / 100% 이상 스뎀·기공뎀 불연속 중첩), <code>육각 수정 목걸이</code>(데미지% 0~3중첩 범위 표기)를 정방향 계산과 역산(D탭·+1%·손익분기점)에 모두 반영했습니다.</li>
-            <li><strong>고대의 책 + 순환의 고리 구간별 연동:</strong> 두 유물 동시 장착 시 크확 100% 미만·경계·초과 구간에 따른 크뎀·스뎀·기공뎀 상호 연동을 정밀 계산합니다.</li>
-            <li><strong>접고 펼치는 유물 바 UI 추가:</strong> Step 2 하단에 개별 카드형 유물 장착·각성(⭐0~⭐8) 설정 바를 추가했습니다. (자동 저장 · 탭 간 연동)</li>
+            <li><strong>유물 5종 효과 자동 반영:</strong> <code>헬레나의 오래된 장갑</code> · <code>고대의 책</code> · <code>감정의 물병</code> · <code>순환의 고리</code> · <code>육각 수정 목걸이</code> 효과를 모든 계산과 환산에 반영할 수 있습니다.</li>
+            <li><strong>유물 동시 장착 연동:</strong> <code>고대의 책</code>과 <code>순환의 고리</code>를 함께 장착했을 때 크확 구간별 추가 효과를 정확하게 계산합니다.</li>
+            <li><strong>장착 유물 설정 바 추가:</strong> ②번 영역 하단에서 유물 장착 여부와 각성(⭐0~⭐8)을 간편하게 설정할 수 있습니다.</li>
           </ul>
         </div>
         <div class="patch-entry">
@@ -2871,8 +3195,8 @@
             <span class="patch-ver">v1.3.1</span>
           </div>
           <ul class="patch-items">
-            <li><strong>크확·크뎀 동시 선택 시 계산 일관성 수정:</strong> 같은 탭에 <code>크리티컬 확률 %</code>와 <code>크리티컬 데미지 %</code>가 함께 있을 때(A·B·C·D 탭 및 +1%/1:1/손익분기점 역산) 입력된 현재 크리티컬 확률이 크리티컬 데미지 계산에도 일관 적용되도록 수정했습니다.</li>
-            <li><strong>크확 100% 초과 구간 감소 안내 및 최소 배율 음수 방어:</strong> 크확 100% 초과 상태에서 감소 시 실효 반영 구간 안내를 추가하고, 최소 데미지 배율이 제거 후 0% 미만이 되는 경우 오류로 차단하도록 보완했습니다.</li>
+            <li><strong>크확·크뎀 동시 계산 정확도 개선:</strong> 같은 탭에 <code>크리티컬 확률 %</code>와 <code>크리티컬 데미지 %</code>를 함께 넣었을 때 입력한 현재 크확이 일관되게 반영됩니다.</li>
+            <li><strong>크확 초과 감소 안내 &amp; 입력 오류 차단:</strong> 크확 100% 초과 상태에서 줄어들 때 실제 적용 구간을 안내하고, 최소 배율이 0% 미만이 되는 잘못된 입력을 막습니다.</li>
           </ul>
         </div>
         <div class="patch-entry">
@@ -2880,8 +3204,8 @@
             <span class="patch-ver">v1.3</span>
           </div>
           <ul class="patch-items">
-            <li><strong>크리티컬 확률 % 추가 및 100% 미만 보정:</strong> 아코디언 목록에 <code>크리티컬 확률 %</code>를 추가하고 100% 상한 공식을 적용했습니다. 크리티컬 데미지 계산 시 100% 미만 직접 입력 토글도 지원합니다.</li>
-            <li><strong>최소 &gt; 최대 데미지 배율 상한 보정:</strong> 최소 데미지 배율이 최대 데미지 배율을 초과할 경우 최대 배율로 고정 적용되는 정확한 공식과 경고 안내를 반영했습니다.</li>
+            <li><strong>크리티컬 확률 % 추가:</strong> 스탯 선택 목록에 <code>크리티컬 확률 %</code>를 추가하고, 크뎀 계산 시 크확 100% 미만 직접 입력 옵션을 지원합니다.</li>
+            <li><strong>최소 &gt; 최대 데미지 배율 보정:</strong> 최소 배율이 최대 배율을 넘을 때 최대 배율로 고정되는 게임 규칙과 안내 문구를 반영했습니다.</li>
           </ul>
         </div>
         <div class="patch-entry">
@@ -2889,7 +3213,7 @@
             <span class="patch-ver">v1.2.1</span>
           </div>
           <ul class="patch-items">
-            <li><strong>방문자 수 카운터 추가:</strong> 페이지 하단에 오늘(일간) / 누적 방문자 수 배지를 추가했습니다.</li>
+            <li><strong>방문자 수 표시 추가:</strong> 페이지 하단에서 오늘 방문자와 누적 방문자 수를 확인할 수 있습니다.</li>
           </ul>
         </div>
         <div class="patch-entry">
@@ -2897,9 +3221,9 @@
             <span class="patch-ver">v1.2</span>
           </div>
           <ul class="patch-items">
-            <li><strong>C 탭 UI 오류 수정:</strong> 교체 스탯 입력 영역에서 우측 박스가 카드 바깥으로 벗어나던 레이아웃 문제를 해결했습니다.</li>
-            <li><strong>공격력+ / 주스탯+ 입력 혼동 주의 강조:</strong> 상단 안내 및 현재 스탯 입력란에 <code>i</code> 버튼 누르기 전 총 공격력·총 주스탯과 혼동하지 않도록 주의 문구를 강화했습니다.</li>
-            <li><strong>버전 표기 및 패치노트 추가:</strong> 상단 타이틀 옆 버전 배지를 눌러 변경 내역을 확인할 수 있습니다.</li>
+            <li><strong>C 탭 화면 깨짐 수정:</strong> 교체 스탯 입력 시 오른쪽 박스가 카드 밖으로 벗어나던 문제를 해결했습니다.</li>
+            <li><strong>공격력+ / 주스탯+ 입력 주의 강화:</strong> <code>i</code> 버튼 누르기 전 총 공격력·총 주스탯과 헷갈리지 않도록 안내 문구를 강조했습니다.</li>
+            <li><strong>버전 배지 &amp; 패치노트 추가:</strong> 상단 버전 배지를 눌러 업데이트 내역을 언제든 확인할 수 있습니다.</li>
           </ul>
         </div>
         <div class="patch-entry">
@@ -2907,9 +3231,9 @@
             <span class="patch-ver">v1.1</span>
           </div>
           <ul class="patch-items">
-            <li><strong>A 탭 병렬 효율 계산 및 순위 정렬:</strong> 여러 스탯(<code>OR</code>)을 동시 입력해 최종 DPS 상승률 내림차순으로 정렬하는 기능을 추가했습니다.</li>
-            <li><strong>D 탭(스탯 환산) 추가:</strong> 기준 스탯과 동일한 최종 DPS 상승률을 내는 환산 대상 스탯 수치를 역산(M×N 조합 지원)합니다.</li>
-            <li><strong>초기화 UI 개편 및 탭별 안내 추가:</strong> 현재 탭 입력 초기화, 현재 스탯/전체 초기화 메뉴, 탭별 설명·용도 안내 바, 아코디언 스탯 순서 고정을 적용했습니다.</li>
+            <li><strong>A 탭 여러 스탯 순위 비교:</strong> 여러 스탯(<code>OR</code>)을 한 번에 넣어 효율이 높은 순서대로 확인할 수 있습니다.</li>
+            <li><strong>D 탭(스탯 환산) 추가:</strong> 기준 스탯과 같은 효율을 내는 다른 스탯 수치를 모든 조합으로 한 번에 환산할 수 있습니다.</li>
+            <li><strong>초기화 메뉴 &amp; 탭 안내 정리:</strong> 현재 탭 초기화, 프리셋/전체 초기화 메뉴와 탭별 용도 안내를 추가했습니다.</li>
           </ul>
         </div>
       </div>
@@ -3006,6 +3330,7 @@
     const STORAGE_KEY_STATS = 'maple_raise_dps_current_stats_v1';
     const STORAGE_KEY_PRESETS = 'maple_raise_dps_presets_v1';
     const STORAGE_KEY_THEME = 'maple_raise_dps_theme_v1';
+    const STORAGE_KEY_BANNER = 'maple_raise_dps_banner_collapsed_v1';
 
     const PRESET_NAME_OPTIONS = [
       '챕터 보스',
@@ -4957,26 +5282,30 @@
             ` : ''}
           </div>
 
-          <div class="accordion-panel ${isOpen ? 'open' : ''}">
-            ${STATS.map(s => {
-              const selected = s.id === row.statId;
-              return `
-                <button
-                  type="button"
-                  class="accordion-option ${selected ? 'selected' : ''}"
-                  data-uid="${row.uid}"
-                  data-list="${listKey}"
-                  data-stat="${s.id}"
-                >
-                  <span>${s.name}</span>
-                  ${selected ? `
-                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-                    </svg>
-                  ` : ''}
-                </button>
-              `;
-            }).join('')}
+          <div class="accordion-panel-wrap ${isOpen ? 'open' : ''}">
+            <div class="accordion-panel ${isOpen ? 'open' : ''}">
+              <div class="accordion-panel-inner">
+                ${STATS.map(s => {
+                  const selected = s.id === row.statId;
+                  return `
+                    <button
+                      type="button"
+                      class="accordion-option ${selected ? 'selected' : ''}"
+                      data-uid="${row.uid}"
+                      data-list="${listKey}"
+                      data-stat="${s.id}"
+                    >
+                      <span>${s.name}</span>
+                      ${selected ? `
+                        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                        </svg>
+                      ` : ''}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
           </div>
         </div>
       `;
@@ -5102,6 +5431,11 @@
         titleEl.textContent = '교체 스탯 입력 (제거 / 추가)';
         subEl.textContent = '한쪽이 비어 있어도 계산 가능';
         container.innerHTML = `
+          <div class="swap-bar">
+            <button type="button" id="btn-swap-c" class="btn btn-sm btn-swap-c" title="빠질 스탯과 추가될 스탯을 서로 맞바꾸기">
+              ⇄ 빠질/추가 스탯 맞바꾸기
+            </button>
+          </div>
           <div class="two-col-grid">
             <div class="group-panel panel-red">
               <div class="group-header">
@@ -5179,6 +5513,7 @@
       if (critToggleHTML) {
         container.insertAdjacentHTML('beforeend', critToggleHTML);
       }
+      enhanceOpenAccordions(container);
     }
 
     /* =========================================================================
@@ -5228,24 +5563,28 @@
                   <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
                 </svg>
               </button>
-              <div class="accordion-panel ${accOpen ? 'open' : ''}" style="margin-top: 6px;">
-                ${PRESET_NAME_OPTIONS.map(opt => {
-                  const selected = activePreset.name === opt;
-                  return `
-                    <button
-                      type="button"
-                      class="accordion-option preset-name-option ${selected ? 'selected' : ''}"
-                      data-preset-opt="${escapeHTML(opt)}"
-                    >
-                      <span>${escapeHTML(opt)}</span>
-                      ${selected ? `
-                        <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-                        </svg>
-                      ` : ''}
-                    </button>
-                  `;
-                }).join('')}
+              <div class="accordion-panel-wrap ${accOpen ? 'open' : ''}" style="margin-top: 6px;">
+                <div class="accordion-panel ${accOpen ? 'open' : ''}">
+                  <div class="accordion-panel-inner">
+                    ${PRESET_NAME_OPTIONS.map(opt => {
+                      const selected = activePreset.name === opt;
+                      return `
+                        <button
+                          type="button"
+                          class="accordion-option preset-name-option ${selected ? 'selected' : ''}"
+                          data-preset-opt="${escapeHTML(opt)}"
+                        >
+                          <span>${escapeHTML(opt)}</span>
+                          ${selected ? `
+                            <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                            </svg>
+                          ` : ''}
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
               </div>
             </div>
             ${canDelete ? `
@@ -5327,6 +5666,7 @@
           ${appState.presetToastMsg ? `<div class="preset-toast">${escapeHTML(appState.presetToastMsg)}</div>` : ''}
         </div>
       `;
+      enhanceOpenAccordions(container);
     }
 
     function renderRelicBar() {
@@ -5588,8 +5928,8 @@
 
     function updateShareActionsVisibility() {
       const wrap = document.getElementById('step3-share-actions');
-      if (!wrap) return;
-      wrap.classList.toggle('hidden', !lastShareData);
+      if (wrap) wrap.classList.toggle('hidden', !lastShareData);
+      updateFloatingResultChip();
     }
 
     function getRateColorClass(ratePct) {
@@ -5703,6 +6043,19 @@
         winnerText = `육각 수정 목걸이 중첩 수에 따라 우위 변동 (${s0} / ${s3})`;
       }
 
+      let shortWinText = '두 옵션 동일';
+      if (winnerType === 'a') {
+        const diffStr = formatPercentRange(Math.min(adv0, adv3), Math.max(adv0, adv3));
+        shortWinText = `옵션 A ${diffStr} 우세`;
+      } else if (winnerType === 'b') {
+        const bAdv0 = ((b0.mult / a0.mult) - 1) * 100;
+        const bAdv3 = ((b3.mult / a3.mult) - 1) * 100;
+        const diffStr = formatPercentRange(Math.min(bAdv0, bAdv3), Math.max(bAdv0, bAdv3));
+        shortWinText = `옵션 B ${diffStr} 우세`;
+      } else if (Math.abs(adv0) >= 1e-9 || Math.abs(adv3) >= 1e-9) {
+        shortWinText = '목걸이 중첩별 우위 변동';
+      }
+
       return {
         title: title || '',
         rateA: formatPercentRange(a0.ratePct, a3.ratePct),
@@ -5713,6 +6066,7 @@
         colorB: getRateColorTypeRange(b0.ratePct, b3.ratePct),
         winnerType,
         winnerText,
+        shortWinText,
       };
     }
 
@@ -6968,7 +7322,7 @@
           ctx.fillStyle = P.textMuted;
           ctx.textBaseline = 'top';
           ctx.textAlign = 'left';
-          ctx.fillText('메이플키우기 스탯 효율 간편 계산기 v1.6', innerX, y + 10);
+          ctx.fillText('메이플키우기 스탯 효율 간편 계산기 v1.61', innerX, y + 10);
           ctx.textAlign = 'right';
           ctx.fillText('mapleidlecalc.github.io', innerX + innerW, y + 10);
         }
@@ -7098,10 +7452,12 @@
       sharePreviewImg.src = currentShareCanvas.toDataURL('image/png');
       setShareModalStatus('');
       shareImageModal.classList.add('open');
+      updateFloatingResultChip();
     }
 
     function closeShareImageModal() {
       shareImageModal.classList.remove('open');
+      updateFloatingResultChip();
     }
 
     document.getElementById('btn-share-image').addEventListener('click', openShareImageModal);
@@ -7140,8 +7496,19 @@
       setShareModalStatus(`이미지(${filename})를 저장했습니다.`);
     });
 
-    // Step 1 클릭 이벤트 위임 (아코디언 · 스탯 선택 · 행 추가/삭제 · 크확 100% 미만 토글)
+    // Step 1 클릭 이벤트 위임 (아코디언 · 스탯 선택 · 행 추가/삭제 · 맞바꾸기 · 크확 100% 미만 토글)
     document.getElementById('step1-container').addEventListener('click', e => {
+      if (e.target.closest('#btn-swap-c')) {
+        const tmp = appState.tabC.removed;
+        appState.tabC.removed = appState.tabC.added;
+        appState.tabC.added = tmp;
+        appState.openAccordionUid = null;
+        renderStep1();
+        renderStep2();
+        renderStep3();
+        return;
+      }
+
       if (e.target.closest('#btn-toggle-crit-under100')) {
         appState.current.critRateUnder100 = !appState.current.critRateUnder100;
         saveCurrentState();
@@ -7597,6 +7964,13 @@
 
     document.addEventListener('click', e => {
       if (!e.target.closest('.dropdown-wrap')) closeResetDropdown();
+      if (appState.openAccordionUid !== null) {
+        const openRow = e.target.closest(`.stat-row[data-uid="${appState.openAccordionUid}"]`);
+        if (!openRow) {
+          appState.openAccordionUid = null;
+          renderStep1();
+        }
+      }
     });
 
     // 초기화 확인 모달
@@ -7616,10 +7990,12 @@
         modalDescEl.textContent = `현재 선택된 [${activePreset.name}] 프리셋의 스탯 수치와 장착 유물 설정을 초기화할까요?`;
       }
       resetModal.classList.add('open');
+      updateFloatingResultChip();
     }
 
     function closeResetModal() {
       resetModal.classList.remove('open');
+      updateFloatingResultChip();
     }
 
     document.getElementById('btn-reset-current').addEventListener('click', () => openResetModal('current'));
@@ -7654,8 +8030,8 @@
 
     // 패치노트 모달
     const patchNotesModal = document.getElementById('patch-notes-modal');
-    function openPatchNotesModal() { patchNotesModal.classList.add('open'); }
-    function closePatchNotesModal() { patchNotesModal.classList.remove('open'); }
+    function openPatchNotesModal() { patchNotesModal.classList.add('open'); updateFloatingResultChip(); }
+    function closePatchNotesModal() { patchNotesModal.classList.remove('open'); updateFloatingResultChip(); }
 
     document.getElementById('btn-patch-notes').addEventListener('click', openPatchNotesModal);
     document.getElementById('btn-patch-close').addEventListener('click', closePatchNotesModal);
@@ -7679,16 +8055,312 @@
     });
 
     /* =========================================================================
+       12-2. v1.61 UI/UX 개선 로직
+             (아코디언 바운스백·페이드 / 상단 탭 고정 / 안내 배너 접기 / 플로팅 결과 칩)
+    ========================================================================= */
+
+    // (1) 아코디언 전용 탄성 바운스백 + 하단 스크롤 페이드
+    function updateAccordionFade(panel) {
+      const wrap = panel && panel.closest('.accordion-panel-wrap');
+      if (!wrap) return;
+      const hasMore = panel.scrollHeight > panel.clientHeight + 2 &&
+                      (panel.scrollTop + panel.clientHeight < panel.scrollHeight - 2);
+      wrap.classList.toggle('has-more-bottom', hasMore);
+    }
+
+    function bindAccordionEffects(panel) {
+      if (!panel || panel.dataset.v161Bound === '1') return;
+      panel.dataset.v161Bound = '1';
+      const inner = panel.querySelector('.accordion-panel-inner');
+      if (!inner) return;
+
+      const MAX_BOUNCE = 14;
+      let wheelResetTimer = null;
+      let wheelOffset = 0;
+
+      function applyBounce(offsetPx, withReturn = false) {
+        inner.classList.toggle('bounce-return', withReturn);
+        inner.style.transform = offsetPx === 0 ? 'translateY(0)' : `translateY(${offsetPx.toFixed(1)}px)`;
+      }
+
+      function scheduleReturn() {
+        if (wheelResetTimer) clearTimeout(wheelResetTimer);
+        wheelResetTimer = setTimeout(() => {
+          wheelOffset = 0;
+          applyBounce(0, true);
+        }, 120);
+      }
+
+      panel.addEventListener('scroll', () => {
+        updateAccordionFade(panel);
+      }, { passive: true });
+
+      // 데스크톱 마우스 휠 바운스백 (맨 위 / 맨 아래 도달 시)
+      panel.addEventListener('wheel', e => {
+        const atTop = panel.scrollTop <= 0;
+        const atBottom = panel.scrollTop + panel.clientHeight >= panel.scrollHeight - 1;
+        if ((atTop && e.deltaY < 0) || (atBottom && e.deltaY > 0)) {
+          e.preventDefault();
+          const dir = e.deltaY < 0 ? 1 : -1;
+          const step = Math.min(6, Math.max(2, Math.abs(e.deltaY) * 0.08));
+          wheelOffset = Math.max(-MAX_BOUNCE, Math.min(MAX_BOUNCE, wheelOffset + dir * step));
+          applyBounce(wheelOffset, false);
+          scheduleReturn();
+        } else if (wheelOffset !== 0) {
+          wheelOffset = 0;
+          applyBounce(0, true);
+        }
+      }, { passive: false });
+
+      // 모바일 터치 바운스백 (맨 위 / 맨 아래 도달 시)
+      let touchStartY = 0;
+      let touchDraggingEdge = false;
+
+      panel.addEventListener('touchstart', e => {
+        if (!e.touches || e.touches.length !== 1) return;
+        touchStartY = e.touches[0].clientY;
+        touchDraggingEdge = false;
+        inner.classList.remove('bounce-return');
+      }, { passive: true });
+
+      panel.addEventListener('touchmove', e => {
+        if (!e.touches || e.touches.length !== 1) return;
+        const dy = e.touches[0].clientY - touchStartY;
+        const atTop = panel.scrollTop <= 0;
+        const atBottom = panel.scrollTop + panel.clientHeight >= panel.scrollHeight - 1;
+
+        if ((atTop && dy > 0) || (atBottom && dy < 0)) {
+          touchDraggingEdge = true;
+          const damped = Math.sign(dy) * Math.min(MAX_BOUNCE, Math.pow(Math.abs(dy), 0.65) * 1.4);
+          applyBounce(damped, false);
+        } else if (touchDraggingEdge) {
+          touchDraggingEdge = false;
+          applyBounce(0, true);
+        }
+      }, { passive: true });
+
+      const resetTouchBounce = () => {
+        if (touchDraggingEdge) {
+          touchDraggingEdge = false;
+          applyBounce(0, true);
+        }
+      };
+      panel.addEventListener('touchend', resetTouchBounce, { passive: true });
+      panel.addEventListener('touchcancel', resetTouchBounce, { passive: true });
+    }
+
+    function enhanceOpenAccordions(root = document) {
+      const openPanels = root.querySelectorAll('.accordion-panel.open');
+      openPanels.forEach(panel => {
+        bindAccordionEffects(panel);
+        requestAnimationFrame(() => updateAccordionFade(panel));
+        setTimeout(() => updateAccordionFade(panel), 260);
+      });
+    }
+
+    // (2) 상단 안내 배너 접기/펴기 + localStorage 유지
+    const infoBannerEl = document.getElementById('info-banner');
+
+    function applyBannerCollapsed(collapsed, save = true) {
+      if (!infoBannerEl) return;
+      infoBannerEl.classList.toggle('is-collapsed', collapsed);
+      if (save) {
+        try {
+          localStorage.setItem(STORAGE_KEY_BANNER, collapsed ? '1' : '0');
+        } catch (e) {}
+      }
+      requestAnimationFrame(updateStickyTabState);
+    }
+
+    if (infoBannerEl) {
+      infoBannerEl.addEventListener('click', e => {
+        if (e.target.closest('[data-banner-toggle]')) {
+          const next = !infoBannerEl.classList.contains('is-collapsed');
+          applyBannerCollapsed(next, true);
+        }
+      });
+    }
+
+    // (3) 스크롤 시 상단 탭(A·B·C·D) 고정 + 모바일 컴팩트 변형
+    const siteHeaderEl = document.querySelector('.site-header');
+    const tabNavEl = document.getElementById('tab-nav');
+    const tabNavSentinelEl = document.getElementById('tab-nav-sentinel');
+    let stickyTicking = false;
+
+    function updateHeaderHeightVar() {
+      if (!siteHeaderEl) return 68;
+      const h = Math.ceil(siteHeaderEl.getBoundingClientRect().height);
+      document.documentElement.style.setProperty('--header-h', h + 'px');
+      return h;
+    }
+
+    function updateStickyTabState() {
+      if (!tabNavEl || !tabNavSentinelEl) return;
+      const headerH = updateHeaderHeightVar();
+      const sentinelTop = tabNavSentinelEl.getBoundingClientRect().top;
+      const isStuck = sentinelTop <= headerH + 8;
+      tabNavEl.classList.toggle('is-stuck', isStuck);
+    }
+
+    window.addEventListener('scroll', () => {
+      if (!stickyTicking) {
+        stickyTicking = true;
+        requestAnimationFrame(() => {
+          updateStickyTabState();
+          updateFloatingResultChip();
+          stickyTicking = false;
+        });
+      }
+    }, { passive: true });
+
+    window.addEventListener('resize', () => {
+      updateStickyTabState();
+      updateFloatingResultChip();
+    }, { passive: true });
+
+    if (typeof ResizeObserver !== 'undefined' && siteHeaderEl) {
+      const hdrObs = new ResizeObserver(() => updateStickyTabState());
+      hdrObs.observe(siteHeaderEl);
+    }
+
+    // (4) 하단 실시간 결과 미리보기 플로팅 칩
+    const step3CardEl = document.getElementById('step3-card');
+    const floatingChipEl = document.getElementById('floating-result-chip');
+    let isStep3Visible = true;
+
+    function buildFloatingChipContent(data) {
+      if (!data) return null;
+
+      if (data.tab === 'A' && data.aItems && data.aItems.length > 0) {
+        const top = data.aItems[0];
+        const valCls = top.colorType === 'gain' ? 'chip-val-gain' : (top.colorType === 'loss' ? 'chip-val-loss' : 'chip-val-accent');
+        const chipCls = top.colorType === 'gain' ? 'chip-gain' : (top.colorType === 'loss' ? 'chip-loss' : '');
+        if (data.aItems.length === 1) {
+          return {
+            chipCls,
+            html: `▶ 결과: <span class="${valCls}">${escapeHTML(top.rateText)}</span> (보기 ↓)`,
+          };
+        }
+        return {
+          chipCls,
+          html: `▶ 1위: ${escapeHTML(top.label)} <span class="${valCls}">${escapeHTML(top.rateText)}</span> (보기 ↓)`,
+        };
+      }
+
+      if (data.tab === 'B' && data.bBlocks && data.bBlocks.length > 0) {
+        const blk = data.bBlocks[0];
+        const valCls = blk.winnerType === 'b' ? 'chip-val-gain' : 'chip-val-accent';
+        const chipCls = blk.winnerType === 'b' ? 'chip-gain' : '';
+        const prefix = data.bBlocks.length > 1 && blk.title ? '보스 ' : '';
+        return {
+          chipCls,
+          html: `▶ ${prefix}결과: <span class="${valCls}">${escapeHTML(blk.shortWinText || blk.winnerText)}</span> (보기 ↓)`,
+        };
+      }
+
+      if (data.tab === 'C' && data.cResults && data.cResults.length > 0) {
+        if (data.cResults.length === 1) {
+          const res = data.cResults[0];
+          const valCls = res.colorType === 'gain' ? 'chip-val-gain' : (res.colorType === 'loss' ? 'chip-val-loss' : 'chip-val-accent');
+          const chipCls = res.colorType === 'gain' ? 'chip-gain' : (res.colorType === 'loss' ? 'chip-loss' : '');
+          return {
+            chipCls,
+            html: `▶ 결과: <span class="${valCls}">${escapeHTML(res.rateText)}</span> (보기 ↓)`,
+          };
+        }
+        const r0 = data.cResults[0];
+        const r1 = data.cResults[1];
+        const c0 = r0.colorType === 'gain' ? 'chip-val-gain' : (r0.colorType === 'loss' ? 'chip-val-loss' : 'chip-val-accent');
+        const c1 = r1.colorType === 'gain' ? 'chip-val-gain' : (r1.colorType === 'loss' ? 'chip-val-loss' : 'chip-val-accent');
+        return {
+          chipCls: '',
+          html: `▶ 보스 <span class="${c0}">${escapeHTML(r0.rateText)}</span> · 일반 <span class="${c1}">${escapeHTML(r1.rateText)}</span> (보기 ↓)`,
+        };
+      }
+
+      if (data.tab === 'D' && data.dGroups && data.dGroups.length > 0) {
+        let firstOk = null;
+        let totalOk = 0;
+        for (const g of data.dGroups) {
+          for (const r of g.rows) {
+            if (!r.isUnavail) {
+              if (!firstOk) firstOk = r;
+              totalOk++;
+            }
+          }
+        }
+        if (firstOk) {
+          const extra = totalOk > 1 ? ` 외 ${totalOk - 1}건` : '';
+          return {
+            chipCls: '',
+            html: `▶ 환산: <span class="chip-val-accent">${escapeHTML(firstOk.eqRight)}</span>${extra} (보기 ↓)`,
+          };
+        }
+      }
+
+      return null;
+    }
+
+    function checkStep3VisibilityFallback() {
+      if (!step3CardEl) return true;
+      const rect = step3CardEl.getBoundingClientRect();
+      const vh = window.innerHeight || document.documentElement.clientHeight;
+      return rect.top < vh - 60 && rect.bottom > 80;
+    }
+
+    function updateFloatingResultChip() {
+      if (!floatingChipEl) return;
+      const visibleNow = typeof IntersectionObserver !== 'undefined' ? isStep3Visible : checkStep3VisibilityFallback();
+      const anyModalOpen = Boolean(document.querySelector('.modal-backdrop.open'));
+      const preview = (!visibleNow && !anyModalOpen && lastShareData) ? buildFloatingChipContent(lastShareData) : null;
+
+      if (!preview) {
+        floatingChipEl.classList.remove('visible', 'chip-gain', 'chip-loss');
+        return;
+      }
+
+      floatingChipEl.innerHTML = preview.html;
+      floatingChipEl.classList.remove('chip-gain', 'chip-loss');
+      if (preview.chipCls) floatingChipEl.classList.add(preview.chipCls);
+      floatingChipEl.classList.add('visible');
+    }
+
+    if (typeof IntersectionObserver !== 'undefined' && step3CardEl) {
+      const step3Obs = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          isStep3Visible = entry.isIntersecting;
+        }
+        updateFloatingResultChip();
+      }, {
+        root: null,
+        threshold: 0.05,
+        rootMargin: '0px 0px -40px 0px',
+      });
+      step3Obs.observe(step3CardEl);
+    }
+
+    if (floatingChipEl && step3CardEl) {
+      floatingChipEl.addEventListener('click', () => {
+        step3CardEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+
+    /* =========================================================================
        13. 초기 실행
     ========================================================================= */
     (function init() {
       let savedTheme = 'light';
+      let savedBannerCollapsed = false;
       try {
         const t = localStorage.getItem(STORAGE_KEY_THEME);
         if (t === 'dark' || t === 'light') savedTheme = t;
+        savedBannerCollapsed = localStorage.getItem(STORAGE_KEY_BANNER) === '1';
       } catch (e) {}
       applyTheme(savedTheme);
+      applyBannerCollapsed(savedBannerCollapsed, false);
       renderAll(true);
+      updateStickyTabState();
+      updateFloatingResultChip();
     })();
   </script>
 </body>
