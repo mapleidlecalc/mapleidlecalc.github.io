@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>메키 간편 계산기 v1.6.1</title>
+  <title>메키 간편 계산기 v1.6.2</title>
   <!-- 브라우저 탭 파비콘 & 사파리/iOS 대표 아이콘 -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d4ed8'/%3E%3Crect x='17' y='11' width='30' height='42' rx='5' fill='none' stroke='%23ffffff' stroke-width='3.8'/%3E%3Crect x='22' y='16' width='20' height='9' rx='2' fill='%23f97316'/%3E%3Crect x='22' y='29' width='4.5' height='4.5' rx='1' fill='%23ffffff'/%3E%3Crect x='29.75' y='29' width='4.5' height='4.5' rx='1' fill='%23ffffff'/%3E%3Crect x='37.5' y='29' width='4.5' height='4.5' rx='1' fill='%23ffffff'/%3E%3Crect x='22' y='36.5' width='4.5' height='4.5' rx='1' fill='%23ffffff'/%3E%3Crect x='29.75' y='36.5' width='4.5' height='4.5' rx='1' fill='%23ffffff'/%3E%3Crect x='22' y='44' width='4.5' height='4.5' rx='1' fill='%23ffffff'/%3E%3Crect x='29.75' y='44' width='4.5' height='4.5' rx='1' fill='%23ffffff'/%3E%3Crect x='37.5' y='36.5' width='4.5' height='12' rx='1.2' fill='%23f97316'/%3E%3C/svg%3E" />
   <link rel="icon" type="image/png" sizes="180x180" href="./apple-touch-icon.png" />
@@ -1742,11 +1742,13 @@
       border: 1.5px solid var(--border-main);
       background-color: var(--bg-card);
       padding: 10px 8px;
+      min-height: 152px;
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: space-between;
       text-align: center;
-      gap: 7px;
+      gap: 8px;
       position: relative;
       transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
     }
@@ -1950,9 +1952,54 @@
     }
 
     .relic-unequipped-hint {
-      font-size: 11.5px;
-      font-weight: 500;
+      min-height: 30px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
       color: var(--text-muted);
+    }
+
+    .result-relic-row {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      line-height: 1.35;
+      margin-top: 2px;
+    }
+
+    .rank-val .result-relic-row {
+      justify-content: flex-end;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .mini-relic-icon {
+      width: 15px;
+      height: 15px;
+      border-radius: 4px;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-main);
+      vertical-align: -2.5px;
+      flex-shrink: 0;
+      font-size: 10px;
+    }
+
+    .mini-relic-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
     /* =========================================================================
@@ -3159,8 +3206,8 @@
         <div>
           <div class="brand-title-row">
             <h1 class="brand-title">메키 간편 계산기</h1>
-            <button id="btn-patch-notes" type="button" class="version-badge" title="패치노트 보기" aria-label="버전 v1.6.1 패치노트 보기">
-              v1.6.1 · 패치노트
+            <button id="btn-patch-notes" type="button" class="version-badge" title="패치노트 보기" aria-label="버전 v1.6.2 패치노트 보기">
+              v1.6.2 · 패치노트
             </button>
           </div>
           <p class="brand-sub">메이플키우기 스탯 자동 인식 · DPS 효율 · 비교 · 교체 · 환산</p>
@@ -3369,8 +3416,18 @@
       <div class="patch-list">
         <div class="patch-entry">
           <div class="patch-entry-head">
-            <span class="patch-ver">v1.6.1</span>
+            <span class="patch-ver">v1.6.2</span>
             <span class="patch-tag">최신</span>
+          </div>
+          <ul class="patch-items">
+            <li><strong>상단 헤더 · 탭 디자인 개선:</strong> 반투명 블러 헤더를 적용하고, 탭 아이콘을 컬러 SVG 4종으로 교체해 정렬과 시인성을 높였습니다.</li>
+            <li><strong>유물 장착 화면 간소화:</strong> 유물 안내 문구와 카드 하단 설명을 정리하고 카드 높이를 균일하게 맞췄습니다.</li>
+            <li><strong>결과창 · 공유 이미지 미니 유물 아이콘 표기:</strong> 모든 탭의 계산 결과와 공유 이미지에 실제 반영된 유물만 미니 아이콘으로 표시하며, <code>중첩</code> 표기를 <code>스택</code>으로 통일했습니다.</li>
+          </ul>
+        </div>
+        <div class="patch-entry">
+          <div class="patch-entry-head">
+            <span class="patch-ver">v1.6.1</span>
           </div>
           <ul class="patch-items">
             <li><strong>상단 탭 디자인·고정 &amp; 안내 배너 접기:</strong> 탭에 직관적인 이모지(⚡·🆚·🔄·💱)와 슬라이딩 효과를 적용했으며, 스크롤해도 상단에 고정되고(모바일은 한 줄로 축소) 상단 혼동 주의 안내도 접어둘 수 있습니다.</li>
@@ -4083,6 +4140,7 @@
       let totalMult = 1;
       const steps = [];
       const notices = [];
+      const appliedRelicSet = new Set();
       const validRemoved = [];
       const validAdded = [];
 
@@ -4151,7 +4209,8 @@
           const mult = afterDmg / beforeDmg;
           totalMult *= mult;
           if (neckEq) {
-            steps.push(`데미지 % [육각 수정 목걸이 ⭐${neckStar} · ${necklaceStack}중첩(×${fmtNum(neckMult)})]: (100 + ${fmtNum(neckMult)} × (${fmtNum(curr)} ${delta >= 0 ? '+' : '-'} ${fmtNum(Math.abs(delta))})) ÷ (100 + ${fmtNum(neckMult)} × ${fmtNum(curr)}) = ×${mult.toFixed(5)} (${formatPercent((mult - 1) * 100)})`);
+            appliedRelicSet.add('hexNecklace');
+            steps.push(`데미지 % [육각 수정 목걸이 ⭐${neckStar} · ${necklaceStack}스택(×${fmtNum(neckMult)})]: (100 + ${fmtNum(neckMult)} × (${fmtNum(curr)} ${delta >= 0 ? '+' : '-'} ${fmtNum(Math.abs(delta))})) ÷ (100 + ${fmtNum(neckMult)} × ${fmtNum(curr)}) = ×${mult.toFixed(5)} (${formatPercent((mult - 1) * 100)})`);
           } else {
             steps.push(`데미지 %: (100 + ${fmtNum(curr)} ${delta >= 0 ? '+' : '-'} ${fmtNum(Math.abs(delta))}) ÷ (100 + ${fmtNum(curr)}) = ×${mult.toFixed(5)} (${formatPercent((mult - 1) * 100)})`);
           }
@@ -4211,13 +4270,14 @@
             const k0 = getBottleStacks(currAspd);
             const k1 = getBottleStacks(newAspd);
             if (k0 !== k1) {
+              appliedRelicSet.add('bottleOfEmotion');
               const fd0 = k0 * perStack;
               const fd1 = k1 * perStack;
               const bMult = (100 + fd1) / (100 + fd0);
               totalMult *= bMult;
-              steps.push(`유물 [감정의 물병 ⭐${bStar}]: 공속 ${fmtNum(currAspd)}%(${k0}중첩, +${fmtNum(fd0)}%) → ${fmtNum(newAspd)}%(${k1}중첩, +${fmtNum(fd1)}%), 최종 데미지 (100 + ${fmtNum(fd1)}) ÷ (100 + ${fmtNum(fd0)}) = ×${bMult.toFixed(5)} (${formatPercent((bMult - 1) * 100)})`);
+              steps.push(`유물 [감정의 물병 ⭐${bStar}]: 공속 ${fmtNum(currAspd)}%(${k0}스택, +${fmtNum(fd0)}%) → ${fmtNum(newAspd)}%(${k1}스택, +${fmtNum(fd1)}%), 최종 데미지 (100 + ${fmtNum(fd1)}) ÷ (100 + ${fmtNum(fd0)}) = ×${bMult.toFixed(5)} (${formatPercent((bMult - 1) * 100)})`);
             } else {
-              steps.push(`유물 [감정의 물병 ⭐${bStar}]: ${k0}중첩(+${fmtNum(k0 * perStack)}%) 유지 (변동 없음)`);
+              steps.push(`유물 [감정의 물병 ⭐${bStar}]: ${k0}스택(+${fmtNum(k0 * perStack)}%) 유지 (변동 없음)`);
             }
           }
 
@@ -4225,6 +4285,9 @@
           if (rel.helenaGloves.equipped) {
             const gStar = rel.helenaGloves.star;
             deltaMaxFromGloves = deltaAspd * getHelenaRatio(gStar);
+            if (Math.abs(deltaMaxFromGloves) > 1e-12) {
+              appliedRelicSet.add('helenaGloves');
+            }
           }
         }
       }
@@ -4332,9 +4395,11 @@
 
           const relicTags = [];
           if (ringEq && (ring0.crBonus > 0 || ring1.crBonus > 0)) {
+            appliedRelicSet.add('ringOfCycle');
             relicTags.push(`순환의 고리 ⭐${ringStar} 전투 크확 ${fmtNum(combatCR0)}%→${fmtNum(combatCR1)}%`);
           }
           if (bookEq && (Math.abs(bookNetDelta) > 1e-9 || bookBonus0 > 0)) {
+            appliedRelicSet.add('ancientBook');
             relicTags.push(`고대의 책 ⭐${bookStar} 크뎀 ${bookNetDelta >= 0 ? '+' : '-'}${fmtNum(Math.abs(bookNetDelta))}% 연동`);
           }
           const tagStr = relicTags.length > 0 ? ` [${relicTags.join(' · ')}]` : '';
@@ -4456,10 +4521,12 @@
 
           const ringDetailParts = [];
           if (ringEq && (ring0.skillBonus > 0 || ring1.skillBonus > 0) && needSkill) {
+            appliedRelicSet.add('ringOfCycle');
             ringDetailParts.push(`스뎀 +${fmtNum(ring0.skillBonus)}%→+${fmtNum(ring1.skillBonus)}%`);
           }
           if (ringEq && (ring0.basicBonus > 0 || ring1.basicBonus > 0) && needBasic) {
-            ringDetailParts.push(`기공뎀 ${ring0.basicStacks}중첩(+${fmtNum(ring0.basicBonus)}%)→${ring1.basicStacks}중첩(+${fmtNum(ring1.basicBonus)}%)`);
+            appliedRelicSet.add('ringOfCycle');
+            ringDetailParts.push(`기공뎀 ${ring0.basicStacks}스택(+${fmtNum(ring0.basicBonus)}%)→${ring1.basicStacks}스택(+${fmtNum(ring1.basicBonus)}%)`);
           }
           const ringTag = ringDetailParts.length > 0 ? ` [순환의 고리 ⭐${ringStar}: ${ringDetailParts.join(' · ')}]` : '';
           steps.push(`기본 공격/스킬 데미지 %${ringTag} (비중 ${fmtNum(bRatio)}%:${fmtNum(100 - bRatio)}%): (${wBasic.toFixed(2)} × ${mBasic.toFixed(5)}) + (${wSkill.toFixed(2)} × ${mSkill.toFixed(5)}) = ×${mult.toFixed(5)} (${formatPercent((mult - 1) * 100)})`);
@@ -4578,22 +4645,25 @@
         ratePct: (totalMult - 1) * 100,
         steps,
         notices,
+        appliedRelics: RELICS.map(r => r.id).filter(id => appliedRelicSet.has(id)),
       };
     }
 
     /**
-     * 육각 수정 목걸이 장착 + 데미지 % 포함 시 0중첩 & 3중첩 쌍 계산
+     * 육각 수정 목걸이 장착 + 데미지 % 포함 시 0스택 & 3스택 쌍 계산
      */
     function evalScenarioPair(removedRows, addedRows, currentState, mode = 'default') {
       const neckEq = currentState.relics && currentState.relics.hexNecklace.equipped;
       const hasDmg = [...removedRows, ...addedRows].some(r => r && r.statId === 'dmg' && parseNum(r.value) > 0);
       const r0 = calculateScenario(removedRows, addedRows, currentState, mode, { necklaceStack: 0 });
       if (!neckEq || !hasDmg) {
-        return { isRange: false, r0, r3: r0 };
+        return { isRange: false, r0, r3: r0, appliedRelics: r0.appliedRelics || [] };
       }
       const r3 = calculateScenario(removedRows, addedRows, currentState, mode, { necklaceStack: 3 });
       const isRange = r0.status === 'ok' && r3.status === 'ok' && Math.abs(r0.ratePct - r3.ratePct) > 1e-12;
-      return { isRange, r0, r3 };
+      const merged = new Set([...(r0.appliedRelics || []), ...(r3.appliedRelics || [])]);
+      const appliedRelics = RELICS.map(r => r.id).filter(id => merged.has(id));
+      return { isRange, r0, r3, appliedRelics };
     }
 
     /* =========================================================================
@@ -4764,7 +4834,7 @@
             return {
               status: 'cap',
               label,
-              reason: `크확 200%(순환의 고리 최대 중첩)까지 올려도 도달 불가 (최대 ${formatPercent(maxRate * 100)}까지 가능)`,
+              reason: `크확 200%(순환의 고리 최대 스택)까지 올려도 도달 불가 (최대 ${formatPercent(maxRate * 100)}까지 가능)`,
             };
           }
           hi = cap200;
@@ -4976,6 +5046,35 @@
       return null;
     }
 
+    function renderMiniRelicIconHTML(relicId) {
+      const r = RELIC_MAP[relicId];
+      if (!r) return '';
+      return `<span class="mini-relic-icon" title="${r.name}"><img src="${r.img}" alt="${r.shortName}" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';" /><span style="display:none;">${r.fallback}</span></span>`;
+    }
+
+    function renderAppliedRelicsHTML(appliedRelics, isRange, asSpan = false) {
+      const ids = Array.isArray(appliedRelics) ? appliedRelics : [];
+      const otherIds = RELICS.map(r => r.id).filter(id => id !== 'hexNecklace' && ids.includes(id));
+      const hasNeck = Boolean(isRange);
+      if (!hasNeck && otherIds.length === 0) return '';
+
+      const tag = asSpan ? 'span' : 'div';
+      if (hasNeck && otherIds.length === 0) {
+        return `<${tag} class="result-relic-row">${renderMiniRelicIconHTML('hexNecklace')}<span>0~3 스택</span></${tag}>`;
+      }
+      if (!hasNeck && otherIds.length > 0) {
+        return `<${tag} class="result-relic-row">${otherIds.map(renderMiniRelicIconHTML).join('')}<span>효과 포함</span></${tag}>`;
+      }
+      return `<${tag} class="result-relic-row">${otherIds.map(renderMiniRelicIconHTML).join('')}${renderMiniRelicIconHTML('hexNecklace')}<span>0~3 스택 · 효과 포함</span></${tag}>`;
+    }
+
+    function getEquippedRelicsList() {
+      const relState = appState.current.relics || getDefaultRelicsState();
+      return RELICS
+        .filter(r => relState[r.id] && relState[r.id].equipped)
+        .map(r => ({ id: r.id, star: relState[r.id].star, shortName: r.shortName }));
+    }
+
     function renderOnePctRefBoxHTML(rows) {
       const effectiveCurrent = getEffectiveCurrentState();
       const neckEq = effectiveCurrent.relics.hexNecklace.equipped;
@@ -4995,7 +5094,7 @@
               ok: true,
               label: res0.label,
               text: `${formatValueRange(res0.value, res3.value, res0.unit)}`,
-              suffix: ' (육각 목걸이 3~0중첩)',
+              suffix: ` (${renderMiniRelicIconHTML('hexNecklace')} 3~0 스택)`,
             });
             continue;
           }
@@ -5186,7 +5285,7 @@
             const cap200 = Math.max(0, 200 - currCR);
             const r200 = cap200 > 0 ? evalMult(cap200) : res0;
             if (r200.status !== 'ok' || r200.mult < 1 - 1e-12) {
-              return { ok: false, reason: '크확 200%(순환의 고리 최대 중첩) 도달로 상쇄 불가', remLabel, remVal, remUnit, addLabel, addUnit };
+              return { ok: false, reason: '크확 200%(순환의 고리 최대 스택) 도달로 상쇄 불가', remLabel, remVal, remUnit, addLabel, addUnit };
             }
             hi = cap200;
           }
@@ -5262,7 +5361,7 @@
         if (!ratioInfo) return '';
 
         const rightValStr = ratioInfo.isRange
-          ? `${formatValueRange(ratioInfo.ratio, ratioInfo.ratio3, ratioInfo.rightUnit)} (목걸이 0~3중첩)`
+          ? `${formatValueRange(ratioInfo.ratio, ratioInfo.ratio3, ratioInfo.rightUnit)} (${renderMiniRelicIconHTML('hexNecklace')} 0~3 스택)`
           : `${formatRefValue(ratioInfo.ratio)}${ratioInfo.rightUnit}`;
 
         return `
@@ -5294,7 +5393,7 @@
         const lines = [];
         if (ratioInfo) {
           const rightValStr = ratioInfo.isRange
-            ? `${formatValueRange(ratioInfo.ratio, ratioInfo.ratio3, ratioInfo.rightUnit)} (목걸이 0~3중첩)`
+            ? `${formatValueRange(ratioInfo.ratio, ratioInfo.ratio3, ratioInfo.rightUnit)} (${renderMiniRelicIconHTML('hexNecklace')} 0~3 스택)`
             : `${formatRefValue(ratioInfo.ratio)}${ratioInfo.rightUnit}`;
           lines.push(`
             <li class="ref-ratio-item">
@@ -5307,7 +5406,7 @@
         }
         if (breakEven) {
           const beValStr = breakEven.isRange
-            ? `${formatValueRange(breakEven.value, breakEven.value3, breakEven.addUnit)} (목걸이 0~3중첩)`
+            ? `${formatValueRange(breakEven.value, breakEven.value3, breakEven.addUnit)} (${renderMiniRelicIconHTML('hexNecklace')} 0~3 스택)`
             : `${formatRefValue(breakEven.value)}${breakEven.addUnit}`;
           lines.push(`
             <li class="ref-ratio-item">
@@ -5388,7 +5487,7 @@
       const lines = [];
 
       if (rel.hexNecklace.equipped && activeIds.has('dmg')) {
-        lines.push(`육각 수정 목걸이 ⭐${rel.hexNecklace.star}: 중첩에 따라 데미지 % 효율이 증가하므로, 0중첩~3중첩 대응 수치 범위로 표기됩니다.`);
+        lines.push(`육각 수정 목걸이 ⭐${rel.hexNecklace.star}: 스택에 따라 데미지 % 효율이 증가하므로, 0스택~3스택 대응 수치 범위로 표기됩니다.`);
       }
 
       const ringRelevant = rel.ringOfCycle.equipped && (
@@ -5948,7 +6047,7 @@
 
           <div class="relic-drawer ${isOpen ? 'open' : ''}">
             <p class="relic-drawer-help">
-              유물 아이콘을 클릭해 장착/해제하고 <strong>⭐ 각성</strong>을 조절하세요. (자동 저장 · 모든 탭 공통 적용 · 프리셋에 미포함되는 <strong>순환의 고리·육각 수정 목걸이</strong> 효과도 자동 반영)
+              유물 아이콘을 클릭해 장착/해제하고 <strong>⭐ 각성</strong>을 조절하세요.
             </p>
             <div class="relic-grid">
               ${RELICS.map(r => {
@@ -5989,9 +6088,8 @@
                         </label>
                         <button type="button" class="relic-star-btn" data-relic-star="${r.id}" data-delta="1" ${st.star >= r.maxStar ? 'disabled' : ''} aria-label="${r.name} 각성 증가">+</button>
                       </div>
-                      <div class="relic-effect-text">${r.summaryFn(st.star)}</div>
                     ` : `
-                      <div class="relic-unequipped-hint">클릭해 장착 (최대 ⭐${r.maxStar})</div>
+                      <div class="relic-unequipped-hint">미장착</div>
                     `}
                   </div>
                 `;
@@ -6224,8 +6322,8 @@
             continue;
           }
         }
-        if (a) merged.push(`0중첩 · ${a}`);
-        if (b) merged.push(`3중첩 · ${b}`);
+        if (a) merged.push(`0스택 · ${a}`);
+        if (b) merged.push(`3스택 · ${b}`);
       }
       return merged;
     }
@@ -6252,22 +6350,22 @@
       } else if (adv0 >= -1e-9 && adv3 >= -1e-9) {
         winnerType = 'a';
         const diffStr = formatPercentRange(Math.min(adv0, adv3), Math.max(adv0, adv3));
-        winnerText = `옵션 A가 옵션 B 대비 최종 딜 ${diffStr} 높음${hasRange ? ' (목걸이 0~3중첩)' : ''}`;
+        winnerText = `옵션 A가 옵션 B 대비 최종 딜 ${diffStr} 높음${hasRange ? ' (육목 0~3 스택)' : ''}`;
       } else if (adv0 <= 1e-9 && adv3 <= 1e-9) {
         winnerType = 'b';
         const bAdv0 = ((b0.mult / a0.mult) - 1) * 100;
         const bAdv3 = ((b3.mult / a3.mult) - 1) * 100;
         const diffStr = formatPercentRange(Math.min(bAdv0, bAdv3), Math.max(bAdv0, bAdv3));
-        winnerText = `옵션 B가 옵션 A 대비 최종 딜 ${diffStr} 높음${hasRange ? ' (목걸이 0~3중첩)' : ''}`;
+        winnerText = `옵션 B가 옵션 A 대비 최종 딜 ${diffStr} 높음${hasRange ? ' (육목 0~3 스택)' : ''}`;
       } else {
         const s0 = adv0 > 0
-          ? `0중첩: 옵션 A ${formatPercent(adv0)} 우세`
-          : `0중첩: 옵션 B ${formatPercent(((b0.mult / a0.mult) - 1) * 100)} 우세`;
+          ? `0스택: 옵션 A ${formatPercent(adv0)} 우세`
+          : `0스택: 옵션 B ${formatPercent(((b0.mult / a0.mult) - 1) * 100)} 우세`;
         const s3 = adv3 > 0
-          ? `3중첩: 옵션 A ${formatPercent(adv3)} 우세`
-          : `3중첩: 옵션 B ${formatPercent(((b3.mult / a3.mult) - 1) * 100)} 우세`;
+          ? `3스택: 옵션 A ${formatPercent(adv3)} 우세`
+          : `3스택: 옵션 B ${formatPercent(((b3.mult / a3.mult) - 1) * 100)} 우세`;
         winnerType = 'tie';
-        winnerText = `육각 수정 목걸이 중첩 수에 따라 우위 변동 (${s0} / ${s3})`;
+        winnerText = `육각 수정 목걸이 스택 수에 따라 우위 변동 (${s0} / ${s3})`;
       }
 
       let shortWinText = '두 옵션 동일';
@@ -6280,16 +6378,18 @@
         const diffStr = formatPercentRange(Math.min(bAdv0, bAdv3), Math.max(bAdv0, bAdv3));
         shortWinText = `옵션 B ${diffStr} 우세`;
       } else if (Math.abs(adv0) >= 1e-9 || Math.abs(adv3) >= 1e-9) {
-        shortWinText = '목걸이 중첩별 우위 변동';
+        shortWinText = '목걸이 스택별 우위 변동';
       }
 
       return {
         title: title || '',
         rateA: formatPercentRange(a0.ratePct, a3.ratePct),
-        subA: pairA.isRange ? '목걸이 0~3중첩' : '',
+        isRangeA: pairA.isRange,
+        relicsA: pairA.appliedRelics || [],
         colorA: getRateColorTypeRange(a0.ratePct, a3.ratePct),
         rateB: formatPercentRange(b0.ratePct, b3.ratePct),
-        subB: pairB.isRange ? '목걸이 0~3중첩' : '',
+        isRangeB: pairB.isRange,
+        relicsB: pairB.appliedRelics || [],
         colorB: getRateColorTypeRange(b0.ratePct, b3.ratePct),
         winnerType,
         winnerText,
@@ -6317,21 +6417,21 @@
       } else if (adv0 >= -1e-9 && adv3 >= -1e-9) {
         winClassA = 'win-a';
         const diffStr = formatPercentRange(Math.min(adv0, adv3), Math.max(adv0, adv3));
-        winnerHTML = `<div class="winner-banner win-a tabular-nums">옵션 A가 옵션 B 대비 최종 딜 <span class="text-gain">${diffStr}</span> 높음${hasRange ? ' (목걸이 0~3중첩)' : ''}</div>`;
+        winnerHTML = `<div class="winner-banner win-a tabular-nums">옵션 A가 옵션 B 대비 최종 딜 <span class="text-gain">${diffStr}</span> 높음${hasRange ? ` (${renderMiniRelicIconHTML('hexNecklace')} 0~3 스택)` : ''}</div>`;
       } else if (adv0 <= 1e-9 && adv3 <= 1e-9) {
         winClassB = 'win-b';
         const bAdv0 = ((b0.mult / a0.mult) - 1) * 100;
         const bAdv3 = ((b3.mult / a3.mult) - 1) * 100;
         const diffStr = formatPercentRange(Math.min(bAdv0, bAdv3), Math.max(bAdv0, bAdv3));
-        winnerHTML = `<div class="winner-banner win-b tabular-nums">옵션 B가 옵션 A 대비 최종 딜 <span>${diffStr}</span> 높음${hasRange ? ' (목걸이 0~3중첩)' : ''}</div>`;
+        winnerHTML = `<div class="winner-banner win-b tabular-nums">옵션 B가 옵션 A 대비 최종 딜 <span>${diffStr}</span> 높음${hasRange ? ` (${renderMiniRelicIconHTML('hexNecklace')} 0~3 스택)` : ''}</div>`;
       } else {
         const s0 = adv0 > 0
-          ? `0중첩: 옵션 A ${formatPercent(adv0)} 우세`
-          : `0중첩: 옵션 B ${formatPercent(((b0.mult / a0.mult) - 1) * 100)} 우세`;
+          ? `0스택: 옵션 A ${formatPercent(adv0)} 우세`
+          : `0스택: 옵션 B ${formatPercent(((b0.mult / a0.mult) - 1) * 100)} 우세`;
         const s3 = adv3 > 0
-          ? `3중첩: 옵션 A ${formatPercent(adv3)} 우세`
-          : `3중첩: 옵션 B ${formatPercent(((b3.mult / a3.mult) - 1) * 100)} 우세`;
-        winnerHTML = `<div class="winner-banner tabular-nums">육각 수정 목걸이 중첩 수에 따라 우위가 달라집니다. (${s0} / ${s3})</div>`;
+          ? `3스택: 옵션 A ${formatPercent(adv3)} 우세`
+          : `3스택: 옵션 B ${formatPercent(((b3.mult / a3.mult) - 1) * 100)} 우세`;
+        winnerHTML = `<div class="winner-banner tabular-nums">육각 수정 목걸이 스택 수에 따라 우위가 달라집니다. (${s0} / ${s3})</div>`;
       }
 
       return `
@@ -6341,12 +6441,12 @@
             <div class="compare-card ${winClassA}">
               <div class="hero-label">옵션 A</div>
               <div class="hero-value tabular-nums ${getRateColorClassRange(a0.ratePct, a3.ratePct)}">${formatPercentRange(a0.ratePct, a3.ratePct)}</div>
-              ${pairA.isRange ? `<div class="hero-sub">목걸이 0중첩 ~ 3중첩</div>` : ''}
+              ${renderAppliedRelicsHTML(pairA.appliedRelics, pairA.isRange)}
             </div>
             <div class="compare-card ${winClassB}">
               <div class="hero-label">옵션 B</div>
               <div class="hero-value tabular-nums ${getRateColorClassRange(b0.ratePct, b3.ratePct)}">${formatPercentRange(b0.ratePct, b3.ratePct)}</div>
-              ${pairB.isRange ? `<div class="hero-sub">목걸이 0중첩 ~ 3중첩</div>` : ''}
+              ${renderAppliedRelicsHTML(pairB.appliedRelics, pairB.isRange)}
             </div>
           </div>
           ${winnerHTML}
@@ -6361,6 +6461,7 @@
       const onePctRefHTML = renderOnePctRefBoxHTML(activeRows);
       const activePresetName = getActivePreset().name;
       const relicSummary = getEquippedRelicsSummaryText();
+      const equippedRelics = getEquippedRelicsList();
       lastShareData = null;
 
       /* -----------------------------------------------------------------------
@@ -6407,12 +6508,12 @@
 
         if (validRows.length === 1 && calculated.length === 1) {
           const item = calculated[0];
-          const { r0, r3, isRange } = item.pair;
+          const { r0, r3, isRange, appliedRelics } = item.pair;
           mainHTML = `
             <div class="hero-box ${getRateBoxClassRange(r0.ratePct, r3.ratePct)}">
               <div class="hero-label">${item.labelWithVal} · 최종 DPS 상승률</div>
               <div class="hero-value tabular-nums ${getRateColorClassRange(r0.ratePct, r3.ratePct)}">${formatPercentRange(r0.ratePct, r3.ratePct)}</div>
-              ${isRange ? `<div class="hero-sub">육각 수정 목걸이 0중첩 ~ 3중첩 기준</div>` : ''}
+              ${renderAppliedRelicsHTML(appliedRelics, isRange)}
             </div>
           `;
           pushPairFormula(formulaSections, '', item.pair);
@@ -6421,7 +6522,7 @@
           mainHTML = `
             <div class="rank-list">
               ${calculated.map((item, idx) => {
-                const { r0, r3, isRange } = item.pair;
+                const { r0, r3, isRange, appliedRelics } = item.pair;
                 return `
                   <div class="rank-item ${idx === 0 ? 'rank-first' : ''}">
                     <div class="rank-left">
@@ -6430,7 +6531,7 @@
                     </div>
                     <span class="rank-val tabular-nums ${getRateColorClassRange(r0.ratePct, r3.ratePct)}">
                       ${formatPercentRange(r0.ratePct, r3.ratePct)}
-                      ${isRange ? `<span class="rank-sub">목걸이 0~3중첩</span>` : ''}
+                      ${renderAppliedRelicsHTML(appliedRelics, isRange)}
                     </span>
                   </div>
                 `;
@@ -6447,10 +6548,12 @@
           tabTitle: '스탯 효율 계산',
           presetName: activePresetName,
           relicSummary,
+          equippedRelics,
           aItems: calculated.map(item => ({
             label: item.labelWithVal,
             rateText: formatPercentRange(item.pair.r0.ratePct, item.pair.r3.ratePct),
-            sub: item.pair.isRange ? '목걸이 0~3중첩' : '',
+            isRange: item.pair.isRange,
+            appliedRelics: item.pair.appliedRelics || [],
             colorType: getRateColorTypeRange(item.pair.r0.ratePct, item.pair.r3.ratePct),
           })),
         };
@@ -6515,6 +6618,7 @@
               tabTitle: '스탯 비교',
               presetName: activePresetName,
               relicSummary,
+              equippedRelics,
               bOptA: formatValidRowLabels(appState.tabB.optionA),
               bOptB: formatValidRowLabels(appState.tabB.optionB),
               bBlocks,
@@ -6554,6 +6658,7 @@
               tabTitle: '스탯 비교',
               presetName: activePresetName,
               relicSummary,
+              equippedRelics,
               bOptA: formatValidRowLabels(appState.tabB.optionA),
               bOptB: formatValidRowLabels(appState.tabB.optionB),
               bBlocks: [blk],
@@ -6607,7 +6712,8 @@
             cResults.push({
               label: '보스 몬스터 기준 결과',
               rateText: formatPercentRange(pairBoss.r0.ratePct, pairBoss.r3.ratePct),
-              sub: pairBoss.isRange ? '목걸이 0~3중첩' : '',
+              isRange: pairBoss.isRange,
+              appliedRelics: pairBoss.appliedRelics || [],
               colorType: getRateColorTypeRange(pairBoss.r0.ratePct, pairBoss.r3.ratePct),
             });
           }
@@ -6615,7 +6721,8 @@
             cResults.push({
               label: '일반 몬스터 기준 결과',
               rateText: formatPercentRange(pairNorm.r0.ratePct, pairNorm.r3.ratePct),
-              sub: pairNorm.isRange ? '목걸이 0~3중첩' : '',
+              isRange: pairNorm.isRange,
+              appliedRelics: pairNorm.appliedRelics || [],
               colorType: getRateColorTypeRange(pairNorm.r0.ratePct, pairNorm.r3.ratePct),
             });
           }
@@ -6625,6 +6732,7 @@
               tabTitle: '스탯 교체',
               presetName: activePresetName,
               relicSummary,
+              equippedRelics,
               cRemoved: formatValidRowLabels(appState.tabC.removed),
               cAdded: formatValidRowLabels(appState.tabC.added),
               cResults,
@@ -6643,7 +6751,7 @@
                 <div class="hero-label">보스 몬스터 기준 결과</div>
                 ${pairBoss.r0.status === 'ok'
                   ? `<div class="hero-value tabular-nums ${getRateColorClassRange(pairBoss.r0.ratePct, pairBoss.r3.ratePct)}">${formatPercentRange(pairBoss.r0.ratePct, pairBoss.r3.ratePct)}</div>
-                     ${pairBoss.isRange ? `<div class="hero-sub">목걸이 0중첩 ~ 3중첩</div>` : ''}`
+                     ${renderAppliedRelicsHTML(pairBoss.appliedRelics, pairBoss.isRange)}`
                   : `<div class="field-help text-loss">${pairBoss.r0.message}</div>`
                 }
               </div>
@@ -6651,7 +6759,7 @@
                 <div class="hero-label">일반 몬스터 기준 결과</div>
                 ${pairNorm.r0.status === 'ok'
                   ? `<div class="hero-value tabular-nums ${getRateColorClassRange(pairNorm.r0.ratePct, pairNorm.r3.ratePct)}">${formatPercentRange(pairNorm.r0.ratePct, pairNorm.r3.ratePct)}</div>
-                     ${pairNorm.isRange ? `<div class="hero-sub">목걸이 0중첩 ~ 3중첩</div>` : ''}`
+                     ${renderAppliedRelicsHTML(pairNorm.appliedRelics, pairNorm.isRange)}`
                   : `<div class="field-help text-loss">${pairNorm.r0.message}</div>`
                 }
               </div>
@@ -6676,12 +6784,14 @@
             tabTitle: '스탯 교체',
             presetName: activePresetName,
             relicSummary,
+            equippedRelics,
             cRemoved: formatValidRowLabels(appState.tabC.removed),
             cAdded: formatValidRowLabels(appState.tabC.added),
             cResults: [{
               label: '교체 후 최종 DPS 변동',
               rateText: formatPercentRange(pair.r0.ratePct, pair.r3.ratePct),
-              sub: pair.isRange ? '육각 수정 목걸이 0중첩 ~ 3중첩 기준' : '',
+              isRange: pair.isRange,
+              appliedRelics: pair.appliedRelics || [],
               colorType: getRateColorTypeRange(pair.r0.ratePct, pair.r3.ratePct),
             }],
           };
@@ -6694,7 +6804,7 @@
             <div class="hero-box ${getRateBoxClassRange(pair.r0.ratePct, pair.r3.ratePct)}">
               <div class="hero-label">교체 후 최종 DPS 변동</div>
               <div class="hero-value tabular-nums ${getRateColorClassRange(pair.r0.ratePct, pair.r3.ratePct)}">${formatPercentRange(pair.r0.ratePct, pair.r3.ratePct)}</div>
-              ${pair.isRange ? `<div class="hero-sub">육각 수정 목걸이 0중첩 ~ 3중첩 기준</div>` : ''}
+              ${renderAppliedRelicsHTML(pair.appliedRelics, pair.isRange)}
             </div>
             ${relicNoticesHTML}
             ${renderWarningsHTML(allWarnings)}
@@ -6776,6 +6886,14 @@
             const targetText = diffRange
               ? `${conv0.label} ${formatValueRange(conv0.value, conv3.value, conv0.unit)}`
               : `${conv0.label} ${formatRefValue(conv0.value)}${conv0.unit}`;
+            const targetEval = conv0.value > 0
+              ? calculateScenario([], [{ statId: tId, value: String(conv0.value) }], effectiveCurrent, 'default', { necklaceStack: 0 })
+              : null;
+            const mergedRelicSet = new Set([
+              ...(basePair.appliedRelics || []),
+              ...((targetEval && targetEval.appliedRelics) || []),
+            ]);
+            const cardRelics = RELICS.map(r => r.id).filter(id => mergedRelicSet.has(id));
             rowsHTML.push(`
               <div class="convert-card">
                 <div class="convert-eq tabular-nums">
@@ -6783,14 +6901,15 @@
                   <span class="convert-eq-op">=</span>
                   <span class="convert-eq-target">${targetText}</span>
                 </div>
-                ${diffRange ? `<span class="hero-sub">목걸이 0~3중첩</span>` : ''}
+                ${renderAppliedRelicsHTML(cardRelics, diffRange, true)}
               </div>
             `);
             shareRows.push({
               eqLeft: baseLabel,
               eqRight: targetText,
               isUnavail: false,
-              sub: diffRange ? '목걸이 0~3중첩' : '',
+              isRange: diffRange,
+              appliedRelics: cardRelics,
             });
             convSteps.push(`환산 → ${targetText} (최종 DPS ${formatPercentRange(basePair.r0.ratePct, basePair.r3.ratePct)} 동일)`);
           } else if (conv0.status === 'missing' || conv3.status === 'missing') {
@@ -6802,8 +6921,8 @@
             `);
           } else if (conv0.status === 'ok' || conv3.status === 'ok') {
             const okPart = conv0.status === 'ok'
-              ? `0중첩: ${conv0.label} ${formatRefValue(conv0.value)}${conv0.unit} / 3중첩: ${conv3.reason}`
-              : `0중첩: ${conv0.reason} / 3중첩: ${conv3.label} ${formatRefValue(conv3.value)}${conv3.unit}`;
+              ? `0스택: ${conv0.label} ${formatRefValue(conv0.value)}${conv0.unit} / 3스택: ${conv3.reason}`
+              : `0스택: ${conv0.reason} / 3스택: ${conv3.label} ${formatRefValue(conv3.value)}${conv3.unit}`;
             rowsHTML.push(`
               <div class="convert-card unavail">
                 <div class="convert-eq">${baseLabel} <span class="convert-eq-op">→</span> ${conv0.label}</div>
@@ -6814,7 +6933,8 @@
               eqLeft: `${baseLabel} → ${conv0.label}`,
               eqRight: okPart,
               isUnavail: true,
-              sub: '',
+              isRange: false,
+              appliedRelics: [],
             });
           } else {
             rowsHTML.push(`
@@ -6827,7 +6947,8 @@
               eqLeft: `${baseLabel} → ${conv0.label}`,
               eqRight: conv0.reason,
               isUnavail: true,
-              sub: '',
+              isRange: false,
+              appliedRelics: [],
             });
           }
         }
@@ -6835,7 +6956,7 @@
         if (shareRows.length > 0) {
           shareDGroups.push({
             baseLabel,
-            dpsText: `${formatPercentRange(basePair.r0.ratePct, basePair.r3.ratePct)}${basePair.isRange ? ' (0~3중첩)' : ''}`,
+            dpsText: `${formatPercentRange(basePair.r0.ratePct, basePair.r3.ratePct)}${basePair.isRange ? ' (육목 0~3 스택)' : ''}`,
             rows: shareRows,
           });
         }
@@ -6846,7 +6967,7 @@
           <div class="convert-group">
             <div class="convert-group-head">
               <span class="convert-group-title">${baseLabel}</span>
-              <span class="convert-dps-pill tabular-nums">최종 DPS <strong>${formatPercentRange(basePair.r0.ratePct, basePair.r3.ratePct)}</strong>${basePair.isRange ? ' (0~3중첩)' : ''}</span>
+              <span class="convert-dps-pill tabular-nums">최종 DPS <strong>${formatPercentRange(basePair.r0.ratePct, basePair.r3.ratePct)}</strong>${basePair.isRange ? ' (0~3 스택)' : ''}</span>
             </div>
             <div class="convert-rows">
               ${rowsHTML.join('')}
@@ -6861,6 +6982,7 @@
           tabTitle: '스탯 환산',
           presetName: activePresetName,
           relicSummary,
+          equippedRelics,
           dGroups: shareDGroups,
         };
       }
@@ -6895,11 +7017,11 @@
         if (data.aItems.length === 1) {
           const it = data.aItems[0];
           lines.push(`대상 스탯: ${it.label}`);
-          lines.push(`▶ 최종 DPS 상승률: ${it.rateText}${it.sub ? ` (${it.sub})` : ''}`);
+          lines.push(`▶ 최종 DPS 상승률: ${it.rateText}${it.isRange ? ' (육목 0~3 스택)' : ''}`);
         } else {
           lines.push('[효율 순위]');
           data.aItems.forEach((it, idx) => {
-            lines.push(`${idx + 1}위. ${it.label} → ${it.rateText}${it.sub ? ` (${it.sub})` : ''}`);
+            lines.push(`${idx + 1}위. ${it.label} → ${it.rateText}${it.isRange ? ' (육목 0~3 스택)' : ''}`);
           });
         }
       } else if (data.tab === 'B') {
@@ -6908,7 +7030,7 @@
         data.bBlocks.forEach(blk => {
           lines.push('');
           if (blk.title) lines.push(`[${blk.title}]`);
-          lines.push(`옵션 A: ${blk.rateA}${blk.subA ? ` (${blk.subA})` : ''}  vs  옵션 B: ${blk.rateB}${blk.subB ? ` (${blk.subB})` : ''}`);
+          lines.push(`옵션 A: ${blk.rateA}${blk.isRangeA ? ' (육목 0~3 스택)' : ''}  vs  옵션 B: ${blk.rateB}${blk.isRangeB ? ' (육목 0~3 스택)' : ''}`);
           lines.push(`▶ ${blk.winnerText}`);
         });
       } else if (data.tab === 'C') {
@@ -6916,7 +7038,7 @@
         lines.push(`➕ 추가될 스탯: ${data.cAdded.length ? data.cAdded.join(' + ') : '없음'}`);
         lines.push('');
         data.cResults.forEach(res => {
-          lines.push(`▶ ${res.label}: ${res.rateText}${res.sub ? ` (${res.sub})` : ''}`);
+          lines.push(`▶ ${res.label}: ${res.rateText}${res.isRange ? ' (육목 0~3 스택)' : ''}`);
         });
       } else if (data.tab === 'D') {
         data.dGroups.forEach((grp, gIdx) => {
@@ -6926,7 +7048,7 @@
             if (r.isUnavail) {
               lines.push(`• ${r.eqLeft}: ${r.eqRight}`);
             } else {
-              lines.push(`• ${r.eqLeft} = ${r.eqRight}${r.sub ? ` (${r.sub})` : ''}`);
+              lines.push(`• ${r.eqLeft} = ${r.eqRight}${r.isRange ? ' (육목 0~3 스택)' : ''}`);
             }
           });
         });
@@ -7030,10 +7152,67 @@
       };
     }
 
+    const relicImageCache = {};
+
+    function loadRelicImage(relicId) {
+      if (relicImageCache[relicId] !== undefined) {
+        return Promise.resolve(relicImageCache[relicId]);
+      }
+      const meta = RELIC_MAP[relicId];
+      if (!meta || !meta.img || location.protocol === 'file:') {
+        relicImageCache[relicId] = null;
+        return Promise.resolve(null);
+      }
+      return new Promise(resolve => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          relicImageCache[relicId] = img;
+          resolve(img);
+        };
+        img.onerror = () => {
+          relicImageCache[relicId] = null;
+          resolve(null);
+        };
+        img.src = meta.img;
+      });
+    }
+
+    async function preloadRelicImages(ids) {
+      const unique = [...new Set(ids.filter(id => RELIC_MAP[id]))];
+      await Promise.all(unique.map(loadRelicImage));
+    }
+
+    function getCanvasRelicBadgeSpec(appliedRelics, isRange) {
+      const ids = Array.isArray(appliedRelics) ? appliedRelics : [];
+      const otherIds = RELICS.map(r => r.id).filter(id => id !== 'hexNecklace' && ids.includes(id));
+      const hasNeck = Boolean(isRange);
+      if (!hasNeck && otherIds.length === 0) return null;
+      if (hasNeck && otherIds.length === 0) {
+        return { icons: ['hexNecklace'], text: '0~3 스택' };
+      }
+      if (!hasNeck && otherIds.length > 0) {
+        return { icons: otherIds, text: '효과 포함' };
+      }
+      return { icons: [...otherIds, 'hexNecklace'], text: '0~3 스택 · 효과 포함' };
+    }
+
     /**
-     * 공유용 요약 카드 Canvas 생성 (2x 고해상도 · 2-pass 자동 높이 산출)
+     * 공유용 요약 카드 Canvas 생성 (2x 고해상도 · 2-pass 자동 높이 산출 · 유물 미니 아이콘 지원)
      */
-    function renderShareCanvas(data) {
+    async function renderShareCanvas(data) {
+      const neededIds = [];
+      (data.equippedRelics || []).forEach(r => neededIds.push(r.id));
+      if (data.aItems) data.aItems.forEach(it => { (it.appliedRelics || []).forEach(id => neededIds.push(id)); if (it.isRange) neededIds.push('hexNecklace'); });
+      if (data.bBlocks) data.bBlocks.forEach(b => {
+        (b.relicsA || []).forEach(id => neededIds.push(id));
+        (b.relicsB || []).forEach(id => neededIds.push(id));
+        if (b.isRangeA || b.isRangeB) neededIds.push('hexNecklace');
+      });
+      if (data.cResults) data.cResults.forEach(r => { (r.appliedRelics || []).forEach(id => neededIds.push(id)); if (r.isRange) neededIds.push('hexNecklace'); });
+      if (data.dGroups) data.dGroups.forEach(g => g.rows.forEach(r => { (r.appliedRelics || []).forEach(id => neededIds.push(id)); if (r.isRange) neededIds.push('hexNecklace'); }));
+      await preloadRelicImages(neededIds);
+
       const W = 680;
       const dpr = 2;
       const padOuter = 18;
@@ -7063,7 +7242,53 @@
         return { bg: P.subBg, border: P.border };
       }
 
-      // 레이아웃 측정 및 그리기 공용 함수 (draw === false 일 때 총 높이만 계산)
+      function drawMiniRelicIcon(relicId, x, y, size) {
+        const meta = RELIC_MAP[relicId];
+        if (!meta) return;
+        const img = relicImageCache[relicId];
+        drawRoundedRect(ctx, x, y, size, size, 4);
+        ctx.fillStyle = P.cardBg;
+        ctx.fill();
+        if (img) {
+          ctx.save();
+          drawRoundedRect(ctx, x, y, size, size, 4);
+          ctx.clip();
+          ctx.drawImage(img, x, y, size, size);
+          ctx.restore();
+        } else {
+          setFont(600, Math.round(size * 0.72));
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = P.text;
+          ctx.fillText(meta.fallback || '★', x + size / 2, y + size / 2 + 0.5);
+        }
+        drawRoundedRect(ctx, x, y, size, size, 4);
+        ctx.lineWidth = 0.9;
+        ctx.strokeStyle = P.border;
+        ctx.stroke();
+      }
+
+      function drawRelicBadgeRow(spec, anchorX, centerY, align = 'center', fontSize = 12, color = P.textSub) {
+        if (!spec) return;
+        const iconSize = 15;
+        const iconGap = 4;
+        setFont(700, fontSize);
+        const textW = ctx.measureText(spec.text).width;
+        const iconsW = spec.icons.length * iconSize + Math.max(0, spec.icons.length - 1) * iconGap;
+        const totalW = iconsW + 5 + textW;
+        let curX = align === 'center' ? (anchorX - totalW / 2) : (align === 'right' ? (anchorX - totalW) : anchorX);
+
+        spec.icons.forEach((id, idx) => {
+          drawMiniRelicIcon(id, curX, centerY - iconSize / 2, iconSize);
+          curX += iconSize + (idx < spec.icons.length - 1 ? iconGap : 5);
+        });
+
+        ctx.fillStyle = color;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(spec.text, curX, centerY + 0.5);
+      }
+
       function layoutAndDraw(draw) {
         let y = padOuter;
 
@@ -7077,21 +7302,9 @@
           ctx.lineWidth = 1.5;
           ctx.strokeStyle = P.border;
           ctx.stroke();
-
-          // 상단 메이플 오렌지 액센트 바
-          ctx.save();
-          drawRoundedRect(ctx, cardX, padOuter, cardW, canvas._logicalHeight - padOuter * 2, 18);
-          ctx.clip();
-          const grad = ctx.createLinearGradient(cardX, 0, cardX + cardW, 0);
-          grad.addColorStop(0, '#f97316');
-          grad.addColorStop(0.5, '#ea580c');
-          grad.addColorStop(1, '#f59e0b');
-          ctx.fillStyle = grad;
-          ctx.fillRect(cardX, padOuter, cardW, 5);
-          ctx.restore();
         }
 
-        y += 26;
+        y += 22;
 
         // 1) 상단 헤더: 탭 배지 + 프리셋명
         setFont(800, 14);
@@ -7120,11 +7333,9 @@
         }
         y += 40;
 
-        // 2) 장착 유물 요약 바
-        setFont(600, 13.5);
-        const relicPrefix = '장착 유물: ';
-        const relicLines = wrapCanvasLines(ctx, relicPrefix + data.relicSummary, innerW - 28);
-        const relicBoxH = relicLines.length * 20 + 18;
+        // 2) 장착 유물 요약 바 (미니 유물 아이콘 + ⭐N 칩)
+        const eqList = data.equippedRelics || [];
+        const relicBoxH = 42;
         if (draw) {
           drawRoundedRect(ctx, innerX, y, innerW, relicBoxH, 11);
           ctx.fillStyle = P.subBg;
@@ -7132,12 +7343,45 @@
           ctx.lineWidth = 1;
           ctx.strokeStyle = P.subtle;
           ctx.stroke();
+
+          setFont(700, 13);
           ctx.fillStyle = P.textSub;
-          ctx.textBaseline = 'top';
+          ctx.textBaseline = 'middle';
           ctx.textAlign = 'left';
-          relicLines.forEach((ln, idx) => {
-            ctx.fillText(ln, innerX + 14, y + 10 + idx * 20);
-          });
+          const labelTxt = '장착 유물';
+          ctx.fillText(labelTxt, innerX + 14, y + relicBoxH / 2 + 0.5);
+
+          let cx = innerX + 14 + ctx.measureText(labelTxt).width + 12;
+          if (eqList.length === 0) {
+            setFont(600, 13);
+            ctx.fillStyle = P.textMuted;
+            ctx.fillText('없음', cx, y + relicBoxH / 2 + 0.5);
+          } else {
+            eqList.forEach(item => {
+              const starTxt = `⭐${item.star}`;
+              setFont(800, 12.5);
+              const starW = ctx.measureText(starTxt).width;
+              const chipW = 6 + 18 + 5 + starW + 8;
+              const chipH = 26;
+              const chipY = y + (relicBoxH - chipH) / 2;
+
+              drawRoundedRect(ctx, cx, chipY, chipW, chipH, 999);
+              ctx.fillStyle = P.cardBg;
+              ctx.fill();
+              ctx.lineWidth = 1;
+              ctx.strokeStyle = P.border;
+              ctx.stroke();
+
+              drawMiniRelicIcon(item.id, cx + 5, chipY + 4, 18);
+
+              ctx.fillStyle = '#d97706';
+              ctx.textAlign = 'left';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(starTxt, cx + 28, chipY + chipH / 2 + 0.5);
+
+              cx += chipW + 7;
+            });
+          }
         }
         y += relicBoxH + 16;
 
@@ -7146,7 +7390,8 @@
           if (data.aItems.length === 1) {
             const it = data.aItems[0];
             const st = boxStyle(it.colorType);
-            const h = it.sub ? 116 : 96;
+            const spec = getCanvasRelicBadgeSpec(it.appliedRelics, it.isRange);
+            const h = spec ? 116 : 96;
             if (draw) {
               drawRoundedRect(ctx, innerX, y, innerW, h, 14);
               ctx.fillStyle = st.bg;
@@ -7165,17 +7410,16 @@
               ctx.fillStyle = rateColor(it.colorType);
               ctx.fillText(it.rateText, innerX + innerW / 2, y + 46);
 
-              if (it.sub) {
-                setFont(600, 13);
-                ctx.fillStyle = P.textSub;
-                ctx.fillText(it.sub, innerX + innerW / 2, y + 86);
+              if (spec) {
+                drawRelicBadgeRow(spec, innerX + innerW / 2, y + 94, 'center', 12.5, P.textSub);
               }
             }
             y += h;
           } else {
             data.aItems.forEach((it, idx) => {
               const isFirst = idx === 0;
-              const rowH = it.sub ? 64 : 52;
+              const spec = getCanvasRelicBadgeSpec(it.appliedRelics, it.isRange);
+              const rowH = spec ? 66 : 52;
               if (draw) {
                 drawRoundedRect(ctx, innerX, y, innerW, rowH, 12);
                 ctx.fillStyle = isFirst ? P.gainBg : P.subBg;
@@ -7184,7 +7428,6 @@
                 ctx.strokeStyle = isFirst ? P.gainBorder : P.border;
                 ctx.stroke();
 
-                // 순위 배지
                 drawRoundedRect(ctx, innerX + 14, y + (rowH - 26) / 2, 46, 26, 999);
                 ctx.fillStyle = isFirst ? P.badgeFirstBg : P.cardBg;
                 ctx.fill();
@@ -7199,28 +7442,23 @@
                 ctx.textBaseline = 'middle';
                 ctx.fillText(`${idx + 1}위`, innerX + 37, y + rowH / 2 + 0.5);
 
-                // 스탯명
                 setFont(700, 15.5);
                 ctx.fillStyle = P.text;
                 ctx.textAlign = 'left';
                 ctx.fillText(it.label, innerX + 72, y + rowH / 2 + 0.5);
 
-                // 수치
                 ctx.textAlign = 'right';
                 setFont(800, 19);
                 ctx.fillStyle = rateColor(it.colorType);
-                ctx.fillText(it.rateText, innerX + innerW - 16, it.sub ? y + 23 : y + rowH / 2 + 0.5);
-                if (it.sub) {
-                  setFont(600, 11.5);
-                  ctx.fillStyle = P.textMuted;
-                  ctx.fillText(it.sub, innerX + innerW - 16, y + 46);
+                ctx.fillText(it.rateText, innerX + innerW - 16, spec ? y + 23 : y + rowH / 2 + 0.5);
+                if (spec) {
+                  drawRelicBadgeRow(spec, innerX + innerW - 16, y + 48, 'right', 11.5, P.textMuted);
                 }
               }
               y += rowH + (idx < data.aItems.length - 1 ? 8 : 0);
             });
           }
         } else if (data.tab === 'B') {
-          // 2열 비교 대상 박스 (옵션 A / 옵션 B)
           const colGap = 14;
           const colW = (innerW - colGap) / 2;
           setFont(600, 14);
@@ -7233,7 +7471,6 @@
           const targetBoxH = Math.max(aLines.length, bLines.length) * 21 + 46;
 
           if (draw) {
-            // 옵션 A 박스
             drawRoundedRect(ctx, innerX, y, colW, targetBoxH, 13);
             ctx.fillStyle = P.accentBg;
             ctx.fill();
@@ -7249,7 +7486,6 @@
             ctx.fillStyle = P.text;
             aLines.forEach((ln, i) => ctx.fillText(ln, innerX + 14, y + 36 + i * 21));
 
-            // 옵션 B 박스
             const bx = innerX + colW + colGap;
             drawRoundedRect(ctx, bx, y, colW, targetBoxH, 13);
             ctx.fillStyle = P.gainBg;
@@ -7266,7 +7502,6 @@
           }
           y += targetBoxH + 14;
 
-          // 비교 결과 블록들
           data.bBlocks.forEach((blk, bIdx) => {
             if (bIdx > 0) y += 14;
             if (blk.title) {
@@ -7280,11 +7515,11 @@
               y += 24;
             }
 
-            const hasSub = Boolean(blk.subA || blk.subB);
-            const cardH = hasSub ? 96 : 80;
+            const specA = getCanvasRelicBadgeSpec(blk.relicsA, blk.isRangeA);
+            const specB = getCanvasRelicBadgeSpec(blk.relicsB, blk.isRangeB);
+            const cardH = (specA || specB) ? 100 : 80;
             if (draw) {
               const bx = innerX + colW + colGap;
-              // 카드 A
               drawRoundedRect(ctx, innerX, y, colW, cardH, 13);
               ctx.fillStyle = blk.winnerType === 'a' ? P.accentBg : P.subBg;
               ctx.fill();
@@ -7299,29 +7534,26 @@
               setFont(800, blk.rateA.length > 13 ? 21 : 25);
               ctx.fillStyle = rateColor(blk.colorA);
               ctx.fillText(blk.rateA, innerX + colW / 2, y + 37);
-              if (blk.subA) {
-                setFont(600, 12);
-                ctx.fillStyle = P.textMuted;
-                ctx.fillText(blk.subA, innerX + colW / 2, y + 70);
+              if (specA) {
+                drawRelicBadgeRow(specA, innerX + colW / 2, y + 79, 'center', 11.5, P.textMuted);
               }
 
-              // 카드 B
               drawRoundedRect(ctx, bx, y, colW, cardH, 13);
               ctx.fillStyle = blk.winnerType === 'b' ? P.gainBg : P.subBg;
               ctx.fill();
               ctx.lineWidth = 1.5;
               ctx.strokeStyle = blk.winnerType === 'b' ? P.gainBorder : P.border;
               ctx.stroke();
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'top';
               setFont(700, 13.5);
               ctx.fillStyle = P.textSub;
               ctx.fillText('옵션 B', bx + colW / 2, y + 13);
               setFont(800, blk.rateB.length > 13 ? 21 : 25);
               ctx.fillStyle = rateColor(blk.colorB);
               ctx.fillText(blk.rateB, bx + colW / 2, y + 37);
-              if (blk.subB) {
-                setFont(600, 12);
-                ctx.fillStyle = P.textMuted;
-                ctx.fillText(blk.subB, bx + colW / 2, y + 70);
+              if (specB) {
+                drawRelicBadgeRow(specB, bx + colW / 2, y + 79, 'center', 11.5, P.textMuted);
               }
             }
             y += cardH + 10;
@@ -7357,7 +7589,6 @@
           const targetBoxH = Math.max(remLines.length, addLines.length) * 21 + 46;
 
           if (draw) {
-            // 빠질 스탯 박스
             drawRoundedRect(ctx, innerX, y, colW, targetBoxH, 13);
             ctx.fillStyle = P.lossBg;
             ctx.fill();
@@ -7373,7 +7604,6 @@
             ctx.fillStyle = P.text;
             remLines.forEach((ln, i) => ctx.fillText(ln, innerX + 14, y + 36 + i * 21));
 
-            // 추가될 스탯 박스
             const ax = innerX + colW + colGap;
             drawRoundedRect(ctx, ax, y, colW, targetBoxH, 13);
             ctx.fillStyle = P.gainBg;
@@ -7393,7 +7623,8 @@
           if (data.cResults.length === 1) {
             const res = data.cResults[0];
             const st = boxStyle(res.colorType);
-            const h = res.sub ? 116 : 96;
+            const spec = getCanvasRelicBadgeSpec(res.appliedRelics, res.isRange);
+            const h = spec ? 116 : 96;
             if (draw) {
               drawRoundedRect(ctx, innerX, y, innerW, h, 14);
               ctx.fillStyle = st.bg;
@@ -7412,16 +7643,14 @@
               ctx.fillStyle = rateColor(res.colorType);
               ctx.fillText(res.rateText, innerX + innerW / 2, y + 46);
 
-              if (res.sub) {
-                setFont(600, 13);
-                ctx.fillStyle = P.textSub;
-                ctx.fillText(res.sub, innerX + innerW / 2, y + 86);
+              if (spec) {
+                drawRelicBadgeRow(spec, innerX + innerW / 2, y + 94, 'center', 12.5, P.textSub);
               }
             }
             y += h;
           } else {
-            const hasSub = data.cResults.some(r => Boolean(r.sub));
-            const h = hasSub ? 104 : 88;
+            const specs = data.cResults.map(r => getCanvasRelicBadgeSpec(r.appliedRelics, r.isRange));
+            const h = specs.some(Boolean) ? 108 : 88;
             if (draw) {
               data.cResults.forEach((res, idx) => {
                 const rx = innerX + idx * (colW + colGap);
@@ -7443,10 +7672,8 @@
                 ctx.fillStyle = rateColor(res.colorType);
                 ctx.fillText(res.rateText, rx + colW / 2, y + 42);
 
-                if (res.sub) {
-                  setFont(600, 12);
-                  ctx.fillStyle = P.textSub;
-                  ctx.fillText(res.sub, rx + colW / 2, y + 76);
+                if (specs[idx]) {
+                  drawRelicBadgeRow(specs[idx], rx + colW / 2, y + 84, 'center', 11.5, P.textSub);
                 }
               });
             }
@@ -7455,11 +7682,12 @@
         } else if (data.tab === 'D') {
           data.dGroups.forEach((grp, gIdx) => {
             if (gIdx > 0) y += 12;
-            const rowHeights = grp.rows.map(r => {
+            const rowSpecs = grp.rows.map(r => r.isUnavail ? null : getCanvasRelicBadgeSpec(r.appliedRelics, r.isRange));
+            const rowHeights = grp.rows.map((r, rIdx) => {
               setFont(700, 15);
               const txt = r.isUnavail ? `${r.eqLeft}: ${r.eqRight}` : `${r.eqLeft} = ${r.eqRight}`;
               const lines = wrapCanvasLines(ctx, txt, innerW - 56);
-              return lines.length * 22 + (r.sub ? 36 : 22);
+              return lines.length * 22 + (rowSpecs[rIdx] ? 40 : 22);
             });
             const grpH = 48 + rowHeights.reduce((a, b) => a + b, 0) + Math.max(0, grp.rows.length - 1) * 8 + 14;
 
@@ -7471,7 +7699,6 @@
               ctx.strokeStyle = P.border;
               ctx.stroke();
 
-              // 그룹 헤더
               setFont(800, 15);
               ctx.fillStyle = P.text;
               ctx.textAlign = 'left';
@@ -7494,6 +7721,7 @@
             let ry = y + 50;
             grp.rows.forEach((r, rIdx) => {
               const rh = rowHeights[rIdx];
+              const spec = rowSpecs[rIdx];
               if (draw) {
                 drawRoundedRect(ctx, innerX + 14, ry, innerW - 28, rh, 10);
                 ctx.fillStyle = P.cardBg;
@@ -7510,7 +7738,6 @@
                 ctx.fillStyle = r.isUnavail ? P.loss : P.text;
 
                 if (!r.isUnavail && lines.length === 1) {
-                  // 1줄일 때는 우변을 강조 색상으로 분리 렌더링
                   const leftPart = `${r.eqLeft} = `;
                   ctx.fillStyle = P.text;
                   ctx.fillText(leftPart, innerX + 28, ry + 11);
@@ -7522,10 +7749,8 @@
                   lines.forEach((ln, li) => ctx.fillText(ln, innerX + 28, ry + 11 + li * 22));
                 }
 
-                if (r.sub) {
-                  setFont(600, 12);
-                  ctx.fillStyle = P.textMuted;
-                  ctx.fillText(r.sub, innerX + 28, ry + rh - 21);
+                if (spec) {
+                  drawRelicBadgeRow(spec, innerX + 28, ry + rh - 16, 'left', 11.5, P.textMuted);
                 }
               }
               ry += rh + 8;
@@ -7549,7 +7774,7 @@
           ctx.fillStyle = P.textMuted;
           ctx.textBaseline = 'top';
           ctx.textAlign = 'left';
-          ctx.fillText('메이플키우기 스탯 효율 간편 계산기 v1.6.1', innerX, y + 10);
+          ctx.fillText('메이플키우기 스탯 효율 간편 계산기 v1.6.2', innerX, y + 10);
           ctx.textAlign = 'right';
           ctx.fillText('mapleidlecalc.github.io', innerX + innerW, y + 10);
         }
@@ -7709,9 +7934,9 @@
       shareModalStatus.classList.remove('hidden');
     }
 
-    function openShareImageModal() {
+    async function openShareImageModal() {
       if (!lastShareData) return;
-      currentShareCanvas = renderShareCanvas(lastShareData);
+      currentShareCanvas = await renderShareCanvas(lastShareData);
       sharePreviewImg.src = currentShareCanvas.toDataURL('image/png');
       setShareModalStatus('');
       shareImageModal.classList.add('open');
