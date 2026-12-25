@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>메키 간편 계산기 v1.6.2</title>
+  <title>메키 간편 계산기 v1.6.3</title>
   <!-- 브라우저 탭 파비콘 & 사파리/iOS 대표 아이콘 -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d4ed8'/%3E%3Crect x='17' y='11' width='30' height='42' rx='5' fill='none' stroke='%23ffffff' stroke-width='3.8'/%3E%3Crect x='22' y='16' width='20' height='9' rx='2' fill='%23f97316'/%3E%3Crect x='22' y='29' width='4.5' height='4.5' rx='1' fill='%23ffffff'/%3E%3Crect x='29.75' y='29' width='4.5' height='4.5' rx='1' fill='%23ffffff'/%3E%3Crect x='37.5' y='29' width='4.5' height='4.5' rx='1' fill='%23ffffff'/%3E%3Crect x='22' y='36.5' width='4.5' height='4.5' rx='1' fill='%23ffffff'/%3E%3Crect x='29.75' y='36.5' width='4.5' height='4.5' rx='1' fill='%23ffffff'/%3E%3Crect x='22' y='44' width='4.5' height='4.5' rx='1' fill='%23ffffff'/%3E%3Crect x='29.75' y='44' width='4.5' height='4.5' rx='1' fill='%23ffffff'/%3E%3Crect x='37.5' y='36.5' width='4.5' height='12' rx='1.2' fill='%23f97316'/%3E%3C/svg%3E" />
   <link rel="icon" type="image/png" sizes="180x180" href="./apple-touch-icon.png" />
@@ -2359,6 +2359,91 @@
       margin-top: 2px;
     }
 
+    .warning-trigger-btn {
+      width: 100%;
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--warn-border);
+      background-color: var(--warn-bg);
+      color: var(--warn-text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.4;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
+    }
+
+    .warning-trigger-btn:hover {
+      box-shadow: var(--shadow-sm);
+      filter: brightness(0.98);
+    }
+
+    .dark .warning-trigger-btn:hover {
+      filter: brightness(1.12);
+    }
+
+    .warning-trigger-btn:active {
+      transform: scale(0.995);
+    }
+
+    .warning-trigger-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .warning-trigger-left svg {
+      width: 18px;
+      height: 18px;
+      color: var(--warn-border);
+      flex-shrink: 0;
+    }
+
+    .warning-trigger-title {
+      flex-shrink: 0;
+      font-weight: 800;
+    }
+
+    .warning-trigger-tags {
+      font-size: 12.5px;
+      font-weight: 600;
+      opacity: 0.88;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+    }
+
+    .warning-trigger-action {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .warning-trigger-action svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    .warning-modal-list {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-right: 4px;
+    }
+
     .relic-notice-box {
       margin-top: 12px;
       display: flex;
@@ -3206,8 +3291,8 @@
         <div>
           <div class="brand-title-row">
             <h1 class="brand-title">메키 간편 계산기</h1>
-            <button id="btn-patch-notes" type="button" class="version-badge" title="패치노트 보기" aria-label="버전 v1.6.2 패치노트 보기">
-              v1.6.2 · 패치노트
+            <button id="btn-patch-notes" type="button" class="version-badge" title="패치노트 보기" aria-label="버전 v1.6.3 패치노트 보기">
+              v1.6.3 · 패치노트
             </button>
           </div>
           <p class="brand-sub">메이플키우기 스탯 자동 인식 · DPS 효율 · 비교 · 교체 · 환산</p>
@@ -3406,6 +3491,20 @@
     </div>
   </div>
 
+  <!-- 계산 주의사항 모달 -->
+  <div id="warnings-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="warnings-modal-title">
+    <div class="modal-box modal-lg">
+      <div class="modal-header-row">
+        <h3 id="warnings-modal-title" class="modal-title">계산 시 주의사항</h3>
+        <button id="btn-warnings-close-x" type="button" class="btn btn-sm" aria-label="닫기">✕</button>
+      </div>
+      <div id="warnings-modal-list" class="warning-modal-list"></div>
+      <div class="modal-actions">
+        <button id="btn-warnings-close" type="button" class="btn">닫기</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 패치노트 모달 -->
   <div id="patch-notes-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="patch-modal-title">
     <div class="modal-box modal-lg">
@@ -3416,8 +3515,17 @@
       <div class="patch-list">
         <div class="patch-entry">
           <div class="patch-entry-head">
-            <span class="patch-ver">v1.6.2</span>
+            <span class="patch-ver">v1.6.3</span>
             <span class="patch-tag">최신</span>
+          </div>
+          <ul class="patch-items">
+            <li><strong>공격 속도 · 주스탯 근사 가중치 적용:</strong> 입력 편의성을 유지하면서 실측 오차를 줄이기 위해 공격 속도(<code>×0.8</code>)와 주스탯(<code>×0.975</code>)에 근사 가중치를 적용했습니다. 해당 내용은 결과창 안내와 하단 계산 과정에도 표기했습니다.</li>
+            <li><strong>주의사항 팝업 전환:</strong> 계산 결과 창을 깔끔하게 유지하기 위해 주의 문구를 클릭-팝업 형식으로 변경했습니다.</li>
+          </ul>
+        </div>
+        <div class="patch-entry">
+          <div class="patch-entry-head">
+            <span class="patch-ver">v1.6.2</span>
           </div>
           <ul class="patch-items">
             <li><strong>상단 헤더 · 탭 디자인 개선:</strong> 반투명 블러 헤더를 적용하고, 탭 아이콘을 컬러 SVG 4종으로 교체해 정렬과 시인성을 높였습니다.</li>
@@ -3610,6 +3718,9 @@
       defPen:       '방어관통력',
       finalDmg:     '최종 데미지',
     };
+
+    const ASPD_APPROX_WEIGHT = 0.8;
+    const MAIN_STAT_APPROX_WEIGHT = 0.975;
 
     const STORAGE_KEY_STATS = 'maple_raise_dps_current_stats_v1';
     const STORAGE_KEY_PRESETS = 'maple_raise_dps_presets_v1';
@@ -4259,9 +4370,10 @@
 
           const newAspd = Math.min(150, Math.max(0, 150 - rem));
           const deltaAspd = newAspd - currAspd;
-          const mult = (100 + newAspd) / (100 + currAspd);
+          const rawMult = (100 + newAspd) / (100 + currAspd);
+          const mult = 1 + (rawMult - 1) * ASPD_APPROX_WEIGHT;
           totalMult *= mult;
-          steps.push(`공격 속도 %: ${fmtNum(currAspd)}% → ${fmtNum(newAspd)}%, (100 + ${fmtNum(newAspd)}) ÷ (100 + ${fmtNum(currAspd)}) = ×${mult.toFixed(5)} (${formatPercent((mult - 1) * 100)})`);
+          steps.push(`공격 속도 % (공격속도 근사 가중치 ×${ASPD_APPROX_WEIGHT}): ${fmtNum(currAspd)}% → ${fmtNum(newAspd)}%, 1 + ((100 + ${fmtNum(newAspd)}) ÷ (100 + ${fmtNum(currAspd)}) - 1) × ${ASPD_APPROX_WEIGHT} = ×${mult.toFixed(5)} (${formatPercent((mult - 1) * 100)})`);
 
           // 감정의 물병: 60% 초과 공속 3%마다 최종 데미지 +(0.5+0.1n)% (최대 20중첩, 공속 120% 상한)
           if (rel.bottleOfEmotion.equipped) {
@@ -4566,14 +4678,31 @@
 
             const S0 = currStatPlus * (1 + currStatPct / 100);
             const S1 = nextStatPlus * (1 + nextStatPct / 100);
-            const Atk1 = currAtkPlus + netAtkPlus + (S1 - S0);
+            const AtkAfterAtk = currAtkPlus + netAtkPlus;
+            const Atk1 = AtkAfterAtk + (S1 - S0);
 
             if (10000 + S0 <= 0 || 10000 + S1 <= 0) return { status: 'error', message: '주스탯 계산 값이 올바르지 않습니다.' };
             if (Atk1 <= 0) return { status: 'error', message: '변경 후 공격력이 0 이하입니다.' };
 
-            const mult = ((10000 + S1) * Atk1) / ((10000 + S0) * currAtkPlus);
-            totalMult *= mult;
-            steps.push(`주스탯/공격력 연동: ((10,000 + ${fmtNum(S1)}) × ${fmtNum(Atk1)}) ÷ ((10,000 + ${fmtNum(S0)}) × ${fmtNum(currAtkPlus)}) = ×${mult.toFixed(5)} (${formatPercent((mult - 1) * 100)})`);
+            if (Math.abs(netAtkPlus) <= 1e-12) {
+              const rawMult = ((10000 + S1) * Atk1) / ((10000 + S0) * currAtkPlus);
+              const mult = 1 + (rawMult - 1) * MAIN_STAT_APPROX_WEIGHT;
+              totalMult *= mult;
+              steps.push(`주스탯/공격력 연동 (주스탯 근사 가중치 ×${MAIN_STAT_APPROX_WEIGHT}): 1 + (((10,000 + ${fmtNum(S1)}) × ${fmtNum(Atk1)}) ÷ ((10,000 + ${fmtNum(S0)}) × ${fmtNum(currAtkPlus)}) - 1) × ${MAIN_STAT_APPROX_WEIGHT} = ×${mult.toFixed(5)} (${formatPercent((mult - 1) * 100)})`);
+            } else if (AtkAfterAtk > 0) {
+              const atkMult = AtkAfterAtk / currAtkPlus;
+              totalMult *= atkMult;
+              steps.push(`공격력+: ${fmtNum(AtkAfterAtk)} ÷ ${fmtNum(currAtkPlus)} = ×${atkMult.toFixed(5)} (${formatPercent((atkMult - 1) * 100)})`);
+
+              if (Math.abs(S1 - S0) > 1e-12) {
+                const statRawMult = ((10000 + S1) * Atk1) / ((10000 + S0) * AtkAfterAtk);
+                const statMult = 1 + (statRawMult - 1) * MAIN_STAT_APPROX_WEIGHT;
+                totalMult *= statMult;
+                steps.push(`주스탯/공격력 연동 (주스탯 근사 가중치 ×${MAIN_STAT_APPROX_WEIGHT}): 1 + (((10,000 + ${fmtNum(S1)}) × ${fmtNum(Atk1)}) ÷ ((10,000 + ${fmtNum(S0)}) × ${fmtNum(AtkAfterAtk)}) - 1) × ${MAIN_STAT_APPROX_WEIGHT} = ×${statMult.toFixed(5)} (${formatPercent((statMult - 1) * 100)})`);
+              }
+            } else {
+              return { status: 'error', message: '변경 후 공격력+가 0 이하입니다.' };
+            }
           }
         }
       }
@@ -4946,7 +5075,8 @@
         const S0 = currStatFlat * (1 + currStatPct / 100);
         const B = 10000 + S0;
         const A = currAtk;
-        const x = (-(A + B) + Math.sqrt((A + B) * (A + B) + 4 * targetRate * A * B)) / 2;
+        const rawTargetRate = targetRate / MAIN_STAT_APPROX_WEIGHT;
+        const x = (-(A + B) + Math.sqrt((A + B) * (A + B) + 4 * rawTargetRate * A * B)) / 2;
 
         if (statId === 'mainStatFlat') {
           return { status: 'ok', label, value: x / (1 + currStatPct / 100), unit: '' };
@@ -4964,15 +5094,16 @@
 
         const hasAspdRelic = rel.helenaGloves.equipped || rel.bottleOfEmotion.equipped;
         if (!hasAspdRelic) {
-          const maxRatePct = ((250 / (100 + currV)) - 1) * 100;
-          if ((150 - currV) <= targetRate * (100 + currV)) {
+          const rawTargetRate = targetRate / ASPD_APPROX_WEIGHT;
+          const maxRatePct = ((250 / (100 + currV)) - 1) * ASPD_APPROX_WEIGHT * 100;
+          if ((150 - currV) <= rawTargetRate * (100 + currV)) {
             return {
               status: 'cap',
               label,
               reason: `상한(150%)까지 올려도 도달 불가 (최대 ${formatPercent(maxRatePct)}까지 가능)`,
             };
           }
-          return { status: 'ok', label, value: (150 * targetRate * (100 + currV)) / (150 - currV), unit: '%' };
+          return { status: 'ok', label, value: (150 * rawTargetRate * (100 + currV)) / (150 - currV), unit: '%' };
         }
 
         // 헬레나의 오래된 장갑 / 감정의 물병 연동 시 단조 증가 이분 탐색
@@ -5442,7 +5573,11 @@
       const warnings = [];
 
       if (activeIds.has('atkSpeed')) {
-        warnings.push('공격 속도는 스킬 쿨타임에는 영향이 없고(스킬 DPS 유지), 공격 속도 증가에 따른 부가 효과가 많아 실제 DPS 효율이 부정확할 수 있습니다.');
+        warnings.push('공격 속도 근사 가중치(×0.8) 적용: 공격 속도는 수치만으로 정확한 계산이 불가능합니다. mapleidleindex v5.0 계산기와 다양한 프리셋을 비교·산출한 근사 가중치(0.8)를 적용한 계산 결과입니다.<br />(정확한 계산은 <a href="https://mapleidleindex.com/calcv5/" target="_blank" rel="noopener noreferrer">https://mapleidleindex.com/calcv5/</a> 등 정밀 계산기 활용)');
+      }
+
+      if (activeIds.has('mainStatFlat') || activeIds.has('mainStatPct')) {
+        warnings.push('입력 편의성을 위해 부스탯 등의 입력 요구 대신, mapleidleindex v5.0 계산기와 다양한 프리셋을 비교·산출한 근사 가중치(0.975)를 적용한 계산 결과입니다.<br />(정확한 계산은 <a href="https://mapleidleindex.com/calcv5/" target="_blank" rel="noopener noreferrer">https://mapleidleindex.com/calcv5/</a> 등 정밀 계산기 활용)');
       }
 
       if ((activeIds.has('basicDmg') || activeIds.has('skillDmg')) && appState.current.ratioIsUnknown) {
@@ -5466,19 +5601,48 @@
       return warnings;
     }
 
+    let currentWarnings = [];
+
+    function getWarningShortLabel(msg) {
+      const s = String(msg || '');
+      if (s.includes('공격 속도 근사 가중치')) return '공속 가중치';
+      if (s.includes('근사 가중치(0.975)') || s.includes('부스탯')) return '주스탯 가중치';
+      if (s.includes('순환의 고리') && s.includes('경계 전환')) return '순환의 고리 전환';
+      if (s.includes('크리티컬 확률') || s.includes('크리티컬 데미지')) return '크확 구간';
+      if (s.includes('최소 데미지 배율') || s.includes('최소 배율')) return '최소·최대 배율';
+      if (s.includes('기본 공격 : 스킬 딜 비중')) return '딜 비중 임의';
+      if (s.includes('보스 몬스터') && s.includes('일반 몬스터')) return '보스·일반 구분';
+      if (s.includes('보스 몬스터 대상')) return '보스 대상';
+      if (s.includes('일반 몬스터 대상')) return '일반몹 대상';
+      return '';
+    }
+
     function renderWarningsHTML(warnings) {
-      if (!warnings.length) return '';
+      const list = Array.isArray(warnings) ? warnings.filter(Boolean) : [];
+      currentWarnings = list;
+      if (!list.length) return '';
+
+      const tags = [...new Set(list.map(getWarningShortLabel).filter(Boolean))];
+      const tagsHTML = tags.length > 0
+        ? `<span class="warning-trigger-tags">(${tags.join(' · ')})</span>`
+        : '';
+
       return `
-        <div class="warnings-stack">
-          ${warnings.map(msg => `
-            <div class="warning-item">
-              <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-              </svg>
-              <span>${msg}</span>
-            </div>
-          `).join('')}
-        </div>
+        <button type="button" class="warning-trigger-btn" data-open-warnings-modal aria-haspopup="dialog">
+          <span class="warning-trigger-left">
+            <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+            <span class="warning-trigger-title">주의사항 ${list.length}건</span>
+            ${tagsHTML}
+          </span>
+          <span class="warning-trigger-action">
+            <span>확인</span>
+            <svg fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </span>
+        </button>
       `;
     }
 
@@ -6463,6 +6627,7 @@
       const relicSummary = getEquippedRelicsSummaryText();
       const equippedRelics = getEquippedRelicsList();
       lastShareData = null;
+      currentWarnings = [];
 
       /* -----------------------------------------------------------------------
          탭 A: 병렬 효율 계산 + 내림차순 순위 정렬
@@ -7774,7 +7939,7 @@
           ctx.fillStyle = P.textMuted;
           ctx.textBaseline = 'top';
           ctx.textAlign = 'left';
-          ctx.fillText('메이플키우기 스탯 효율 간편 계산기 v1.6.2', innerX, y + 10);
+          ctx.fillText('메이플키우기 스탯 효율 간편 계산기 v1.6.3', innerX, y + 10);
           ctx.textAlign = 'right';
           ctx.fillText('mapleidlecalc.github.io', innerX + innerW, y + 10);
         }
@@ -8410,6 +8575,10 @@
     });
 
     document.getElementById('step3-container').addEventListener('click', e => {
+      if (e.target.closest('[data-open-warnings-modal]')) {
+        openWarningsModal();
+        return;
+      }
       if (e.target.closest('#btn-toggle-formula')) {
         appState.formulaOpen = !appState.formulaOpen;
         renderStep3();
@@ -8521,6 +8690,40 @@
       renderAll(true);
     });
 
+    // 계산 주의사항 모달
+    const warningsModal = document.getElementById('warnings-modal');
+    const warningsModalTitle = document.getElementById('warnings-modal-title');
+    const warningsModalList = document.getElementById('warnings-modal-list');
+
+    function openWarningsModal() {
+      if (!currentWarnings.length || !warningsModal || !warningsModalList) return;
+      if (warningsModalTitle) {
+        warningsModalTitle.textContent = `계산 시 주의사항 (${currentWarnings.length}건)`;
+      }
+      warningsModalList.innerHTML = currentWarnings.map(msg => `
+        <div class="warning-item">
+          <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+          <span>${msg}</span>
+        </div>
+      `).join('');
+      warningsModal.classList.add('open');
+      updateFloatingResultChip();
+    }
+
+    function closeWarningsModal() {
+      if (!warningsModal) return;
+      warningsModal.classList.remove('open');
+      updateFloatingResultChip();
+    }
+
+    document.getElementById('btn-warnings-close').addEventListener('click', closeWarningsModal);
+    document.getElementById('btn-warnings-close-x').addEventListener('click', closeWarningsModal);
+    warningsModal.addEventListener('click', e => {
+      if (e.target === warningsModal) closeWarningsModal();
+    });
+
     // 패치노트 모달
     const patchNotesModal = document.getElementById('patch-notes-modal');
     function openPatchNotesModal() { patchNotesModal.classList.add('open'); updateFloatingResultChip(); }
@@ -8536,6 +8739,7 @@
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape') {
         closeResetModal();
+        closeWarningsModal();
         closePatchNotesModal();
         closeShareImageModal();
         closeResetDropdown();
