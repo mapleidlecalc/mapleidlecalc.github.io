@@ -3495,7 +3495,7 @@
   <div id="warnings-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="warnings-modal-title">
     <div class="modal-box modal-lg">
       <div class="modal-header-row">
-        <h3 id="warnings-modal-title" class="modal-title">계산 시 주의사항</h3>
+        <h3 id="warnings-modal-title" class="modal-title">계산 결과 주의사항</h3>
         <button id="btn-warnings-close-x" type="button" class="btn btn-sm" aria-label="닫기">✕</button>
       </div>
       <div id="warnings-modal-list" class="warning-modal-list"></div>
@@ -3519,7 +3519,7 @@
             <span class="patch-tag">최신</span>
           </div>
           <ul class="patch-items">
-            <li><strong>공격 속도 · 주스탯 근사 가중치 적용:</strong> 입력 편의성을 유지하면서 실측 오차를 줄이기 위해 공격 속도(<code>×0.8</code>)와 주스탯(<code>×0.975</code>)에 근사 가중치를 적용했습니다. 해당 내용은 결과창 안내와 하단 계산 과정에도 표기했습니다.</li>
+            <li><strong>공격 속도 · 주스탯 근사 가중치 적용:</strong> 입력 편의성을 유지하면서 오차를 줄이기 위해 공격 속도(<code>×0.8</code>)와 주스탯(<code>×0.975</code>)에 근사 가중치를 적용했습니다. 해당 내용은 결과창 안내와 하단 계산 과정에도 표기했습니다.</li>
             <li><strong>주의사항 팝업 전환:</strong> 계산 결과 창을 깔끔하게 유지하기 위해 주의 문구를 클릭-팝업 형식으로 변경했습니다.</li>
           </ul>
         </div>
@@ -8698,7 +8698,7 @@
     function openWarningsModal() {
       if (!currentWarnings.length || !warningsModal || !warningsModalList) return;
       if (warningsModalTitle) {
-        warningsModalTitle.textContent = `계산 시 주의사항 (${currentWarnings.length}건)`;
+        warningsModalTitle.textContent = `계산 결과 주의사항 (${currentWarnings.length}건)`;
       }
       warningsModalList.innerHTML = currentWarnings.map(msg => `
         <div class="warning-item">
